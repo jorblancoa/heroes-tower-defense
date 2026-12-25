@@ -1,0 +1,7 @@
+# original game data: never commit
+*.AGG
+*.agg
+*.ogg
+test/inst/
+test/MUSIC/
+shots/

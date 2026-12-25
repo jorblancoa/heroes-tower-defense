@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Knight Castle Defense</title>
+<style>
+html,body{margin:0;height:100%;background:#120b05;color:#f0dfb8;font:17px/1.5 Georgia,serif}
+body{display:grid;place-items:center}#game{display:none;touch-action:none}
+.play #game{display:block}.play #load{display:none}.play{overflow:hidden}
+#load{max-width:34rem;padding:2rem;box-sizing:border-box}h1{font-size:2rem;margin:0 0 .5rem;line-height:1.2}p{margin:.6rem 0}
+button,label.b{display:inline-block;font:inherit;font-weight:bold;background:#d9b48c;color:#2a1608;border:2px solid #8a5a2c;border-radius:4px;padding:.6rem 1.2rem;margin:.5rem .5rem .5rem 0;cursor:pointer}
+button:hover,label.b:hover{background:#ecccaa}label.b:focus-within,button:focus-visible{outline:3px solid #ffe66e}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}code{color:#ffe08a}#msg{min-height:1.5em;color:#ffb08a}small{color:#c4ad82}[hidden]{display:none!important}
+</style></head><body>
+<main id="load"><h1>Knight Castle Defense</h1>
+<p>This game uses the graphics, sounds and music from your own copy of Heroes of Might and Magic II. Choose the folder where it is installed.</p>
+<p><button id="again" hidden>Play</button><label class="b" id="pick">Choose HoMM2 folder<input type="file" id="dir" webkitdirectory multiple></label></p>
+<p><small>On your PC that is <code>C:\GOG Games\HoMM 2 Gold</code>. The browser may call this an upload, but the files stay on your computer.</small></p>
+<p><label><small>Or choose only <code>HEROES2.AGG</code> (no music):</small> <input type="file" id="one" accept=".agg,.AGG"><small><u>pick the file</u></small></label></p>
+<p id="msg" role="status"></p></main>
+<canvas id="game" aria-label="Game"></canvas>
+<script>
+/*SCRIPT*/
+// ---- loading ----
+const $ = id => document.getElementById(id), TRACKS = [2, 3, 4, 8, 18, 19, 20, 29, 43];
+const db = () => new Promise((ok, no) => { const r = indexedDB.open('h2td', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+async function save(o) { try { const d = await db(); await new Promise((ok, no) => { const t = d.transaction('f', 'readwrite'); t.objectStore('f').put(o, 'data'); t.oncomplete = ok; t.onerror = no; t.onabort = no; }); } catch (e) {} }
+async function stored() { try { const d = await db(); return await new Promise(ok => { const r = d.transaction('f').objectStore('f').get('data'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); } catch (e) { return null; } }
+async function load(list) {
+  const fs = [...list], agg = fs.find(f => /^heroes2\.agg$/i.test(f.name)); if (!agg) { $('msg').textContent = 'HEROES2.AGG is not in there. Choose the main HoMM2 folder, the one that contains DATA.'; return; }
+  $('msg').textContent = 'Reading your HoMM2 files...'; const music = {};
+  for (const t of TRACKS) { const n = 'homm2_' + String(t).padStart(2, '0'), c = fs.filter(f => f.name.toLowerCase().replace(/\.(ogg|mp3|flac)$/, '') === n).sort((a, b) => (a.webkitRelativePath || '').length - (b.webkitRelativePath || '').length); if (c[0]) music[t] = c[0]; }
+  try { const buf = await agg.arrayBuffer(), a = new Agg(buf); boot(a, music); const m = {}; for (const t in music) m[t] = new Blob([await music[t].arrayBuffer()], { type: music[t].type || 'audio/ogg' }); save({ buf, music: m }); } catch (e) { document.body.classList.remove('play'); $('msg').textContent = 'Could not read that file: ' + e.message; console.error(e); }
+}
+$('dir').onchange = e => load(e.target.files); $('one').onchange = e => load(e.target.files);
+stored().then(s => { if (!s) return; $('again').hidden = false; $('pick').firstChild.textContent = 'Choose another folder'; $('again').onclick = () => boot(new Agg(s.buf), s.music); });
+</script></body></html>
