@@ -10,17 +10,17 @@ const FOOT = { bigA: [[0,0],[-1,0],[0,1],[1,1],[-1,-1],[0,-1],[1,0]], bigB: [[0,
 
 // Original HoMM2 values: attack, defense, damage, hp, cost, weekly growth. The rest is tower behaviour.
 const UNITS = {
-  peasant:   { name: 'Peasant', pl: 'Peasants', a: 1, d: 1, lo: 1, hi: 1, hp: 1, cost: 20, grow: 12, dw: 'hut', leash: 125, spd: 80, cd: 1.1, tax: 2, role: 'Cheap. Each one pays 2 gold a day.' },
-  archer:    { name: 'Archer', pl: 'Archers', a: 5, d: 3, lo: 2, hi: 3, hp: 10, cost: 150, grow: 8, dw: 'archery', range: 175, cd: 1.35, up: 'ranger', role: 'Shoots from its post at long range.' },
-  ranger:    { name: 'Ranger', pl: 'Rangers', a: 5, d: 3, lo: 2, hi: 3, hp: 10, cost: 200, grow: 8, dw: 'archery', range: 190, cd: 1.35, shots: 2, role: 'Long range. Shoots twice.' },
-  pikeman:   { name: 'Pikeman', pl: 'Pikemen', a: 5, d: 9, lo: 3, hi: 4, hp: 15, cost: 200, grow: 5, dw: 'smith', leash: 135, spd: 95, cd: 1.2, pierce: 3, slow: .5, up: 'vpikeman', role: 'Hits up to 3 stacks and slows them.' },
-  vpikeman:  { name: 'Veteran Pikeman', pl: 'Veteran Pikemen', a: 5, d: 9, lo: 3, hi: 4, hp: 20, cost: 250, grow: 5, dw: 'smith', leash: 150, spd: 115, cd: 1, pierce: 4, slow: .6, role: 'Hits up to 4 stacks and slows them.' },
-  swordsman: { name: 'Swordsman', pl: 'Swordsmen', a: 7, d: 9, lo: 4, hi: 6, hp: 25, cost: 250, grow: 4, dw: 'armory', leash: 140, spd: 95, cd: 1.1, mul: 1.6, up: 'mswordsman', role: 'Heavy damage to one stack.' },
-  mswordsman:{ name: 'Master Swordsman', pl: 'Master Swordsmen', a: 7, d: 9, lo: 4, hi: 6, hp: 30, cost: 300, grow: 4, dw: 'armory', leash: 155, spd: 115, cd: .9, mul: 1.7, role: 'Very heavy damage to one stack.' },
-  cavalry:   { name: 'Cavalry', pl: 'Cavalry', a: 10, d: 9, lo: 5, hi: 10, hp: 30, cost: 300, grow: 3, dw: 'joust', leash: 270, spd: 190, cd: 1.4, charge: .6, up: 'champion', role: 'Charges far. The first hit is stronger.' },
-  champion:  { name: 'Champion', pl: 'Champions', a: 10, d: 9, lo: 5, hi: 10, hp: 40, cost: 375, grow: 3, dw: 'joust', leash: 310, spd: 230, cd: 1.15, charge: 1, role: 'Charges very far. The first hit is double.' },
-  paladin:   { name: 'Paladin', pl: 'Paladins', a: 11, d: 12, lo: 10, hi: 20, hp: 50, cost: 600, grow: 2, dw: 'cathedral', leash: 160, spd: 110, cd: 1.3, aura: .15, up: 'crusader', role: 'Strikes twice. Nearby stacks attack faster.', shots: 2 },
-  crusader:  { name: 'Crusader', pl: 'Crusaders', a: 11, d: 12, lo: 10, hi: 20, hp: 65, cost: 1000, grow: 2, dw: 'cathedral', leash: 175, spd: 130, cd: 1.05, aura: .25, shots: 2, role: 'Strikes twice. Stronger bonus to nearby stacks.' },
+  peasant:   { name: 'Peasant', pl: 'Peasants', a: 1, d: 1, lo: 1, hi: 1, hp: 1, cost: 20, grow: 12, dw: 'hut', leash: 100, spd: 80, cd: 1.1, tax: 2, role: 'Cheap. Each one pays 2 gold a day.' },
+  archer:    { name: 'Archer', pl: 'Archers', a: 5, d: 3, lo: 2, hi: 3, hp: 10, cost: 150, grow: 8, dw: 'archery', range: 145, cd: 1.35, up: 'ranger', role: 'Shoots from its post at long range.' },
+  ranger:    { name: 'Ranger', pl: 'Rangers', a: 5, d: 3, lo: 2, hi: 3, hp: 10, cost: 200, grow: 8, dw: 'archery', range: 155, cd: 1.35, shots: 2, role: 'Long range. Shoots twice.' },
+  pikeman:   { name: 'Pikeman', pl: 'Pikemen', a: 5, d: 9, lo: 3, hi: 4, hp: 15, cost: 200, grow: 5, dw: 'smith', leash: 105, spd: 95, cd: 1.2, pierce: 3, slow: .5, up: 'vpikeman', role: 'Hits up to 3 stacks and slows them.' },
+  vpikeman:  { name: 'Veteran Pikeman', pl: 'Veteran Pikemen', a: 5, d: 9, lo: 3, hi: 4, hp: 20, cost: 250, grow: 5, dw: 'smith', leash: 112, spd: 115, cd: 1, pierce: 4, slow: .6, role: 'Hits up to 4 stacks and slows them.' },
+  swordsman: { name: 'Swordsman', pl: 'Swordsmen', a: 7, d: 9, lo: 4, hi: 6, hp: 25, cost: 250, grow: 4, dw: 'armory', leash: 105, spd: 95, cd: 1.1, mul: 1.6, up: 'mswordsman', role: 'Heavy damage to one stack.' },
+  mswordsman:{ name: 'Master Swordsman', pl: 'Master Swordsmen', a: 7, d: 9, lo: 4, hi: 6, hp: 30, cost: 300, grow: 4, dw: 'armory', leash: 112, spd: 115, cd: .9, mul: 1.7, role: 'Very heavy damage to one stack.' },
+  cavalry:   { name: 'Cavalry', pl: 'Cavalry', a: 10, d: 9, lo: 5, hi: 10, hp: 30, cost: 300, grow: 3, dw: 'joust', leash: 175, spd: 190, cd: 1.4, charge: .6, up: 'champion', role: 'Charges far. The first hit is stronger.' },
+  champion:  { name: 'Champion', pl: 'Champions', a: 10, d: 9, lo: 5, hi: 10, hp: 40, cost: 375, grow: 3, dw: 'joust', leash: 195, spd: 230, cd: 1.15, charge: 1, role: 'Charges very far. The first hit is double.' },
+  paladin:   { name: 'Paladin', pl: 'Paladins', a: 11, d: 12, lo: 10, hi: 20, hp: 50, cost: 600, grow: 2, dw: 'cathedral', leash: 115, spd: 110, cd: 1.3, aura: .15, up: 'crusader', role: 'Strikes twice. Nearby stacks attack faster.', shots: 2 },
+  crusader:  { name: 'Crusader', pl: 'Crusaders', a: 11, d: 12, lo: 10, hi: 20, hp: 65, cost: 1000, grow: 2, dw: 'cathedral', leash: 122, spd: 130, cd: 1.05, aura: .25, shots: 2, role: 'Strikes twice. Stronger bonus to nearby stacks.' },
 };
 // cost: gold, wood, ore, crystal
 const BUILDINGS = {
@@ -164,12 +164,12 @@ const FOES = {
   minotaur: { name: 'Minotaur King', pl: 'Minotaur Kings', n: .8, c: .5, p: 1.85, spd: .95, gap: 1.1, trait: 'Very tough' },
   hydra: { name: 'Hydra', pl: 'Hydras', n: .7, c: .25, p: 1.8, spd: .8, gap: 1.2, regen: .045, trait: 'Tough, and regenerates quickly' },
   reddragon: { name: 'Red Dragon', pl: 'Red Dragons', n: .5, c: .12, p: 2.6, spd: 1.05, gap: 1.5, fly: true, trait: 'Flies. Few, but huge' },
-  blackdragon: { name: 'Black Dragon', pl: 'Black Dragons', boss: 2, c: .1, p: 2.1, spd: .85, fly: true, immune: true, escort: 'gargoyle', trait: 'Two bosses. They fly and are immune to all magic' },
+  blackdragon: { name: 'Black Dragon', pl: 'Black Dragons', boss: 2, c: .1, p: 2, spd: .85, fly: true, immune: true, escort: 'gargoyle', trait: 'Two bosses. They fly and are immune to all magic' },
   felem: { name: 'Fire Elemental', pl: 'Fire Elementals' }, welem: { name: 'Water Elemental', pl: 'Water Elementals' }, eelem: { name: 'Earth Elemental', pl: 'Earth Elementals' }, aelem: { name: 'Air Elemental', pl: 'Air Elementals' },
 };
 const SCHEDULE = ['goblin', 'orc', 'wolf', 'goblins', 'ogre', 'troll', 'cyclops', 'skeleton', 'zombie', 'ghost', 'mummy', 'vampire', 'lich', 'bonedragon', 'centaur', 'gargoyle', 'griffin', 'minotaur', 'hydra', 'reddragon', 'blackdragon'];
 const HORDES = ['Barbarian horde', 'Necromancer horde', 'Warlock horde'];
-const HP0 = 8.5, HPG = 1.16;
+const HP0 = 7.5, HPG = 1.16;
 const baseCount = d => 6 + d * 1.6, basePool = (G, d) => baseCount(d) * HP0 * Math.pow(HPG, d - 1) * DIFFS[G.diff].hp;
 function waveFor(G, d) {
   const id = d <= LAST_DAY ? SCHEDULE[d - 1] : SCHEDULE[(d * 5 + d % 3) % LAST_DAY], F = FOES[id], D = DIFFS[G.diff], pool = basePool(G, d) * F.p, count = Math.max(1, Math.round(baseCount(d) * F.c));
