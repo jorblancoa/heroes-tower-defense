@@ -82,9 +82,9 @@ function findPath(from, goal) { // Dijkstra over 8 directions; goal(x,y) says wh
   return null;
 }
 
-function newGame(seed) {
-  const G = { seed: seed >>> 0 || 1, day: 1, phase: 'build', t: 0, res: [2500, 10, 10, 0], built: {}, builtToday: false, avail: {},
-    hp: 100, hpMax: 100, sites: SITES.map((p, i) => ({ i, x: px(p[0]), y: py(p[1]), s: null })), enemies: [], shots: [], loot: [], ev: [], nextId: 1, kills: 0,
+function newGame(seed, diff) {
+  const G = { diff: diff || 'normal', seed: seed >>> 0 || 1, day: 1, phase: 'build', t: 0, res: [2500, 10, 10, 0], built: {}, builtToday: false, avail: {},
+    hp: 100, hpMax: 100, sites: SITES.map((p, i) => ({ i, x: px(p[0]), y: py(p[1]), s: null, lvl: 0 })), enemies: [], shots: [], loot: [], ev: [], nextId: 1, kills: 0,
     hero: { x: px(5), y: py(6), tx: 5, ty: 6, path: [], dir: 4, moving: false, army: [{ u: 'peasant', n: 12 }, { u: 'archer', n: 3 }, null, null, null], a: 2, d: 2, lvl: 1, xp: 0, skills: {}, pending: null }, keepCd: 0, spawn: null, over: null };
   spawnLoot(G); return G;
 }
@@ -100,9 +100,17 @@ const atGate = G => Math.abs(G.hero.tx - GATE[0]) <= 1 && G.hero.ty >= GATE[1] &
 const nearSite = (G, i) => !G.hero.moving && Math.max(Math.abs(G.hero.tx - SITES[i][0]), Math.abs(G.hero.ty - SITES[i][1])) <= 1;
 function income(G) { let tax = 0; for (const s of [...G.sites.map(q => q.s), ...G.hero.army]) if (s && UNITS[s.u].tax) tax += UNITS[s.u].tax * s.n; return { castle: 1000 + (G.built.statue ? 250 : 0), tax, estates: skillV(G, 'estates') }; }
 
-function waveFor(d) { // one enemy type for now: peasant stacks, tougher every day
-  const boss = d % 7 === 0;
-  return { stacks: Math.round((4 + d * .85) * (boss ? 1.4 : 1)), count: Math.round(5 + d * 1.7 + Math.max(0, d - 7) * 1.2), hp: +((1 + (d - 1) * .3 + Math.pow(Math.max(0, d - 5), 1.7) * .14) * (1 + .25 * Math.min(1, (d - 1) / 10))).toFixed(1), def: 1 + Math.floor(d / 3), spd: 30 + d * .9, gap: Math.max(.9, 2.3 - d * .06) };
+// Overall pace. Raise ATTACK_PACE to make your stacks strike faster, MOVE_PACE to make them run faster.
+const ATTACK_PACE = 1.7, MOVE_PACE = 1.45;
+const TRAIN = [600, 1200, 2400], TRAIN_SPEED = .25, TRAIN_RANGE = .08; // each level of a post: cost, faster attacks, longer reach
+const DIFFS = { easy: { name: 'Easy', hp: .6, spd: .85 }, normal: { name: 'Normal', hp: 1, spd: 1 }, hard: { name: 'Hard', hp: 1.2, spd: 1.08 } };
+// The same peasants every time, but the shape of the wave changes so one kind of defence is not enough.
+const KINDS = { normal: { name: 'Steady march', n: 1, c: 1, hp: 1, spd: 1, gap: 1 }, swarm: { name: 'Swarm', n: 1.9, c: .6, hp: .9, spd: 1.1, gap: .5 }, fast: { name: 'Fast runners', n: 1.1, c: .85, hp: .75, spd: 1.6, gap: .9 }, tough: { name: 'Tough ones', n: .7, c: 1.1, hp: 1.75, spd: .85, gap: 1.2 }, boss: { name: 'Great assault', n: 1.12, c: 1.05, hp: 1.05, spd: 1.05, gap: .65 } };
+const KIND_BY_DAY = ['normal', 'normal', 'swarm', 'fast', 'tough', 'swarm', 'boss'];
+const HP0 = 8.5, HPG = 1.12;
+function waveFor(d, diff) {
+  const k = KINDS[KIND_BY_DAY[(d - 1) % 7]], D = DIFFS[diff || 'normal'];
+  return { kind: k.name, stacks: Math.round((6 + d * 1.0) * k.n), count: Math.max(3, Math.round((6 + d * 1.6) * k.c)), hp: +(HP0 * Math.pow(HPG, d - 1) * k.hp * D.hp).toFixed(1), def: 1 + Math.floor(d / 3), spd: (52 + d * 1.6) * k.spd * D.spd, gap: Math.max(.7, 1.7 - d * .04) * k.gap };
 }
 function spawnLoot(G) {
   const n = 3; for (let i = 0; i < n && G.loot.length < 7; i++) {
@@ -153,8 +161,12 @@ const COMMANDS = {
     G.res[0] -= cost; o.u = UNITS[o.u].up; if (c.slot !== undefined) { const i = G.hero.army.findIndex((s, j) => s && j !== c.slot && s.u === o.u); if (i >= 0) { G.hero.army[i].n += o.n; G.hero.army[c.slot] = null; } }
     G.ev.push({ e: 'upgraded', u: o.u }); return yes();
   },
+  train(G, c) { // the post itself improves, so the bonus stays when you change its stack
+    const st = G.sites[c.site]; if (!nearSite(G, c.site)) return no('The hero must ride to this post first.'); if (st.lvl >= 3) return no('This post is fully trained.');
+    if (G.res[0] < TRAIN[st.lvl]) return no('Not enough gold.'); G.res[0] -= TRAIN[st.lvl]; st.lvl++; G.ev.push({ e: 'trained' }); return yes();
+  },
   learn(G, c) { const h = G.hero; if (!h.pending || !h.pending.opts.includes(c.k)) return no('Not on offer.'); h.skills[c.k] = (h.skills[c.k] || 0) + 1; h.pending = null; checkLevel(G); return yes(); },
-  endDay(G) { if (G.phase !== 'build') return no('A wave is already under way.'); const w = waveFor(G.day); G.phase = 'wave'; G.spawn = { ...w, left: w.stacks, cd: .5 }; G.ev.push({ e: 'wave' }); return yes(); },
+  endDay(G) { if (G.phase !== 'build') return no('A wave is already under way.'); const w = waveFor(G.day, G.diff); G.phase = 'wave'; G.spawn = { ...w, left: w.stacks, cd: .5 }; G.ev.push({ e: 'wave' }); return yes(); },
 };
 function upgradeCost(G, o) { const u = UNITS[o.u]; if (!u.up) return null; const b = Object.keys(BUILDINGS).find(k => BUILDINGS[k].upg === u.dw); if (!G.built[b]) return null; return Math.round((UNITS[u.up].cost - u.cost) * 2) * o.n; }
 function mkStack(st, u, n) { return { u, n, x: st.x, y: st.y, cd: .3, face: 1, act: 'idle', at: 0, target: null, run: 0, extra: 0 }; }
@@ -167,7 +179,7 @@ function checkLevel(G) {
   if (opts.length) h.pending = { stat, opts, lvl: h.lvl }; G.ev.push({ e: 'level' });
 }
 function hurt(G, e, dmg, src) {
-  if (e.dead) return; dmg = Math.min(dmg, e.pool); e.pool -= dmg; G.hero.xp += dmg * .35; const n = Math.ceil(e.pool / e.hp - 1e-6), lost = e.n - n; e.n = n;
+  if (e.dead) return; dmg = Math.min(dmg, e.pool); e.pool -= dmg; G.hero.xp += dmg * .2; const n = Math.ceil(e.pool / e.hp - 1e-6), lost = e.n - n; e.n = n;
   G.ev.push({ e: 'hit', x: e.x, y: e.y, lost, id: e.id }); e.hitT = .25;
   if (e.pool <= 1e-6) { e.dead = true; e.deadT = 0; const g = 12 + G.day * 3; G.res[0] += g; G.kills += e.n0; G.ev.push({ e: 'die', x: e.x, y: e.y, g }); } checkLevel(G);
 }
@@ -194,7 +206,7 @@ function step(G) {
       e.at += dt; if (e.hitT > 0) e.hitT -= dt; if (e.dead) { e.deadT += dt; continue; }
       if (e.slowT > 0) e.slowT -= dt;
       if (e.d < ROAD_LEN) { const moat = G.built.moat && e.d > ROAD_LEN - 190 ? .5 : 1; e.d += e.spd * dt * moat * (e.slowT > 0 ? 1 - e.slow : 1); const p = roadAt(Math.min(e.d, ROAD_LEN)); e.x = p[0]; e.y = p[1]; if (Math.abs(p[2]) > 1) e.face = Math.sign(p[2]); }
-      else { if (e.act !== 'siege') { e.act = 'siege'; e.at = 9; e.x += (e.id % 5 - 2) * 13; e.y += e.id % 3 * 6; } if ((e.cd -= dt) <= 0) { e.cd = 1.8; e.at = 0; G.hp -= Math.max(1, Math.ceil(e.n / 5)); G.ev.push({ e: 'siege', x: e.x, y: e.y }); if (G.hp <= 0) { G.hp = 0; G.over = 'lose'; G.ev.push({ e: 'lose' }); return; } } }
+      else { if (e.act !== 'siege') { e.act = 'siege'; e.at = 9; e.x += (e.id % 5 - 2) * 13; e.y += e.id % 3 * 6; } if ((e.cd -= dt) <= 0) { e.cd = 1.4; e.at = 0; G.hp -= Math.max(1, Math.ceil(e.n / 4)); G.ev.push({ e: 'siege', x: e.x, y: e.y }); if (G.hp <= 0) { G.hp = 0; G.over = 'lose'; G.ev.push({ e: 'lose' }); return; } } }
     }
     G.enemies = G.enemies.filter(e => !e.dead || e.deadT < 1.6);
   }
@@ -202,34 +214,34 @@ function step(G) {
   // castle keep and turrets
   if (live.length && (G.keepCd -= dt) <= 0) {
     const kx = px(4), ky = py(3), t = live.filter(e => Math.hypot(e.x - kx, e.y - ky) < 260).sort((a, b) => b.d - a.d)[0];
-    if (t) { const guns = 1 + (G.built.lturret ? 1 : 0) + (G.built.rturret ? 1 : 0); for (let i = 0; i < guns; i++) G.shots.push({ k: 'keep', x: kx + [0, -58, 58][i], y: ky - 40, t: t.id, dmg: (i ? 14 : 4) * (1 + G.day * .13) * (1 + skillV(G, 'ballistics')), tx: t.x, ty: t.y }); G.keepCd = 1.6; G.ev.push({ e: 'keepshot' }); } else G.keepCd = .2;
+    if (t) { const guns = 1 + (G.built.lturret ? 1 : 0) + (G.built.rturret ? 1 : 0); for (let i = 0; i < guns; i++) G.shots.push({ k: 'keep', x: kx + [0, -58, 58][i], y: ky - 40, t: t.id, dmg: (i ? 14 : 4) * (1 + G.day * .13) * (1 + skillV(G, 'ballistics')), tx: t.x, ty: t.y }); G.keepCd = 1.1; G.ev.push({ e: 'keepshot' }); } else G.keepCd = .2;
   }
   // stacks
   for (const st of G.sites) {
     const s = st.s; if (!s) continue; const u = UNITS[s.u]; s.at += dt; if (s.actT > 0) s.actT -= dt;
     let haste = 1; for (const o of G.sites) if (o.s && o !== st && UNITS[o.s.u].aura && Math.hypot(o.x - st.x, o.y - st.y) < 150) haste = Math.max(haste, 1 + UNITS[o.s.u].aura);
-    s.cd -= dt * haste;
+    s.cd -= dt * haste * ATTACK_PACE * (1 + st.lvl * TRAIN_SPEED);
     if (s.queue) { s.queue.t -= dt; if (s.queue.t <= 0) { const q = s.queue; s.queue = null; strike(G, s, u, q); } continue; }
-    const R = u.range || u.leash;
+    const R = (u.range || u.leash) * (1 + st.lvl * TRAIN_RANGE);
     let t = live.find(e => e.id === s.target && !e.dead && Math.hypot(e.x - st.x, e.y - st.y) <= R + 12);
     if (!t) { let best = -1; for (const e of live) { if (e.dead) continue; const r = Math.hypot(e.x - st.x, e.y - st.y); if (r <= R && e.d > best) { best = e.d; t = e; } } s.target = t ? t.id : null; }
     if (u.range) { if (t) { s.face = t.x < s.x ? -1 : 1; if (s.cd <= 0) attack(G, s, u, t); } if (!(s.actT > 0)) s.act = 'idle'; continue; }
     if (s.actT > 0) continue;
     let gx = st.x, gy = st.y; if (t) { const side = s.x < t.x ? -1 : 1; gx = t.x + side * (u.charge !== undefined ? 46 : 32); gy = t.y + (st.i % 3 - 1) * 5; }
     const dx = gx - s.x, dy = gy - s.y, l = Math.hypot(dx, dy);
-    if (t && Math.abs(t.x - s.x) < (u.charge !== undefined ? 66 : 48) && Math.abs(t.y - s.y) < 22) { s.face = t.x < s.x ? -1 : 1; s.act = 'idle'; if (s.cd <= 0) attack(G, s, u, t); else if (l > 10) { const v = Math.min(l, u.spd * dt * .6); s.x += dx / l * v; s.y += dy / l * v; s.act = 'walk'; } }
-    else if (l > 2) { const v = Math.min(l, u.spd * dt); s.x += dx / l * v; s.y += dy / l * v; s.run += v; if (Math.abs(dx) > 3) s.face = Math.sign(dx); s.act = 'walk'; }
+    if (t && Math.abs(t.x - s.x) < (u.charge !== undefined ? 66 : 48) && Math.abs(t.y - s.y) < 22) { s.face = t.x < s.x ? -1 : 1; s.act = 'idle'; if (s.cd <= 0) attack(G, s, u, t); else if (l > 10) { const v = Math.min(l, u.spd * MOVE_PACE * dt * .6); s.x += dx / l * v; s.y += dy / l * v; s.act = 'walk'; } }
+    else if (l > 2) { const v = Math.min(l, u.spd * MOVE_PACE * dt); s.x += dx / l * v; s.y += dy / l * v; s.run += v; if (Math.abs(dx) > 3) s.face = Math.sign(dx); s.act = 'walk'; }
     else { s.act = 'idle'; s.run = 0; s.face = 1; }
   }
   // projectiles
   for (const b of G.shots) {
-    const e = G.enemies.find(q => q.id === b.t && !q.dead); if (e) { b.tx = e.x; b.ty = e.y - 28; } const dx = b.tx - b.x, dy = b.ty - b.y, l = Math.hypot(dx, dy), v = 480 * dt; b.ang = Math.atan2(dy, dx);
+    const e = G.enemies.find(q => q.id === b.t && !q.dead); if (e) { b.tx = e.x; b.ty = e.y - 28; } const dx = b.tx - b.x, dy = b.ty - b.y, l = Math.hypot(dx, dy), v = 620 * dt; b.ang = Math.atan2(dy, dx);
     if (l <= v) { b.done = true; if (e) hurt(G, e, b.dmg); } else { b.x += dx / l * v; b.y += dy / l * v; }
   }
   G.shots = G.shots.filter(b => !b.done);
   if (G.phase === 'wave' && !G.spawn.left && !G.enemies.some(e => !e.dead) && !G.over) nextDay(G);
 }
-function attack(G, s, u, t) { s.act = 'attack'; s.at = 0; s.actT = .75; s.cd = u.cd; const vert = t.y - s.y; s.aim = u.range ? (vert < -60 ? 0 : vert > 60 ? 2 : 1) : 1; s.queue = { t: .38, id: t.id, left: (u.shots || 1) - 1, charge: u.charge ? 1 + u.charge * Math.min(1, s.run / 120) : 1 }; s.run = 0; }
+function attack(G, s, u, t) { s.act = 'attack'; s.at = 0; s.actT = .45; s.cd = u.cd; const vert = t.y - s.y; s.aim = u.range ? (vert < -60 ? 0 : vert > 60 ? 2 : 1) : 1; s.queue = { t: .22, id: t.id, left: (u.shots || 1) - 1, charge: u.charge ? 1 + u.charge * Math.min(1, s.run / 120) : 1 }; s.run = 0; }
 function strike(G, s, u, q) {
   const t = G.enemies.find(e => e.id === q.id && !e.dead);
   if (t) {
@@ -237,8 +249,8 @@ function strike(G, s, u, q) {
     if (u.range) G.shots.push({ k: 'arrow', x: s.x + s.face * 14, y: s.y - 38, t: t.id, dmg: damage(G, s, t), tx: t.x, ty: t.y - 28 });
     else { let left = u.pierce || 1; for (const e of [t, ...G.enemies.filter(e => e !== t && !e.dead && Math.hypot(e.x - t.x, e.y - t.y) < 60)]) { if (!left--) break; if (u.slow) { e.slow = u.slow; e.slowT = 1.6; } hurt(G, e, damage(G, s, e, q.charge)); } }
   }
-  if (q.left > 0) { s.queue = { ...q, left: q.left - 1, t: .32, charge: 1 }; s.actT = .7; s.at = .1; }
-  else if (t && !q.bonus && rnd(G) < skillV(G, 'leadership') + (G.built.tavern ? .08 : 0)) { s.queue = { ...q, t: .45, charge: 1, bonus: true }; s.actT = .8; s.at = 0; G.ev.push({ e: 'morale', x: s.x, y: s.y }); }
+  if (q.left > 0) { s.queue = { ...q, left: q.left - 1, t: .24, charge: 1 }; s.actT = .45; s.at = 0; }
+  else if (t && !q.bonus && rnd(G) < skillV(G, 'leadership') + (G.built.tavern ? .08 : 0)) { s.queue = { ...q, t: .26, charge: 1, bonus: true }; s.actT = .5; s.at = 0; G.ev.push({ e: 'morale', x: s.x, y: s.y }); }
 }
 function nextDay(G) {
   if (G.day >= LAST_DAY) { G.over = 'win'; G.ev.push({ e: 'win' }); return; }
@@ -247,4 +259,4 @@ function nextDay(G) {
   const nw = dow(G.day) === 1; if (nw) for (const k in BUILDINGS) if (BUILDINGS[k].dwell && G.built[k]) G.avail[k] = (G.avail[k] || 0) + growth(G, k);
   spawnLoot(G); G.ev.push({ e: nw ? 'week' : 'day', inc });
 }
-if (typeof module !== 'undefined') module.exports = { newGame, command, step, buildStatus, UNITS, BUILDINGS, SITES, SKILLS, ROAD_TILES, ROAD_PTS, passable, findPath, waveFor, curUnit, growth, upgradeCost, atGate, nearSite, roadAt, ROAD_LEN, LAST_DAY };
+if (typeof module !== 'undefined') module.exports = { TRAIN, DIFFS, newGame, command, step, buildStatus, UNITS, BUILDINGS, SITES, SKILLS, ROAD_TILES, ROAD_PTS, passable, findPath, waveFor, curUnit, growth, upgradeCost, atGate, nearSite, roadAt, ROAD_LEN, LAST_DAY };
