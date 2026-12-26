@@ -19,21 +19,11 @@ Read the matching file before changing something:
 ## Hard rules
 - Never commit game data: HEROES2.AGG, music, or screenshots of the game (`shots/`). `.gitignore` covers them; check `git status` anyway.
 - Commits are made as the repository owner, using the local git identity. No Claude author and no Co-Authored-By line.
-- Versions are MAJOR.MINOR.PATCH. For each one: change `VERSION`, add to `CHANGELOG.md`, build, test, commit, tag `vX.Y.Z`, then make a GitHub release with `dist/heroes-tower-defense.html` attached.
+- Versions are MAJOR.MINOR.PATCH. For each one: change `VERSION`, add to `CHANGELOG.md`, build, test, commit, push `main`, then tag `vX.Y.Z` and push the tag. `.github/workflows/releases.yml` then makes the GitHub release, with the built HTML from that tag's `dist/` and the version's text from `CHANGELOG.md`. It fails if either is missing.
 - License is GPL-2.0, because file formats, unit stats and road tile rules come from fheroes2 (https://github.com/ihhub/fheroes2).
 
-## Pending
-These tags and their releases may still be missing on GitHub. Check with `git ls-remote --tags origin` first.
-
-| Tag | Commit |
-|---|---|
-| v1.0.0 | fcaef74 |
-| v2.0.0 | 0a65105 |
-| v3.0.0 | 244ebdb |
-| v3.1.0 | 16da866 |
-| v3.1.1 | 37b8cc4 |
-
-In v1.0.0 to v3.1.0 the built file is still called `dist/knight-castle-defense.html`.
+## Releases
+v1.0.0, v2.0.0, v3.0.0, v3.1.0 and v3.1.1 are tagged and released on GitHub. In v1.0.0 to v3.1.0 the built file is still called `dist/knight-castle-defense.html`.
 
 ## Code
 - `src/sim.js`: all rules and numbers. The state `G` is plain JSON data, changed only by `command(G, {...})` and `step(G)` at 30 steps a second, with seeded randomness. Keep drawing and browser code out of it: that is what makes saves, bots and future co-op possible.
