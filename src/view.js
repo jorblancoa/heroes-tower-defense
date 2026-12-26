@@ -93,7 +93,7 @@ function unitFrame(u, act, at, aim, v) {
   if (act === 'attack') { const shoot = u === 'archer' || u === 'ranger', k = shoot ? 28 + (aim === undefined ? 1 : aim) * 2 : 20, a = [...S[k], ...S[k + 1]]; return L(a, 430 / Math.max(1, a.length)); }
   const q = S[8]; if (FOES[u] && FOES[u].fly) return L(S[2], 620 / S[2].length, true); const c = at % 6; return q.length && c > 5 ? q[Math.min(q.length - 1, Math.floor((c - 5) * q.length))] : S[7][0] || 1;
 }
-function drawUnit(u, x, y, face, act, at, aim, v) { const i = unitFrame(u, act, at, aim, v || ((UNITS[u] && UNITS[u].spd) || 80) * MOVE_PACE); x -= walkShift(u, i) * (face < 0 ? -1 : 1); if (u === 'vampire' && act === 'walk') y += 14; if (u === 'aelem') { g.fillStyle = 'rgba(255,250,190,.32)'; el(x, y - 42, 17, 38); } spr(SPR[u][0], i, x, y, face < 0 ? { mirror: true } : undefined); if (u === 'aelem') { g.globalAlpha = .7; spr(SPR[u][0], i, x, y, { key: 'w', remap: WHT, mirror: face < 0 }); g.globalAlpha = 1; } }
+function drawUnit(u, x, y, face, act, at, aim, v, ice) { const i = unitFrame(u, act, at, aim, v || ((UNITS[u] && UNITS[u].spd) || 80) * MOVE_PACE); x -= walkShift(u, i) * (face < 0 ? -1 : 1); if (u === 'vampire' && act === 'walk') y += 14; if (u === 'aelem') { g.fillStyle = 'rgba(255,250,190,.32)'; el(x, y - 42, 17, 38); } spr(SPR[u][0], i, x, y, face < 0 ? { mirror: true } : undefined); if (u === 'aelem') { g.globalAlpha = .7; spr(SPR[u][0], i, x, y, { key: 'w', remap: WHT, mirror: face < 0 }); g.globalAlpha = 1; } if (ice) { g.globalAlpha = .5; spr(SPR[u][0], i, x, y, { key: 'ice', remap: ICE, mirror: face < 0 }); g.globalAlpha = 1; } }
 function heroSprite(x, y) {
   const h = G.hero, D = [[18,0],[27,0],[36,0],[27,1],[18,1],[9,1],[0,0],[9,0]][h.dir], i = D[0] + (h.moving ? 1 + Math.floor(clock * 14) % 8 : 0), o = D[1] ? { mirror: true } : undefined;
   const ox = D[1] ? 16 : -16; { const sh = A.sprite('SHADOW32', Math.min(D[0] + (h.moving ? 1 + Math.floor(clock * 14) % 8 : 0), A.icn('SHADOW32').length - 1)); if (sh.c) { g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(-1, 1); g.drawImage(sh.c, sh.x - 16, sh.y + 3); g.restore(); } } g.strokeStyle = 'rgba(255,240,140,.8)'; g.beginPath(); g.ellipse(x, y - 1, 17, 7, 0, 0, 7); g.stroke(); spr('KNGT32', i, x + ox, y + 3, o); const fl = { 0: 0, 9: 9, 18: 18, 27: 27, 36: 36 }[D[0]]; if (fl !== undefined) spr('B-FLAG32', fl + (h.moving ? 1 + Math.floor(clock * 14) % 8 : 0), x + ox, y + 3, o);
@@ -117,8 +117,8 @@ function drawMap() {
   for (const e of G.enemies) { if (e.d <= 0 && !e.dead) continue; L.push([e.y - 1 + (e.fly ? 8 : 0), () => {
       if (e.dead) { if (e.deadT > 1.6) return; g.globalAlpha = Math.max(0, Math.min(1, (1.6 - e.deadT) * 2)); drawUnit(e.m, e.x, e.y, e.face, 'die', e.deadT); g.globalAlpha = 1; return; }
       if (e.el) { g.fillStyle = ELC[e.el][0]; g.globalAlpha = .4; el(e.x, e.y - 1, e.boss ? 30 : 19, e.boss ? 11 : 7); g.globalAlpha = 1; } if (e.slowT > 0) { g.strokeStyle = '#9fd0ff'; g.beginPath(); g.ellipse(e.x, e.y - 1, e.boss ? 32 : 21, e.boss ? 12 : 8, 0, 0, 7); g.stroke(); }
-      const siege = e.act === 'siege'; drawUnit(e.m, e.x, e.y, e.face, siege && !e.walk ? (e.at < .43 ? 'attack' : 'idle') : 'walk', siege && !e.walk ? e.at : FOES[e.m] && FOES[e.m].fly ? e.at : e.d / 44, 1, 44);
-      if (e.stunT > 0) { g.fillStyle = 'rgba(150,215,255,.5)'; el(e.x, e.y - 2, e.boss ? 36 : 22, e.boss ? 13 : 9); g.globalAlpha = .45; const f0 = unitFrame(e.m, 'walk', e.d / 44, 1, 44); spr(SPR[e.m][0], f0, e.x - walkShift(e.m, f0) * (e.face < 0 ? -1 : 1), e.y, { key: 'ice', remap: ICE, mirror: e.face < 0 }); g.globalAlpha = 1; } if (e.dotT > 0) spr('BLUEFIRE', 2 + Math.floor(clock * 12 + e.id) % 4, e.x, e.y - 10); }]);
+      const siege = e.act === 'siege'; drawUnit(e.m, e.x, e.y, e.face, siege && !e.walk ? (e.at < .43 ? 'attack' : 'idle') : 'walk', siege && !e.walk ? e.at : FOES[e.m] && FOES[e.m].fly ? e.at : e.d / 44, 1, 44, e.stunT > 0);
+      if (e.stunT > 0) { g.fillStyle = 'rgba(150,215,255,.5)'; el(e.x, e.y - 2, e.boss ? 36 : 22, e.boss ? 13 : 9); } if (e.dotT > 0) spr('BLUEFIRE', 2 + Math.floor(clock * 12 + e.id) % 4, e.x, e.y - 10); }]);
     if (!e.dead) tags.push({ x: e.x, y: e.y + 2, n: e.n, f: e.pool / e.max, el: e.el, vuln: e.vulnT > 0 }); }
   L.push([G.hero.y + 1, () => heroSprite(G.hero.x, G.hero.y)]);
   L.sort((a, b) => a[0] - b[0]); for (const l of L) l[1]();
@@ -383,6 +383,7 @@ function boot(agg, files) {
   });
   addEventListener('beforeunload', saveGame); document.addEventListener('visibilitychange', () => { if (document.hidden) { saveGame(); if (G && !G.over && !ui) paused = true; } });
   for (let i = 0; i < 256; i++) { const c = A.pal[i], L = (c & 255) * .75 + (c >> 8 & 255) * .25 + 20; let q = i, qd = 1e9; for (let j = 10; j < 214; j++) { const p = A.pal[j], dd = Math.hypot((p & 255) - L * .95, (p >> 8 & 255) - L * .62, (p >> 16 & 255) - L * .28); if (dd < qd) { qd = dd; q = j; } } BRN.remap[i] = q; }
+  { let q = 12, qd = 1e9; for (let j = 10; j < 214; j++) { const p = A.pal[j], dd = Math.hypot((p & 255) - 110, (p >> 8 & 255) - 170, (p >> 16 & 255) - 240); if (dd < qd) { qd = dd; q = j; } } ICE.fill(q); }
   let best = 0, bd = 1e9; for (let i = 10; i < 214; i++) { const c = A.pal[i], d = Math.hypot((c & 255) - 62, (c >> 8 & 255) - 30, (c >> 16 & 255) - 8); if (d < bd) { bd = d; best = i; } } for (let i = 10; i <= 36; i++) DRK.remap[i] = best;
   bake(); start(); requestAnimationFrame(frame);
 }

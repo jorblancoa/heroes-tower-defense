@@ -5,7 +5,7 @@ const ROAD_PTS = [[26,3],[13,3],[10,6],[12,8],[19,8],[21,10],[21,12],[19,14],[7,
 const GATE = [4, 5];
 const SITES = [[21,5],[16,5],[13,5],[8,5],[18,6],[13,10],[17,10],[19,11],[15,12],[10,12],[9,9],[7,11],[2,11],[6,8]];
 // scenery: [kind, x, y]; footprints are listed so the hero rides around them
-const SCENERY = [['bigA',21,0],['medB',17,0],['smA',19,0],['smB',10,1],['medA',9,3],['smB',23,5],['bigB',22,6],['smA',23,8],['medB',11,10],['smB',15,10],['smA',23,11],['medA',22,16],['bigA',17,16],['medB',13,17],['smA',11,16],['smB',20,17],['bigB',4,16],['medA',1,16],['smA',7,16],['smB',9,17],['smA',1,8],['smB',1,13],['smA',9,7],['smA',0,6],['smB',0,3],['medA',0,10],['smB',6,10]];
+const SCENERY = [['bigA',21,0],['medB',17,0],['smA',19,0],['smB',10,1],['medA',9,3],['smB',23,5],['smB',23,7],['medA',22,9],['medB',11,10],['smB',15,10],['smA',23,11],['medA',22,16],['bigA',17,16],['medB',13,17],['smA',11,16],['smB',20,17],['bigB',4,16],['medA',1,16],['smA',7,16],['smB',9,17],['smA',1,8],['smB',1,13],['smA',9,7],['smA',0,6],['smB',0,3],['medA',0,10],['smB',6,10]];
 const FOOT = { bigA: [[0,0],[-1,0],[0,1],[1,1],[-1,-1],[0,-1],[1,0]], bigB: [[0,0],[1,0],[-1,1],[0,1],[0,-1],[1,-1],[-1,0]], medA: [[0,0],[-1,-1],[0,-1],[1,0]], medB: [[0,0],[0,-1],[1,-1],[-1,0]], smA: [[0,0]], smB: [[0,0]] };
 
 // Original HoMM2 values: attack, defense, damage, hp, cost, weekly growth. The rest is tower behaviour.
