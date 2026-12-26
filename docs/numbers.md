@@ -7,21 +7,21 @@ Generated from `src/sim.js` by `node test/gen_numbers.js`. Do not edit by hand.
 
 | id | attack | defense | damage | gold | weekly growth | dwelling | reach | most per post | speed | cd | special |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| peasant | 1 | 1 | 1-1 | 20 | 12 | hut | 62 | 30 | 80 | 1.1 | mul 1.8, tax 2 |
-| archer | 5 | 3 | 2-3 | 150 | 8 | archery | 175 (arrows) | 12 |  | 2.4 | mul 1.8, ap true |
-| ranger | 5 | 3 | 2-3 | 200 | 8 | archery | 135 (arrows) | 12 |  | 1.4 | mul 0.65, air 2, shots 2 |
-| pikeman | 5 | 9 | 3-4 | 200 | 5 | smith | 80 | 10 | 95 | 1.2 | mul 1.92, pierce 3, slow 0.5 |
-| vpikeman | 5 | 9 | 3-4 | 250 | 5 | smith | 86 | 10 | 115 | 1 | mul 1.92, pierce 4, slow 0.6 |
-| swordsman | 7 | 9 | 4-6 | 250 | 4 | armory | 62 | 8 | 95 | 1.1 | mul 2.4, block 2, hold 2.5 |
-| mswordsman | 7 | 9 | 4-6 | 300 | 4 | armory | 66 | 8 | 115 | 0.9 | mul 2.52, block 3, hold 3 |
-| cavalry | 10 | 9 | 5-10 | 300 | 3 | joust | 92 | 7 | 190 | 1.4 | mul 1.92, charge 0.8 |
-| champion | 10 | 9 | 5-10 | 375 | 3 | joust | 104 | 7 | 230 | 1.15 | mul 2.04, charge 1 |
-| paladin | 11 | 12 | 10-20 | 600 | 2 | cathedral | 72 | 5 | 110 | 1.3 | mul 1.8, shots 2, aura 0.15 |
-| felem | 8 | 6 | 4-6 | 0 | 0 |  | 140 |  | 85 | 1.1 |  |
-| welem | 6 | 8 | 3-7 | 0 | 0 |  | 140 |  | 85 | 1.1 |  |
-| eelem | 8 | 8 | 4-5 | 0 | 0 |  | 140 |  | 75 | 1.1 |  |
-| aelem | 7 | 7 | 2-8 | 0 | 0 |  | 140 |  | 110 | 1 |  |
-| crusader | 11 | 12 | 10-20 | 1000 | 2 | cathedral | 78 | 5 | 130 | 1.05 | mul 1.8, shots 2, aura 0.25 |
+| peasant | 1 | 1 | 1-1 | 20 | 12 | hut | 62 | 30 | 80 | 1.1 | mul 1.4, tax 2 |
+| archer | 5 | 3 | 2-3 | 150 | 8 | archery | 175 (arrows) | 12 |  | 2.4 | mul 1.45, ap true |
+| ranger | 5 | 3 | 2-3 | 200 | 8 | archery | 135 (arrows) | 12 |  | 1.4 | mul 0.56, air 2, shots 2 |
+| pikeman | 5 | 9 | 3-4 | 200 | 5 | smith | 80 | 10 | 95 | 1.2 | mul 1.35, pierce 3, slow 0.5 |
+| vpikeman | 5 | 9 | 3-4 | 250 | 5 | smith | 86 | 10 | 115 | 1 | mul 1.35, pierce 4, slow 0.6 |
+| swordsman | 7 | 9 | 4-6 | 250 | 4 | armory | 62 | 8 | 95 | 1.1 | mul 3.84, block 2, hold 2.5 |
+| mswordsman | 7 | 9 | 4-6 | 300 | 4 | armory | 66 | 8 | 115 | 0.9 | mul 4.03, block 3, hold 3 |
+| cavalry | 10 | 9 | 5-10 | 300 | 3 | joust | 92 | 7 | 190 | 1.4 | mul 3.07, charge 0.8 |
+| champion | 10 | 9 | 5-10 | 375 | 3 | joust | 104 | 7 | 230 | 1.15 | mul 3.26, charge 1 |
+| paladin | 11 | 12 | 10-20 | 600 | 2 | cathedral | 72 | 5 | 110 | 1.3 | mul 1.5, shots 2, aura 0.15 |
+| felem | 8 | 6 | 4-6 | 0 | 0 |  | 140 |  | 85 | 1.1 | mul 2 |
+| welem | 6 | 8 | 3-7 | 0 | 0 |  | 140 |  | 85 | 1.1 | mul 2 |
+| eelem | 8 | 8 | 4-5 | 0 | 0 |  | 140 |  | 75 | 1.1 | mul 2 |
+| aelem | 7 | 7 | 2-8 | 0 | 0 |  | 140 |  | 110 | 1 | mul 2 |
+| crusader | 11 | 12 | 10-20 | 1000 | 2 | cathedral | 78 | 5 | 130 | 1.05 | mul 1.5, shots 2, aura 0.25 |
 
 ## Buildings
 Cost is gold/wood/ore/crystal.
@@ -55,10 +55,10 @@ At element level 1.
 
 | elements | name | values | text |
 |---|---|---|---|
-| fire | Fire | splash 0.45, r 62 | Hits explode and burn everything close by. |
+| fire | Fire | splash 0.6, r 62 | Hits explode and burn everything close by. |
 | water | Water | slow 0.35, slowT 2, bonus 0.1 | Hits chill the target and slow it down. |
 | earth | Earth | vuln 0.2, vulnT 3, bonus 0.15 | Hits crack armor. The target takes more damage from everyone. |
-| air | Air | chain 2, chainD 0.4 | Lightning jumps from the target to other enemies. |
+| air | Air | chain 2, chainD 0.55 | Lightning jumps from the target to other enemies. |
 | fire+water | Steam | dot 1.8, slow 0.3, slowT 2.5 | Scalds: heavy burning damage over time, and a slow. |
 | fire+earth | Meteor | splash 0.3, r 60, nth 4, mega meteor, megaD 1.7, megaR 100 | Every 4th attack calls down a meteor. |
 | fire+air | Firestorm | splash 0.4, r 72, chain 3, chainD 0.3 | Explosions and lightning. Clears crowds. |

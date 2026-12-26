@@ -10,22 +10,22 @@ const FOOT = { bigA: [[0,0],[-1,0],[0,1],[1,1],[-1,-1],[0,-1],[1,0]], bigB: [[0,
 
 // Original HoMM2 values: attack, defense, damage, hp, cost, weekly growth. The rest is tower behaviour.
 const UNITS = {
-  peasant:   { name: 'Peasant', pl: 'Peasants', cap: 30, a: 1, d: 1, lo: 1, hi: 1, hp: 1, cost: 20, grow: 12, dw: 'hut', reach: 62, spd: 80, cd: 1.1, mul: 1.8, tax: 2, role: 'Cheap. Each one pays 2 gold a day.' },
-  archer:    { name: 'Archer', pl: 'Archers', cap: 12, a: 5, d: 3, lo: 2, hi: 3, hp: 10, cost: 150, grow: 8, dw: 'archery', range: 175, cd: 2.4, mul: 1.8, ap: true, alt: 'ranger', role: 'Slow, heavy arrows, very long range. They go through armor.' },
-  ranger:    { name: 'Ranger', pl: 'Rangers', cap: 12, a: 5, d: 3, lo: 2, hi: 3, hp: 10, cost: 200, grow: 8, dw: 'archery', range: 135, cd: 1.4, shots: 2, mul: .65, air: 2, role: 'Quick double shots. Double damage to flyers, half to armor.' },
-  pikeman:   { name: 'Pikeman', pl: 'Pikemen', cap: 10, a: 5, d: 9, lo: 3, hi: 4, hp: 15, cost: 200, grow: 5, dw: 'smith', reach: 80, spd: 95, cd: 1.2, mul: 1.92, pierce: 3, slow: .5, up: 'vpikeman', role: 'Hits up to 3 stacks and slows them.' },
-  vpikeman:  { name: 'Veteran Pikeman', pl: 'Veteran Pikemen', cap: 10, a: 5, d: 9, lo: 3, hi: 4, hp: 20, cost: 250, grow: 5, dw: 'smith', reach: 86, spd: 115, cd: 1, mul: 1.92, pierce: 4, slow: .6, role: 'Hits up to 4 stacks and slows them.' },
-  swordsman: { name: 'Swordsman', pl: 'Swordsmen', cap: 8, a: 7, d: 9, lo: 4, hi: 6, hp: 25, cost: 250, grow: 4, dw: 'armory', reach: 62, spd: 95, cd: 1.1, mul: 2.4, block: 2, hold: 2.5, up: 'mswordsman', role: 'Heavy damage. Holds 2 stacks on the road for a moment.' },
-  mswordsman:{ name: 'Master Swordsman', pl: 'Master Swordsmen', cap: 8, a: 7, d: 9, lo: 4, hi: 6, hp: 30, cost: 300, grow: 4, dw: 'armory', reach: 66, spd: 115, cd: .9, mul: 2.52, block: 3, hold: 3, role: 'Very heavy damage. Holds 3 stacks on the road.' },
-  cavalry:   { name: 'Cavalry', pl: 'Cavalry', cap: 7, a: 10, d: 9, lo: 5, hi: 10, hp: 30, cost: 300, grow: 3, dw: 'joust', reach: 92, spd: 190, cd: 1.4, mul: 1.92, charge: .8, up: 'champion', role: 'Long reach. First hit on each stack: 80% more damage.' },
-  champion:  { name: 'Champion', pl: 'Champions', cap: 7, a: 10, d: 9, lo: 5, hi: 10, hp: 40, cost: 375, grow: 3, dw: 'joust', reach: 104, spd: 230, cd: 1.15, mul: 2.04, charge: 1, role: 'Longest reach. First hit on each stack is doubled.' },
-  paladin:   { name: 'Paladin', pl: 'Paladins', cap: 5, a: 11, d: 12, lo: 10, hi: 20, hp: 50, cost: 600, grow: 2, dw: 'cathedral', reach: 72, spd: 110, cd: 1.3, mul: 1.8, aura: .15, up: 'crusader', role: 'Strikes twice. Nearby stacks attack faster. Cannot be cursed.', shots: 2 },
+  peasant:   { name: 'Peasant', pl: 'Peasants', cap: 30, a: 1, d: 1, lo: 1, hi: 1, hp: 1, cost: 20, grow: 12, dw: 'hut', reach: 62, spd: 80, cd: 1.1, mul: 1.4, tax: 2, role: 'Cheap. Each one pays 2 gold a day.' },
+  archer:    { name: 'Archer', pl: 'Archers', cap: 12, a: 5, d: 3, lo: 2, hi: 3, hp: 10, cost: 150, grow: 8, dw: 'archery', range: 175, cd: 2.4, mul: 1.45, ap: true, alt: 'ranger', role: 'Slow, heavy arrows, very long range. They go through armor.' },
+  ranger:    { name: 'Ranger', pl: 'Rangers', cap: 12, a: 5, d: 3, lo: 2, hi: 3, hp: 10, cost: 200, grow: 8, dw: 'archery', range: 135, cd: 1.4, shots: 2, mul: .56, air: 2, role: 'Quick double shots. Double damage to flyers, half to armor.' },
+  pikeman:   { name: 'Pikeman', pl: 'Pikemen', cap: 10, a: 5, d: 9, lo: 3, hi: 4, hp: 15, cost: 200, grow: 5, dw: 'smith', reach: 80, spd: 95, cd: 1.2, mul: 1.35, pierce: 3, slow: .5, up: 'vpikeman', role: 'Hits up to 3 stacks and slows them.' },
+  vpikeman:  { name: 'Veteran Pikeman', pl: 'Veteran Pikemen', cap: 10, a: 5, d: 9, lo: 3, hi: 4, hp: 20, cost: 250, grow: 5, dw: 'smith', reach: 86, spd: 115, cd: 1, mul: 1.35, pierce: 4, slow: .6, role: 'Hits up to 4 stacks and slows them.' },
+  swordsman: { name: 'Swordsman', pl: 'Swordsmen', cap: 8, a: 7, d: 9, lo: 4, hi: 6, hp: 25, cost: 250, grow: 4, dw: 'armory', reach: 62, spd: 95, cd: 1.1, mul: 3.84, block: 2, hold: 2.5, up: 'mswordsman', role: 'Heavy damage. Holds 2 stacks on the road for a moment.' },
+  mswordsman:{ name: 'Master Swordsman', pl: 'Master Swordsmen', cap: 8, a: 7, d: 9, lo: 4, hi: 6, hp: 30, cost: 300, grow: 4, dw: 'armory', reach: 66, spd: 115, cd: .9, mul: 4.03, block: 3, hold: 3, role: 'Very heavy damage. Holds 3 stacks on the road.' },
+  cavalry:   { name: 'Cavalry', pl: 'Cavalry', cap: 7, a: 10, d: 9, lo: 5, hi: 10, hp: 30, cost: 300, grow: 3, dw: 'joust', reach: 92, spd: 190, cd: 1.4, mul: 3.07, charge: .8, up: 'champion', role: 'Long reach. First hit on each stack: 80% more damage.' },
+  champion:  { name: 'Champion', pl: 'Champions', cap: 7, a: 10, d: 9, lo: 5, hi: 10, hp: 40, cost: 375, grow: 3, dw: 'joust', reach: 104, spd: 230, cd: 1.15, mul: 3.26, charge: 1, role: 'Longest reach. First hit on each stack is doubled.' },
+  paladin:   { name: 'Paladin', pl: 'Paladins', cap: 5, a: 11, d: 12, lo: 10, hi: 20, hp: 50, cost: 600, grow: 2, dw: 'cathedral', reach: 72, spd: 110, cd: 1.3, mul: 1.5, aura: .15, up: 'crusader', role: 'Strikes twice. Nearby stacks attack faster. Cannot be cursed.', shots: 2 },
   // elementals you have beaten: they guard the gate and hold no post
-  felem: { name: 'Fire Elemental', pl: 'Fire Elementals', a: 8, d: 6, lo: 4, hi: 6, hp: 40, cost: 0, grow: 0, leash: 140, spd: 85, cd: 1.1, role: 'Guards your castle.' },
-  welem: { name: 'Water Elemental', pl: 'Water Elementals', a: 6, d: 8, lo: 3, hi: 7, hp: 45, cost: 0, grow: 0, leash: 140, spd: 85, cd: 1.1, role: 'Guards your castle.' },
-  eelem: { name: 'Earth Elemental', pl: 'Earth Elementals', a: 8, d: 8, lo: 4, hi: 5, hp: 50, cost: 0, grow: 0, leash: 140, spd: 75, cd: 1.1, role: 'Guards your castle.' },
-  aelem: { name: 'Air Elemental', pl: 'Air Elementals', a: 7, d: 7, lo: 2, hi: 8, hp: 35, cost: 0, grow: 0, leash: 140, spd: 110, cd: 1, role: 'Guards your castle.' },
-  crusader:  { name: 'Crusader', pl: 'Crusaders', cap: 5, a: 11, d: 12, lo: 10, hi: 20, hp: 65, cost: 1000, grow: 2, dw: 'cathedral', reach: 78, spd: 130, cd: 1.05, mul: 1.8, aura: .25, shots: 2, role: 'Strikes twice. Stronger bonus to nearby stacks.' },
+  felem: { name: 'Fire Elemental', pl: 'Fire Elementals', a: 8, d: 6, lo: 4, hi: 6, hp: 40, cost: 0, grow: 0, leash: 140, spd: 85, cd: 1.1, mul: 2, role: 'Guards your castle.' },
+  welem: { name: 'Water Elemental', pl: 'Water Elementals', a: 6, d: 8, lo: 3, hi: 7, hp: 45, cost: 0, grow: 0, leash: 140, spd: 85, cd: 1.1, mul: 2, role: 'Guards your castle.' },
+  eelem: { name: 'Earth Elemental', pl: 'Earth Elementals', a: 8, d: 8, lo: 4, hi: 5, hp: 50, cost: 0, grow: 0, leash: 140, spd: 75, cd: 1.1, mul: 2, role: 'Guards your castle.' },
+  aelem: { name: 'Air Elemental', pl: 'Air Elementals', a: 7, d: 7, lo: 2, hi: 8, hp: 35, cost: 0, grow: 0, leash: 140, spd: 110, cd: 1, mul: 2, role: 'Guards your castle.' },
+  crusader:  { name: 'Crusader', pl: 'Crusaders', cap: 5, a: 11, d: 12, lo: 10, hi: 20, hp: 65, cost: 1000, grow: 2, dw: 'cathedral', reach: 78, spd: 130, cd: 1.05, mul: 1.5, aura: .25, shots: 2, role: 'Strikes twice. Stronger bonus to nearby stacks.' },
 };
 // cost: gold, wood, ore, crystal
 const BUILDINGS = {
@@ -138,13 +138,13 @@ const EL = { fire: { name: 'Fire', beats: 'air', m: 'felem' }, water: { name: 'W
 const STRONG = 1.75, WEAK = .6;
 function elFactor(els, foe) { if (!foe || !els.length) return 1; let best = 0; for (const e of els) best = Math.max(best, EL[e].beats === foe ? STRONG : EL[foe].beats === e ? WEAK : 1); return best; }
 // What an infused post does with each hit. All numbers are at element level 1; EL_POWER scales them.
-const EL_POWER = [0, 1, 1.45, 2];
+const EL_POWER = [0, 1.4, 2, 2.7];
 const INFUSE_COST = [500, 1000];
 const POWERS = {
-  fire:  { name: 'Fire', splash: .45, r: 62, txt: 'Hits explode and burn everything close by.' },
+  fire:  { name: 'Fire', splash: .6, r: 62, txt: 'Hits explode and burn everything close by.' },
   water: { name: 'Water', slow: .35, slowT: 2, bonus: .1, txt: 'Hits chill the target and slow it down.' },
   earth: { name: 'Earth', vuln: .2, vulnT: 3, bonus: .15, txt: 'Hits crack armor. The target takes more damage from everyone.' },
-  air:   { name: 'Air', chain: 2, chainD: .4, txt: 'Lightning jumps from the target to other enemies.' },
+  air:   { name: 'Air', chain: 2, chainD: .55, txt: 'Lightning jumps from the target to other enemies.' },
   'fire+water': { name: 'Steam', dot: 1.8, slow: .3, slowT: 2.5, txt: 'Scalds: heavy burning damage over time, and a slow.' },
   'fire+earth': { name: 'Meteor', splash: .3, r: 60, nth: 4, mega: 'meteor', megaD: 1.7, megaR: 100, txt: 'Every 4th attack calls down a meteor.' },
   'fire+air': { name: 'Firestorm', splash: .4, r: 72, chain: 3, chainD: .3, txt: 'Explosions and lightning. Clears crowds.' },
@@ -161,6 +161,7 @@ const SPELLS = {
   chain:    { name: 'Chain Lightning', el: 'air', cd: 5, mp: 12, r: 40, f: .75, txt: 'Strikes one enemy, then jumps to five more.' },
   arma:     { name: 'Armageddon', el: null, cd: 30, mp: 30, f: .9, txt: 'Hits every enemy on the map. Needs all four elements.' },
 };
+const SPELL_POWER = 1.2; // hero spells, as a share of what one enemy stack can take
 const mpMax = G => 30 + G.hero.lvl * 2;
 const spellLvl = (G, k) => SPELLS[k].el ? G.el[SPELLS[k].el] : Math.min(...ELEMENTS.map(e => G.el[e]));
 
@@ -213,7 +214,7 @@ const HORDES = {
 };
 const ALLHORDES = Object.keys(HORDES);
 const hordeOf = (G, d) => HORDES[d <= LAST_DAY ? G.order[Math.floor((d - 1) / 7)] : ALLHORDES[(G.wel.length + Math.floor((d - 1) / 7) * 3 + G.order.length) % 5]];
-const HP0 = 6.8, HPG = 1.165;
+const HP0 = 6.8, HPG = 1.227;
 const baseCount = d => 6 + d * 1.6, basePool = (G, d) => baseCount(d) * HP0 * Math.pow(HPG, d - 1) * DIFFS[G.diff].hp;
 function waveFor(G, d) {
   const id = hordeOf(G, d).w[(d - 1) % 7], F = FOES[id], D = DIFFS[G.diff], pool = basePool(G, d) * F.p, count = Math.max(1, Math.round(baseCount(d) * F.c));
@@ -233,7 +234,7 @@ function buildStatus(G, k) {
   const b = BUILDINGS[k]; if (G.built[k]) return 'built';
   if (b.req.some(r => !G.built[r])) return 'req'; if (G.builtToday) return 'today'; if (!canPay(G, b.cost)) return 'money'; return 'ok';
 }
-const GUARD_N = 1, GUARD_G = .12; // guards for each element level: at the start, and more with each day
+const GUARD_N = 1, GUARD_G = .12, GUARD_P = 1.065; // guards for each element level: at the start, more with each day, and stronger each day
 const GUARD_HOME = { fire: [2, 7], water: [5, 8], earth: [3, 9.3], air: [5.3, 10.3] };
 function syncGuards(G) { // one guard stack for each mastered element. It grows with the element and with the days
   G.guards = G.guards || []; for (const k of ELEMENTS) { if (!G.el[k]) continue; const n = Math.max(1, Math.round(G.el[k] * (GUARD_N + G.day * GUARD_G))); let q = G.guards.find(o => o.els[0] === k);
@@ -301,7 +302,7 @@ const COMMANDS = {
   clear(G, c) { const st = G.sites[c.site]; if (!nearSite(G, c.site)) return no('The hero must ride to this post first.'); if (!st.els.length) return no('Nothing to clear.'); G.res[0] += Math.round((INFUSE_COST[0] + (st.els.length > 1 ? INFUSE_COST[1] : 0)) / 2); st.els = []; return yes(); },
   cast(G, c) {
     const s = SPELLS[c.k], l = spellLvl(G, c.k); if (l < 1) return no(s.el ? `Defeat the ${EL[s.el].name} Elemental to learn this.` : 'Armageddon needs all four elements.'); if (G.cds[c.k] > 0) return no('This spell is not ready.'); if (G.mp < s.mp) return no(`Not enough spell points: ${s.name} needs ${s.mp}.`);
-    const dmg = basePool(G, Math.min(Math.max(1, G.day - 1), LAST_DAY)) * .8 * s.f * (.75 + l * .35), live = G.enemies.filter(e => !e.dead && e.d > 0); if (!live.length || (s.r && c.k !== 'chain' && !live.some(e => Math.hypot(e.x - c.x, (e.y - c.y) * 1.25) < s.r + 30))) return no('There is nobody to hit there.');
+    const dmg = basePool(G, Math.min(Math.max(1, G.day - 1), LAST_DAY)) * SPELL_POWER * s.f * (.75 + l * .35), live = G.enemies.filter(e => !e.dead && e.d > 0); if (!live.length || (s.r && c.k !== 'chain' && !live.some(e => Math.hypot(e.x - c.x, (e.y - c.y) * 1.25) < s.r + 30))) return no('There is nobody to hit there.');
     if (c.k === 'chain') { const t = live.filter(e => !e.immune).sort((a, b) => Math.hypot(a.x - c.x, a.y - 25 - c.y) - Math.hypot(b.x - c.x, b.y - 25 - c.y))[0]; if (!t || Math.hypot(t.x - c.x, t.y - 25 - c.y) > 90) return no('Aim at an enemy.'); chain(G, { x: G.hero.x, y: G.hero.y - 50 }, t, dmg, 5, .75, ['air'], true); }
     else if (c.k === 'arma') { G.ev.push({ e: 'spell', k: 'arma' }); G.delayed.push({ t: .5, all: true, dmg }); }
     else { G.ev.push({ e: 'spell', k: c.k, x: c.x, y: c.y, r: s.r }); for (let i = 0; i < (s.hits || 1); i++) G.delayed.push({ t: .35 + i * .45, x: c.x, y: c.y, r: s.r, dmg, el: s.el, stun: s.stun ? s.stun + l * .4 : 0, spell: true }); }
@@ -358,7 +359,7 @@ function land2(G, st, e, dmg, sub) {
 function damage(G, s, e, mul) {
   const u = UNITS[s.u], h = G.hero, close = Math.hypot(h.x - s.x, h.y - s.y) < 160, atk = u.a + h.a * (close ? 1.5 : 1), diff = atk - e.def;
   let d = s.n * (u.lo + rnd(G) * (u.hi - u.lo)) * (diff >= 0 ? 1 + Math.min(.1 * diff, 3) : Math.max(.2, 1 + .05 * diff)) * (u.mul || 1) * (mul || 1);
-  if (u.range) d *= (1 + skillV(G, 'archery')) * (e.armor && !u.ap ? .5 : 1) * (e.fly && u.air ? u.air : 1); if (rnd(G) < skillV(G, 'luck')) { d *= 2; G.ev.push({ e: 'luck', x: s.x, y: s.y }); } return d * (1 + h.d * .02);
+  if (!u.cap) d *= Math.pow(GUARD_P, G.day); if (u.range) d *= (1 + skillV(G, 'archery')) * (e.armor && !u.ap ? .5 : 1) * (e.fly && u.air ? u.air : 1); if (rnd(G) < skillV(G, 'luck')) { d *= 2; G.ev.push({ e: 'luck', x: s.x, y: s.y }); } return d * (1 + h.d * .02);
 }
 // Swordsmen stop ground stacks that walk into them. Each stack is stopped once per post, then pushes past.
 function blocked(G, e, dt) {
@@ -368,6 +369,7 @@ function blocked(G, e, dt) {
     if (G.enemies.filter(q => !q.dead && q.hold > 0 && q.heldBy === st.i).length >= u.block) continue; e.past = [...(e.past || []), st.i]; e.hold = u.hold; e.heldBy = st.i; e.at = 0; return true; }
   return false;
 }
+const CASTLE_G = 1.14; // the keep and turrets grow with the days, nearly as fast as the enemies
 const STEP = 1 / 30;
 function step(G) {
   if (G.over) return; const dt = STEP; G.t += dt; const h = G.hero;
@@ -410,7 +412,7 @@ function step(G) {
   // castle keep and turrets
   if (live.length && (G.keepCd -= dt) <= 0) {
     const kx = px(4), ky = py(3), t = live.filter(e => Math.hypot(e.x - kx, e.y - ky) < 260).sort((a, b) => b.d - a.d)[0];
-    if (t) { const guns = 1 + (G.built.lturret ? 1 : 0) + (G.built.rturret ? 1 : 0); for (let i = 0; i < guns; i++) G.shots.push({ k: 'keep', x: kx + [0, -58, 58][i], y: ky - 40, t: t.id, dmg: (i ? 14 : 4) * (1 + G.day * .13) * (1 + skillV(G, 'ballistics')), tx: t.x, ty: t.y }); G.keepCd = 1.1; G.ev.push({ e: 'keepshot' }); } else G.keepCd = .2;
+    if (t) { const guns = 1 + (G.built.lturret ? 1 : 0) + (G.built.rturret ? 1 : 0); for (let i = 0; i < guns; i++) G.shots.push({ k: 'keep', x: kx + [0, -58, 58][i], y: ky - 40, t: t.id, dmg: (i ? 26 : 7) * Math.pow(CASTLE_G, G.day - 1) * (1 + skillV(G, 'ballistics')), tx: t.x, ty: t.y }); G.keepCd = 1.1; G.ev.push({ e: 'keepshot' }); } else G.keepCd = .2;
   }
   const crowd = new Map(), posted = [...G.sites, ...(G.guards || [])]; for (const st of posted) if (st.s && !UNITS[st.s.u].range && st.s.target) crowd.set(st.s.target, (crowd.get(st.s.target) || 0) + 1);
   // stacks
