@@ -2,14 +2,14 @@
 
 A tower defense set in Heroes of Might and Magic II. Ride your hero around, build up the Knight castle, post stacks of creatures along the road, challenge the elementals and hold out for three weeks.
 
-**You need your own copy of Heroes of Might and Magic II** (the GOG version works). This repository contains no graphics, sounds or music from the game: the page reads them from your copy, and they stay on your computer.
+The graphics and sounds come from Heroes of Might and Magic II itself: from its free demo when you play online, or from your own copy (the GOG version works). This repository contains no files from the game, and the files you choose stay on your computer.
 
 ## Play
-**Online:** open https://jorblancoa.github.io/heroes-tower-defense/ in Chrome or Edge and choose your HoMM2 folder, or only the file `HEROES2.AGG` from its `DATA` folder (no music). The file is not uploaded anywhere, and the browser normally remembers it.
+**Online:** open https://jorblancoa.github.io/heroes-tower-defense/ in Chrome or Edge and click **Play now**. It downloads the free Heroes II demo once (22 MB), which has everything except music.
 
-On a Mac you do not need to install HoMM2: copy `HEROES2.AGG` from a computer where you have the game installed.
+For music, choose your own HoMM2 folder, or only its `MUSIC` folder. The files are not uploaded anywhere, and the browser normally remembers them.
 
-**Offline:**
+**Offline**, with your own copy of the game:
 1. Download `heroes-tower-defense.html` from the latest [release](../../releases), or `dist/` in this repository.
 2. Open it in Chrome or Edge.
 3. Click **Choose HoMM2 folder** and pick the folder where the game is installed, for example `C:\GOG Games\HoMM 2 Gold`.

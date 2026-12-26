@@ -1,5 +1,7 @@
-# Puts the built game online. Only the HTML file is published, never game data:
-# players choose their own HEROES2.AGG, and it stays in their browser.
+# Puts the built game online, next to the free official Heroes II demo, so that it
+# can be played with one click. The demo is published whole and unchanged: its
+# license.txt allows free copies. It is downloaded here and never committed.
+# Nothing from the full game is published.
 name: Play online
 
 on:
@@ -30,6 +32,12 @@ jobs:
         run: |
           mkdir _site
           cp dist/heroes-tower-defense.html _site/index.html
+      # Same file and fingerprint as script/demo/download_demo_version.sh in fheroes2.
+      - name: Add the free demo
+        run: |
+          curl -fsSL --retry 5 --retry-all-errors --max-time 300 -o _site/h2demo.zip \
+            https://archive.org/download/HeroesofMightandMagicIITheSuccessionWars_1020/h2demo.zip
+          echo "12048c8b03875c81e69534a3813aaf6340975e77b762dc1b79a4ff5514240e3c  _site/h2demo.zip" | sha256sum --check --strict
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
