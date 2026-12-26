@@ -229,7 +229,7 @@ function spawnLoot(G) {
   const n = 2 + (G.day === 1 ? 1 : 0); for (let i = 0; i < n && G.loot.length < 6; i++) {
     let x, y, tries = 0; do { x = Math.floor(rnd(G) * MW); y = Math.floor(rnd(G) * (MH - 4)) + 1; tries++; } while (tries < 200 && (!passable(x, y) || ROAD_TILES.has(x+','+y) || SITES.some(s => Math.abs(s[0]-x) <= 1 && (s[1] === y || s[1] === y + 1 || s[1] === y - 1)) || !passable(x, y + 1) || G.loot.some(l => l.x === x && l.y === y) || (x === G.hero.tx && y === G.hero.ty) || !findPath([4,6], (a, b) => a === x && b === y)));
     const z = rnd(G), k = G.day === 1 ? i : z < .36 ? 0 : z < .56 ? 1 : z < .76 ? 2 : 3;
-    G.loot.push({ x, y, k, n: k === 0 ? 400 + Math.floor(rnd(G) * 5) * 100 + G.day * 20 : k === 3 ? 4 + Math.floor(rnd(G) * 4) : 6 + Math.floor(rnd(G) * 4) });
+    G.loot.push({ x, y, k, n: k === 0 ? 200 + Math.floor(rnd(G) * 5) * 50 + G.day * 10 : k === 3 ? 4 + Math.floor(rnd(G) * 4) : 6 + Math.floor(rnd(G) * 4) });
   }
 }
 function addTo(army, u, n) { const m = army.find(s => s && s.u === u); if (m) { m.n += n; return true; } const f = army.indexOf(null); if (f < 0) return false; army[f] = { u, n }; return true; }
@@ -334,11 +334,12 @@ function checkLevel(G) {
 function addFoe(G, w, d, pool) {
   const p = roadAt(d || 0), F = FOES[w.m] || {}; G.enemies.push({ id: G.nextId++, m: w.m, el: w.el || null, boss: !!w.boss, trial: w.trial || null, immune: !!F.immune || !!w.immune, d: d || 0, x: p[0], y: p[1], face: -1, n: w.count, n0: w.count, hp: w.hp, pool: pool || w.count * w.hp, max: w.count * w.hp, def: w.def, spd: w.spd * (.95 + rnd(G) * .1), slow: 0, slowT: 0, stunT: 0, stunR: 0, vuln: 0, vulnT: 0, dot: 0, dotT: 0, cd: .6, hitT: 0, act: 'walk', at: rnd(G) * 3, fly: !!F.fly, regen: F.regen || 0, noslow: !!F.noslow, curse: !!F.curse, raise: !!F.raise, heal: F.heal || 0, shield: F.shield || 0, armor: !!F.armor });
 }
+const killGold = (G, boss) => Math.round((30 + G.day * 3) * (boss ? 10 : 1)); // for a whole stack
 function hurt(G, e, dmg, quiet) { // returns true if it died
   if (e.dead) return true; if (e.vulnT > 0) dmg *= 1 + e.vuln; if (G.shields && G.enemies.some(q => q.shield && q !== e && !q.dead && Math.hypot(q.x - e.x, q.y - e.y) < 95)) dmg *= .7; dmg = Math.min(dmg, e.pool); e.pool -= dmg; if (G.src) { G.src.done = (G.src.done || 0) + dmg / basePool(G, G.day); } G.hero.xp += dmg / basePool(G, G.day) * (e.trial ? 5 : 9); const n = Math.ceil(e.pool / e.hp - 1e-6), lost = e.n - n; e.n = n; e.sinceHit = 0;
   if (!quiet) { e.hitT = .25; G.ev.push({ e: 'hit', m: e.m, x: e.x, y: e.y, lost, id: e.id }); }
   if (e.pool <= 1e-6) {
-    e.dead = true; e.deadT = 0; const g = Math.round((12 + G.day * 3) * (e.boss ? 12 : 1)); if (!e.risen) G.res[0] += g; G.kills += e.n0; G.ev.push({ e: 'die', m: e.m, x: e.x, y: e.y, g: e.risen ? 0 : g, boss: e.boss });
+    e.dead = true; e.deadT = 0; const g = killGold(G, e.boss); if (!e.risen) G.res[0] += g; G.kills += e.n0; G.ev.push({ e: 'die', m: e.m, x: e.x, y: e.y, g: e.risen ? 0 : g, boss: e.boss });
     if (e.raise) { addFoe(G, { m: 'skeleton', count: Math.max(1, Math.round(baseCount(G.day) * .8)), hp: Math.max(1, Math.round(e.max * .4 / (baseCount(G.day) * .8))), def: e.def, spd: e.spd * 1.1, el: e.el }, Math.min(e.d, ROAD_LEN - 1)); G.enemies[G.enemies.length - 1].risen = true; G.ev.push({ e: 'raise', x: e.x, y: e.y }); }
     if (e.trial) { G.el[e.trial] = Math.min(3, G.el[e.trial] + 1); syncGuards(G); G.ev.push({ e: 'mastered', k: e.trial, lvl: G.el[e.trial] }); }
   }

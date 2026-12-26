@@ -1,6 +1,11 @@
 # Changelog
 Versions are MAJOR.MINOR.PATCH: a new kind of game, new features, fixes only.
 
+## 4.1.0
+- Kills pay much more gold, and gold on the map pays less, so your income depends on fighting and not on luck
+- Gold from kills is shown larger, with a coin. The side panel shows how much you got from kills today, and the next wave says what each stack pays
+- Halflings no longer jump to the side when they die or attack the castle
+
 ## 4.0.0
 - The waves follow the creature levels of Heroes II: Goblins and Halflings first, Trolls and Unicorns in week 3, then Red Dragons and the final boss. No creature comes twice in a game
 - Flying creatures can only be hit by Archers, Rangers, hero spells, elemental guards and the castle

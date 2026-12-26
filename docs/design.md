@@ -9,8 +9,8 @@ Exact values are in `docs/numbers.md`. All of this lives in `src/sim.js`.
 - Winning: the last wave is dead. Then "Fight on" starts the endless siege. Losing: castle health 0.
 
 ## Money
-- 1000 gold a day, +250 Statue, +2 for each Peasant, +Estates, +8% interest with the Marketplace (at most 800). Kills pay 12 + 3 x day, bosses 12 times that. Raised skeletons pay nothing.
-- One building a day. Pickups appear daily (at most 6 on the map) so the hero has a reason to ride.
+- 1000 gold a day, +250 Statue, +2 for each Peasant, +Estates, +8% interest with the Marketplace (at most 800). Kills pay 30 + 3 x day for a stack, bosses 10 times that. Raised skeletons pay nothing.
+- One building a day. Pickups appear daily (at most 6 on the map) so the hero has a reason to ride. Gold pickups are small: with the bot, kills bring a third of the gold in week 1 and half in week 3, pickups only 10 to 15%. Before 4.1.0 pickups paid more than kills in week 1, so luck mattered more than fighting.
 - Dwellings give their weekly growth at once when built and at each new week, and a fifth of it on other days.
 
 ## Hero

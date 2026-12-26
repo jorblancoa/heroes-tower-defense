@@ -82,9 +82,11 @@ const TOWN = [[13,0,0],[11,-2,0],[12,-1,0],[14,1,0],[15,2,0],[7,-1,-1],[8,0,-1],
 // ---- units ----
 // Walking frames carry their own forward shift inside each 44px battle hex. Take it back out so the body stays over its counter.
 const walkFix = {};
+// The standing frame, to measure the body. HALFLING 1 has one stray pixel far to the left, which makes it look 278 pixels wide: use the next frame there.
+const standOf = (a, I) => { const f = a.seq[7][0] || 1; return I[f].w > 200 && a.seq[8].length ? a.seq[8][0] : f; };
 const ICE = Array.from({ length: 256 }, () => 12);
 function walkShift(u, i) {
-  let w = walkFix[u]; if (!w) { const a = anim(u), I = A.icn(SPR[u][0]), mid = f => I[f].x + I[f].w / 2, m = a.seq[2], base = m.reduce((s, f, k) => s + mid(f) - a.xo[2][k], 0) / m.length - mid(a.seq[7][0] || 1); w = walkFix[u] = {}; m.forEach((f, k) => { w[f] = a.xo[2][k] + base + mid(a.seq[7][0] || 1) * (I[a.seq[7][0] || 1].w > 50 ? 1 : 0); }); w.idle = I[a.seq[7][0] || 1].w > 50 ? mid(a.seq[7][0] || 1) : 0; } return w[i] === undefined ? w.idle : w[i];
+  let w = walkFix[u]; if (!w) { const a = anim(u), I = A.icn(SPR[u][0]), mid = f => I[f].x + I[f].w / 2, m = a.seq[2], st = standOf(a, I), big = I[st].w > 50, base = m.reduce((s, f, k) => s + mid(f) - a.xo[2][k], 0) / m.length - mid(st); w = walkFix[u] = {}; m.forEach((f, k) => { w[f] = a.xo[2][k] + base + (big ? mid(st) : 0); }); w.idle = big ? mid(st) : 0; } return w[i] === undefined ? w.idle : w[i];
 }
 function unitFrame(u, act, at, aim, v) {
   const S = anim(u).seq, L = (a, ms, loop) => { if (!a.length) return 1; const i = Math.floor(at * 1000 / ms); return a[loop ? i % a.length : Math.min(i, a.length - 1)]; };
@@ -165,14 +167,14 @@ function drawPanel() {
   text(`${DIFFS[G.diff].name}, speed ${speed}x`, x + 72, 301, { c: 1, small: 1 });
   if (G.final) { const left = G.spawns.reduce((a, s) => a + s.left, 0) + G.enemies.filter(e => !e.dead).length; text('The last wave!', x + 72, 326, { c: 1, y: 1 }); text(`${left} stack${left === 1 ? '' : 's'} left`, x + 72, 348, { c: 1 }); }
   else { const w = waveFor(G, G.day), q = A.sprite('MONS32', SPR[w.m][2]); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x + 4, 315, 38, 40); if (q.c) g.drawImage(q.c, x + 23 - q.w / 2, 352 - q.h); if (w.el) gem(w.el, x + 36, 321, 4); if (w.el2) gem(w.el2, x + 36, 332, 4);
-    text(w.pl, x + 47, 316, { small: 1, y: 1 }); text(w.boss ? w.stacks > 1 ? 'Two bosses' : 'Boss + escort' : `${w.stacks} stacks of ${w.count}`, x + 47, 329, { small: 1 }); if (w.el2) { const cs = [w.el, w.el2].map(q => ELEMENTS.find(e => EL[e].beats === q)), n = text('Weak to', x + 47, 342, { small: 1 }); gem(cs[0], x + 47 + n + 7, 346, 4); gem(cs[1], x + 47 + n + 18, 346, 4); } else if (w.el) { const c = ELEMENTS.find(e => EL[e].beats === w.el), n = text('Weak:', x + 47, 342, { small: 1 }); gem(c, x + 47 + n + 9, 346, 4); text(EL[c].name, x + 47 + n + 17, 342, { small: 1, y: 1 }); } else text(G.day > 3 ? 'No element' : `${w.hp} hp each`, x + 47, 342, { small: 1 }); hit(x + 4, 315, 138, 40, null, `Next wave: ${w.pl}, ${w.hp} hp each. ${w.trait ? w.trait + '. ' : ''}${FOES[w.m].fly ? 'Only Archers, Rangers, spells, elemental guards and the castle can hit flyers. ' : ''}${w.el ? [w.el, w.el2].filter(Boolean).map(q => `${EL[q].name} stacks are weak to ${EL[ELEMENTS.find(e => EL[e].beats === q)].name} and resist ${EL[EL[q].beats].name}.`).join(' ') : 'No element.'}`);
+    text(w.pl, x + 47, 316, { small: 1, y: 1 }); text(w.boss ? w.stacks > 1 ? 'Two bosses' : 'Boss + escort' : `${w.stacks} stacks of ${w.count}`, x + 47, 329, { small: 1 }); if (w.el2) { const cs = [w.el, w.el2].map(q => ELEMENTS.find(e => EL[e].beats === q)), n = text('Weak to', x + 47, 342, { small: 1 }); gem(cs[0], x + 47 + n + 7, 346, 4); gem(cs[1], x + 47 + n + 18, 346, 4); } else if (w.el) { const c = ELEMENTS.find(e => EL[e].beats === w.el), n = text('Weak:', x + 47, 342, { small: 1 }); gem(c, x + 47 + n + 9, 346, 4); text(EL[c].name, x + 47 + n + 17, 342, { small: 1, y: 1 }); } else text(G.day > 3 ? 'No element' : `${w.hp} hp each`, x + 47, 342, { small: 1 }); hit(x + 4, 315, 138, 40, null, `Next wave: ${w.pl}, ${w.hp} hp each. ${w.boss ? 'The boss' : 'Each stack'} pays ${killGold(G, w.boss)} gold. ${w.trait ? w.trait + '. ' : ''}${FOES[w.m].fly ? 'Only Archers, Rangers, spells, elemental guards and the castle can hit flyers. ' : ''}${w.el ? [w.el, w.el2].filter(Boolean).map(q => `${EL[q].name} stacks are weak to ${EL[ELEMENTS.find(e => EL[e].beats === q)].name} and resist ${EL[EL[q].beats].name}.`).join(' ') : 'No element.'}`);
     const urgent = G.timer < 8 && Math.sin(clock * 9) > 0; button(`${Math.floor(Math.max(0, G.timer) / 60)}:${String(Math.floor(Math.max(0, G.timer)) % 60).padStart(2, '0')}   +${Math.ceil(G.timer * 8)}`, x + 24, 364, callWave, `Call the wave now for ${Math.ceil(G.timer * 8)} gold (E)`); if (urgent) { g.strokeStyle = '#ff4020'; g.lineWidth = 2; g.strokeRect(x + 24, 364, 96, 25); g.lineWidth = 1; } }
   if (paused || !G.final) { const F = G.final ? {} : FOES[waveFor(G, G.day).m]; text(paused ? 'PAUSED (Space)' : F.fly ? 'Flying: only ranged hits' : F.armor ? 'Armored: use Archers' : 'click to call early', x + 72, 390, { c: 1, small: 1, y: paused || F.fly || F.armor }); }
   if (h.pending) { const Y = 124 + Math.sin(clock * 6) * 1.5; g.fillStyle = '#7c1414'; g.fillRect(x + 22, 95, 101, 20); text('Level up!', x + 72, 98, { c: 1, y: Math.sin(clock * 6) > 0 }); hit(x + 20, 21, 105, 97, () => { lvHide = 0; }, 'Choose a new skill (L)'); }
   // --- kingdom
   text(`Week ${week(G.day)}, Day ${dow(G.day)}`, x + 72, 420, { c: 1 }); text(`Castle ${Math.ceil(G.hp)}/${G.hpMax}`, x + 72, 440, { c: 1, small: 1, y: 1 });
   for (let r = 0; r < 4; r++) { const X = x + 36 + (r % 2) * 72, Y = 462 + (r >> 1) * 52, s = A.sprite('RESOURCE', RES[r]); g.drawImage(s.c, X - s.w / 2, Y + 30 - s.h); text(G.res[r], X, Y + 34, { c: 1, small: 1 }); hit(X - 34, Y, 68, 44, null, RESN[r]); }
-  const inc = income(G); text(`+${inc.castle + inc.tax + inc.estates + inc.interest} gold a day`, x + 72, 566, { c: 1, small: 1 }); if (G.builtToday === false) text('You can build today', x + 72, 579, { c: 1, small: 1, y: 1 });
+  const inc = income(G); text(`+${inc.castle + inc.tax + inc.estates + inc.interest} a day, +${killsToday()} kills`, x + 72, 566, { c: 1, small: 1 }); hit(x + 2, 562, 140, 14, null, `Gold: ${inc.castle + inc.tax + inc.estates + inc.interest} each new day, and ${killsToday()} from kills today`); if (G.builtToday === false) text('You can build today', x + 72, 579, { c: 1, small: 1, y: 1 });
 }
 // ---- castle screen ----
 const ORDER = [['farm','TWNKWEL2'],['castle','TWNKCSTL'],['fort','TWNKSPEC'],['lturret','TWNKLTUR'],['rturret','TWNKRTUR'],['moat','TWNKMOAT'],['archery','TWNKDW_1'],['archery2','TWNKUP_1'],['market','TWNKMARK'],['tavern','TWNKTVRN'],['mage','TWNKMAGE'],['joust','TWNKDW_4'],['joust2','TWNKUP_4'],['cathedral','TWNKDW_5'],['cathedral2','TWNKUP_5'],['hut','TWNKDW_0'],['smith','TWNKDW_2'],['smith2','TWNKUP_2'],['armory','TWNKDW_3'],['armory2','TWNKUP_3'],['well','TWNKWELL'],['statue','TWNKSTAT']];
@@ -300,7 +302,7 @@ function callWave() { if (!G.final) act({ t: 'callWave' }); }
 function help() { say('Hold the castle for three weeks. The creatures get stronger every day, and each week ends with a boss. A new wave marches whenever the clock runs out.\n \nYour hero does the work. Click the castle to build and recruit, or a stone post to station a stack. Give orders right away: they happen when he arrives. Space pauses.\n \nGet Archers first, then the Mage Guild. Only ranged stacks can hit flyers, Swordsmen hold enemies on the road, and training a post makes room for more creatures. Challenge an elemental: defeat it and it guards your castle, and you can add its power to your posts. Each element beats one other, and two on one post make something new.'); }
 function start() { setup(diff); ui = { k: 'diff' }; }
 function setup(d) { diff = d; try { localStorage.setItem('h2td-diff', d); } catch (e) {} G = newGame((Math.random() * 1e9) | 0, d, heroPick); reset(); }
-function reset() { fx = []; orders = []; ui = null; paused = false; aim = null; banner = null; lvSeen = lvHide = 0; acc = 0; shake = flash = 0; audio.music(18); }
+function reset() { fx = []; dayGold = { d: 0, n: 0 }; orders = []; ui = null; paused = false; aim = null; banner = null; lvSeen = lvHide = 0; acc = 0; shake = flash = 0; audio.music(18); }
 function saveGame() { try { if (G && !G.over && (G.t > 1)) { const ev = G.ev; G.ev = []; G.orders = orders; G.speed = speed; localStorage.setItem('h2td-save', JSON.stringify(G)); G.ev = ev; } } catch (e) {} }
 function dropSave() { try { localStorage.removeItem('h2td-save'); } catch (e) {} }
 function savedGame() { try { const s = JSON.parse(localStorage.getItem('h2td-save') || 'null'); return s && s.v === 8 && HEROES[s.hid] && DIFFS[s.diff] && s.hero && s.sites ? s : null; } catch (e) { return null; } }
@@ -314,12 +316,16 @@ function drawDiff() {
 }
 function dmgText(e) { // merge hits on the same enemy into one rising number
   const o = fx.find(f => f.k === 'txt' && f.id === e.id && f.t < .45); if (o) { o.n += e.lost; o.s = '-' + o.n; o.t = Math.min(o.t, .12); o.x = e.x; return; } fx.push({ k: 'txt', id: e.id, n: e.lost, s: '-' + e.lost, x: e.x + (e.id % 3 - 1) * 9, y: e.y - 26, t: 0, d: .9 }); }
+let dayGold = { d: 0, n: 0 }; const killsToday = () => dayGold.d === G.day ? dayGold.n : 0;
+function goldText(e) { // gold for a kill, with a coin. Kills close together share one number
+  dayGold = { d: G.day, n: killsToday() + e.g }; const o = fx.find(f => f.gold && f.t < .4 && Math.abs(f.x - e.x) < 44 && Math.abs(f.y - e.y) < 30);
+  if (o) { o.gold += e.g; o.s = '+' + o.gold; o.t = Math.min(o.t, .15); } else fx.push({ k: 'txt', gold: e.g, s: '+' + e.g, x: e.x, y: e.y - 6, t: 0, d: 1.8, y2: 1 }); }
 const once = (k, s) => { if (tips[k]) return; tips[k] = 1; status = { s, t: clock + 3 }; };
 function drain() {
   for (const e of G.ev) switch (e.e) {
     case 'shoot': audio.play('ARCHSHOT', .7); break; case 'strike': audio.play(SND[e.u] + 'ATTK', .7); break; case 'keepshot': audio.play('KEEPSHOT', .4); break;
     case 'hit': if (e.lost > 0) dmgText(e); audio.play(SND[e.m] + 'WNCE', .3); break;
-    case 'die': audio.play(SND[e.m] + 'KILL', e.boss ? 1 : .7); if (e.g) fx.push({ k: 'txt', s: '+' + e.g, x: e.x, y: e.y - 6, t: 0, d: 1.2, y2: 1 }); if (e.boss) { shake = .5; shout('The boss has fallen!', `+${e.g} gold`); } break;
+    case 'die': audio.play(SND[e.m] + 'KILL', e.boss ? 1 : .7); if (e.g) goldText(e); if (e.boss) { shake = .5; shout('The boss has fallen!', `+${e.g} gold`); } break;
     case 'siege': audio.play(SND[e.m] + 'ATTK', .9); shake = Math.max(shake, .15); once('leak', 'Enemies are at the gate! Posts near the castle can still stop them.'); break;
     case 'morale': audio.play('GOODMRLE', .5); fx.push({ k: 'mor', x: e.x, y: e.y, t: 0, d: .85 }); break; case 'luck': audio.play('GOODLUCK', .4); fx.push({ k: 'luck', x: e.x, y: e.y, t: 0, d: .8 }); break;
     case 'loot': audio.play('PICKUP0' + (1 + (Math.random() * 7 | 0))); fx.push({ k: 'txt', s: `+${e.n} ${RESN[e.k].toLowerCase()}`, x: px(e.x), y: py(e.y), t: 0, d: 1.6, y2: 1 }); break;
@@ -352,7 +358,7 @@ function spellFx(e) {
 }
 function drawFx(f) {
   const t = f.t; if (t < 0) return; g.save();
-  if (f.k === 'txt') { g.globalAlpha = Math.max(0, Math.min(1, 2 - t * 2 / f.d)); text(f.s, Math.max(20, Math.min(MW * TILE - 20, f.x)), Math.max(4, f.y - 40 - t * 26), { c: 1, small: 1, y: f.y2 }); }
+  if (f.k === 'txt') { g.globalAlpha = Math.max(0, Math.min(1, 2 - t * 2 / f.d)); if (f.gold) { const c = A.sprite('RESOURCE', RES[0]), k = 20 / c.w, w = textW(f.s), X = Math.max(w / 2 + 26, Math.min(MW * TILE - w / 2 - 6, f.x + 11)), Y = Math.max(4, f.y - 44 - t * 20); g.drawImage(c.c, Math.round(X - w / 2 - 23), Math.round(Y + 6 - c.h * k / 2), 20, c.h * k); text(f.s, X, Y, { c: 1, y: 1 }); } else text(f.s, Math.max(20, Math.min(MW * TILE - 20, f.x)), Math.max(4, f.y - 40 - t * 26), { c: 1, small: 1, y: f.y2 }); }
   else if (f.k === 'mor') { const s = A.sprite('MORALEG', Math.min(9, Math.floor(t * 12))); if (s.c) g.drawImage(s.c, Math.round(f.x + s.x * .6), Math.round(f.y - 40 + s.y * .6), s.w * .6, s.h * .6); }
   else if (f.k === 'luck') { const s = A.sprite('HSICONS', 2); g.globalAlpha = Math.min(1, 2 - t * 2 / f.d); if (s.c) g.drawImage(s.c, Math.round(f.x - s.w / 2), Math.round(f.y - 96 - t * 8)); }
   else if (f.k === 'anim') { const N = A.icn(f.n).length, s = A.sprite(f.n, Math.min(N - 1, Math.floor(t / f.d * N)), f.mud ? BRN : undefined), k = f.sc || 1; if (s.c) g.drawImage(s.c, Math.round(f.x + s.x * k), Math.round(f.y + s.y * k), Math.round(s.w * k), Math.round(s.h * k)); }
