@@ -24,7 +24,7 @@ Read the matching file before changing something:
 - License is GPL-2.0, because file formats, unit stats and road tile rules come from fheroes2 (https://github.com/ihhub/fheroes2).
 
 ## Releases
-v1.0.0, v2.0.0, v3.0.0, v3.1.0 and v3.1.1 are tagged and released on GitHub. In v1.0.0 to v3.1.0 the built file is still called `dist/knight-castle-defense.html`.
+v1.0.0, v2.0.0, v3.0.0, v3.1.0, v3.1.1 and later versions are tagged and released on GitHub. In v1.0.0 to v3.1.0 the built file is still called `dist/knight-castle-defense.html`.
 
 `.github/workflows/pages.yml` also puts the game online at https://jorblancoa.github.io/heroes-tower-defense/ each time `dist/` changes on `main`. It also publishes the free official Heroes II demo (`h2demo.zip`, whole and unchanged, because its license allows free copies), downloaded from archive.org when deploying and never committed. Its `HEROES2.AGG` has the same 1434 files as the full game, for all six castles, but the music is only MIDI (`.XMI`), which the game does not play: the owner heard a synthesizer version and did not like it. Never publish files from the full game.
 
@@ -45,8 +45,8 @@ v1.0.0, v2.0.0, v3.0.0, v3.1.0 and v3.1.1 are tagged and released on GitHub. In 
 
 ## Testing
 - Balance, no browser or game data needed: `node test/tune4.js normal,hard full,archer,noelem 12`. Plans are in `test/bot3.js`.
-- Targets, and what 3.1.0 measured with the bot: Normal `full` 7 of 12, `archer` 4 of 12, `noelem` 0 of 8, Hard `full` 3 of 8, Easy always wins. Single results are noisy, so use 10 or more seeds.
-- Balance knobs: `HP0`, `HPG`, `DIFFS`, `ATTACK_PACE`, `GUARD_N`, `GUARD_G`, and `p` (toughness) in `FOES`.
+- Targets, and what 4.0.0 measured with the bot: Normal `full` 24 of 40, `knights` (saves for the Cathedral) 12 of 20, `archer` 5 of 20, Hard `full` 7 of 20, Easy `full` 20 of 20. Results are noisy: with 20 seeds a gap of 5 wins can be luck, so compare with 40.
+- Balance knobs: `HP0`, `HPG`, `DIFFS`, `ATTACK_PACE`, `GUARD_N`, `GUARD_G`, `mul` and `cap` in `UNITS`, `WAVE` and `toughOf` (toughness of a creature from its traits), and `p` in `FOES` for bosses.
 - Browser: `pip install playwright && playwright install chromium`, copy `HEROES2.AGG` into `test/`, then `python test/t10.py` (orders, saves, random input), `t12.py` (challenge, level-up) and `t13.py` (guards). An empty list `[]` at the end means no page errors. They save screenshots in `shots/`: look at them, since most visual bugs were found that way.
 - `python test/sheet.py out.png PEASANT FONT:30-60` draws any sprite from the game data.
 - Not yet verified by a person: sound balance, and real difficulty for good players.

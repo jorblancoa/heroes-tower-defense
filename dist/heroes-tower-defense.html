@@ -14,10 +14,10 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}code{color:#ff
 <p><label class="b" id="add"><span>Add music</span><input type="file" id="mus" webkitdirectory multiple></label><br><small id="has">Optional. Choose the <code>MUSIC</code> folder of your GOG copy of Heroes II.</small></p>
 <p id="own"><button id="again" class="s" hidden>Play with your own copy</button><label class="b s" id="pick"><span>Open your Heroes II folder</span><input type="file" id="dir" webkitdirectory multiple></label><label class="s"><u>or only HEROES2.AGG</u><input type="file" id="one" accept=".agg,.AGG"></label></p>
 <p><small>The browser may call this an upload, but your files stay on your computer.</small></p>
-<p id="msg" role="status"></p><p><small>Version 3.3.0</small></p></main>
+<p id="msg" role="status"></p><p><small>Version 4.0.0</small></p></main>
 <canvas id="game" aria-label="Game"></canvas>
 <script>
-const VERSION = "3.3.0";
+const VERSION = "4.0.0";
 // ---- HoMM2 data reader: AGG archive, KB.PAL, ICN sprites, TIL terrain, 82M sounds, FRM.BIN animations ----
 class Agg {
   constructor(buf) {

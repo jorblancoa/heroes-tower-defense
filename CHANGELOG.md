@@ -1,6 +1,16 @@
 # Changelog
 Versions are MAJOR.MINOR.PATCH: a new kind of game, new features, fixes only.
 
+## 4.0.0
+- The waves follow the creature levels of Heroes II: Goblins and Halflings first, Trolls and Unicorns in week 3, then Red Dragons and the final boss. No creature comes twice in a game
+- Flying creatures can only be hit by Archers, Rangers, hero spells, elemental guards and the castle
+- Archers and Rangers are two different towers. Archers go through armor, Rangers do double damage to flyers
+- Melee creatures walk to a fixed spot on the road and fight there. Swordsmen hold enemies on the road for a moment
+- Each post holds a limited number of creatures, and training makes room for more
+- Later creatures are clearly stronger, up to the Crusaders, and the Cathedral is cheaper
+- Hero spells, elemental guards and the castle stay useful until the end
+- Games saved in an older version cannot be continued
+
 ## 3.3.0
 - New start screen: a large Play now button with the free demo, a button to add music, and a smaller one to use your own Heroes II folder
 - The right music plays: the map, castle, battles, victory and defeat had each other's tunes, because the GOG files are numbered one lower. Choose your `MUSIC` folder once more to hear it

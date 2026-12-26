@@ -6,6 +6,7 @@
 3. Then: take inspiration from Element TD, add a timer between waves, fix visual bugs, have it tested. This gave 3.0.0: elements, hordes, bosses, spells, clock, heroes, saves.
 4. After 3.0.0: it was not clear what the elemental did, and summoning seemed to do nothing. Also wanted the level-up in the middle without stopping the game, and proper version numbers.
 5. "Shouldn't the elemental appear from the base, instead of being the enemy?" This gave the 3.1.0 answer: you challenge it, and once beaten it comes out of the castle and guards you.
+6. After 3.3.0: ranged creatures should feel better and have waves only they can hit, creatures should not run around, and stacking everything on one post should not be the best plan. Then: spells, elementals and the castle did almost nothing late, late creatures were not the strongest, and Vampires in week 1 were harder than stronger creatures later. This gave 4.0.0.
 
 ## Bugs worth remembering
 - The summon button did nothing without a Mage Guild and gave no reason. Every refused action must say why.
