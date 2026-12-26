@@ -1,0 +1,17 @@
+# Changelog
+Versions are MAJOR.MINOR.PATCH: a new kind of game, new features, fixes only.
+
+## 3.1.0
+- Summoned elementals now rise on the road inside the map, with an effect, a marker and a clear message
+- The Summon button says why it cannot be used
+- Level-up is a card in the middle of the map again. The battle keeps going
+- Version number on the start page and in Options
+
+## 3.0.0
+- Elements and combinations, five hordes with bosses, hero spells, wave clock, four heroes, saves, endless siege
+
+## 2.0.0
+- Faster and harder waves, trained posts, difficulty choice
+
+## 1.0.0
+- First playable Knight castle defense

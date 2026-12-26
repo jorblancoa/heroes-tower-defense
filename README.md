@@ -9,5 +9,5 @@ It contains no original game data. The player picks their own HoMM2 folder and t
 - `node test/tune4.js easy,normal,hard full,noelem 8` plays full games and prints win rates
 - `test/HEROES2.AGG` is needed for the browser tests and is never committed
 
-Tags: `v1` first playable, `v2` faster and harder, `v3` elements. To go back: `git checkout v2`.
+Versions: see CHANGELOG.md. Each one is a git tag, so `git checkout v2.0.0` goes back to it.
 File formats, original stats and road tile rules were taken from the fheroes2 project.

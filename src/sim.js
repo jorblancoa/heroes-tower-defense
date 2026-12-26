@@ -220,6 +220,7 @@ function buildStatus(G, k) {
   const b = BUILDINGS[k]; if (G.built[k]) return 'built';
   if (b.req.some(r => !G.built[r])) return 'req'; if (G.builtToday) return 'today'; if (!canPay(G, b.cost)) return 'money'; return 'ok';
 }
+const SUMMON_AT = 150; // elementals appear on the road well inside the map, not at its edge
 const trialPool = (G, k) => { const l = G.el[k] + 1, first = ELEMENTS.every(e => !G.el[e]); return basePool(G, Math.max(2, G.day)) * (first ? 1.5 : 1.6 + l * 1.5); };
 const ROAD_COVER = {}; function roadCover(st, R) { const key = st.i + '_' + Math.round(R); if (ROAD_COVER[key] === undefined) { let c = 0; for (let d = 0; d < ROAD_LEN; d += 8) { const p = roadAt(d); if (Math.hypot(p[0] - st.x, p[1] - st.y) <= R) c += 8; } ROAD_COVER[key] = c; } return ROAD_COVER[key]; }
 function trialOdds(G, k) { // expected damage on the way to the gate, compared with its health
@@ -270,7 +271,7 @@ const COMMANDS = {
   summon(G, c) {
     if (!G.built.mage) return no('Build the Mage Guild first.'); if (!G.summons) return no('No summoning left. You get one every 3 days.'); if (G.el[c.k] >= 3) return no('You have already mastered this element.');
     if (G.enemies.some(e => e.trial === c.k && !e.dead)) return no('That elemental is already on the road.');
-    const lvl = G.el[c.k] + 1, pool = trialPool(G, c.k); G.summons--; addFoe(G, { m: EL[c.k].m, count: Math.max(1, lvl * 2), hp: Math.round(pool / (lvl * 2)), def: 1 + Math.floor(G.day / 3), spd: 44 * DIFFS[G.diff].spd, el: c.k, boss: true, trial: c.k }); G.ev.push({ e: 'summon', k: c.k }); return yes();
+    const lvl = G.el[c.k] + 1, pool = trialPool(G, c.k); G.summons--; addFoe(G, { m: EL[c.k].m, count: Math.max(1, lvl * 2), hp: Math.round(pool / (lvl * 2)), def: 1 + Math.floor(G.day / 3), spd: 44 * DIFFS[G.diff].spd, el: c.k, boss: true, trial: c.k }, SUMMON_AT); { const e = G.enemies[G.enemies.length - 1]; e.rise = 2; G.ev.push({ e: 'summon', k: c.k, x: e.x, y: e.y }); } return yes();
   },
   infuse(G, c) {
     const st = G.sites[c.site]; if (!nearSite(G, c.site)) return no('The hero must ride to this post first.'); if (!G.el[c.k]) return no('Defeat the ' + EL[c.k].name + ' Elemental first.');
@@ -364,7 +365,7 @@ function step(G) {
     e.sinceHit = (e.sinceHit || 0) + dt; if (e.slowT > 0) e.slowT -= dt; if (e.vulnT > 0) e.vulnT -= dt; if (e.dotT > 0) { e.dotT -= dt; G.src = G.sites[e.dotBy]; const gone = hurt(G, e, e.dot * dt, true); G.src = null; if (gone) continue; }
     if (e.heal && (e.healT = (e.healT || 0) + dt) > .5) { e.healT = 0; for (const q of G.enemies) if (!q.dead && q !== e && !q.boss && q.pool < q.max && Math.hypot(q.x - e.x, q.y - e.y) < 95) { q.pool = Math.min(q.max, q.pool + q.max * e.heal * .5); q.n = Math.ceil(q.pool / q.hp - 1e-6); } }
     if (e.regen && e.pool < e.max) { e.pool = Math.min(e.max, e.pool + e.max * e.regen * dt); e.n = Math.ceil(e.pool / e.hp - 1e-6); }
-    if (e.stunT > 0) continue;
+    if (e.rise > 0) { e.rise -= dt; continue; } if (e.stunT > 0) continue;
     if (e.d < ROAD_LEN) { const moat = G.built.moat && !e.fly && e.d > ROAD_LEN - 190 ? .5 : 1; e.d += e.spd * dt * moat * (e.slowT > 0 ? 1 - e.slow : 1); const p = roadAt(Math.min(e.d, ROAD_LEN)); e.x = p[0]; e.y = p[1]; if (Math.abs(p[2]) > 1) e.face = Math.sign(p[2]); }
     else {
       if (e.act !== 'siege') { e.act = 'siege'; e.at = 9; G.leaks++; const used = new Set(G.enemies.filter(q => q.slot !== undefined && !q.dead).map(q => q.slot)); let s = 0; while (used.has(s)) s++; e.slot = s; const row = Math.floor(s / 5) % 5, col = [0, -1, 1, -2, 2][s % 5]; e.gx = px(4) + col * 34; e.gy = py(5) + 2 + row * 24 + Math.abs(col) * 4; }
