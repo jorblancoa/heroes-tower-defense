@@ -1,6 +1,10 @@
 # Changelog
 Versions are MAJOR.MINOR.PATCH: a new kind of game, new features, fixes only.
 
+## 3.1.1
+- The game is now called Heroes Tower Defense
+- Readme and license
+
 ## 3.1.0
 - Elementals: you challenge one on the road, and when you defeat it, it comes out of your castle and guards the gate
 - The challenge starts inside the map with an effect, a marker and a clear message, and the button says why it cannot be used

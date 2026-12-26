@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Knight Castle Defense</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Heroes Tower Defense</title>
 <style>
 html,body{margin:0;height:100%;background:#120b05;color:#f0dfb8;font:17px/1.5 Georgia,serif}
 body{display:grid;place-items:center}#game{display:none;touch-action:none}
@@ -8,15 +8,15 @@ button,label.b{display:inline-block;font:inherit;font-weight:bold;background:#d9
 button:hover,label.b:hover{background:#ecccaa}label.b:focus-within,button:focus-visible{outline:3px solid #ffe66e}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}code{color:#ffe08a}#msg{min-height:1.5em;color:#ffb08a}small{color:#c4ad82}[hidden]{display:none!important}
 </style></head><body>
-<main id="load"><h1>Knight Castle Defense</h1>
+<main id="load"><h1>Heroes Tower Defense</h1>
 <p>This game uses the graphics, sounds and music from your own copy of Heroes of Might and Magic II. Choose the folder where it is installed.</p>
 <p><button id="again" hidden>Play</button><label class="b" id="pick">Choose HoMM2 folder<input type="file" id="dir" webkitdirectory multiple></label></p>
 <p><small>On your PC that is <code>C:\GOG Games\HoMM 2 Gold</code>. The browser may call this an upload, but the files stay on your computer.</small></p>
 <p><label><small>Or choose only <code>HEROES2.AGG</code> (no music):</small> <input type="file" id="one" accept=".agg,.AGG"><small><u>pick the file</u></small></label></p>
-<p id="msg" role="status"></p><p><small>Version 3.1.0</small></p></main>
+<p id="msg" role="status"></p><p><small>Version 3.1.1</small></p></main>
 <canvas id="game" aria-label="Game"></canvas>
 <script>
-const VERSION = "3.1.0";
+const VERSION = "3.1.1";
 // ---- HoMM2 data reader: AGG archive, KB.PAL, ICN sprites, TIL terrain, 82M sounds, FRM.BIN animations ----
 class Agg {
   constructor(buf) {

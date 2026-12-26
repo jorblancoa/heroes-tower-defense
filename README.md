@@ -1,11 +1,11 @@
-# Knight Castle Defense
+# Heroes Tower Defense
 
 A tower defense set in Heroes of Might and Magic II. Ride your hero around, build up the Knight castle, post stacks of creatures along the road, challenge the elementals and hold out for three weeks.
 
 **You need your own copy of Heroes of Might and Magic II** (the GOG version works). This repository contains no graphics, sounds or music from the game: the page reads them from your copy, and they stay on your computer.
 
 ## Play
-1. Download `knight-castle-defense.html` from the latest [release](../../releases), or `dist/` in this repository.
+1. Download `heroes-tower-defense.html` from the latest [release](../../releases), or `dist/` in this repository.
 2. Open it in Chrome or Edge.
 3. Click **Choose HoMM2 folder** and pick the folder where the game is installed, for example `C:\GOG Games\HoMM 2 Gold`.
 
