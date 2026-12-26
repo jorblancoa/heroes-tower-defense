@@ -37,7 +37,7 @@ Exact values are in `docs/numbers.md`. All of this lives in `src/sim.js`.
 - Putting an element on a post costs 500, then 1000. Clearing gives half back.
 - Armageddon needs all four elements.
 - Castle, guards and hero spells must grow about as fast as enemy health (`CASTLE_G`, `GUARD_P`, `SPELL_POWER`), or they fade to nothing in week 3: the owner noticed it. In week 3 the bot now gets about 20% of its damage from spells, 15 to 20% from guards and 8% from the castle.
-- Pikemen hit 3 or 4 stacks at once, so each hit is weak. Swordsmen and Cavalry hit one stack, so they hit hard.
+- Pikemen hit 3 or 4 stacks at once, so each hit is weak. Swordsmen and Cavalry hit one stack, so they hit hard. Each dearer creature must beat the cheaper one, for a full post and for its gold, up to the Crusader. Check it when changing `mul` or `cap`.
 
 ## Foes
 - Health of a wave: `(6 + 1.6 x day) x HP0 x HPG^(day-1) x difficulty x p`.
