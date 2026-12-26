@@ -10,28 +10,28 @@ const FOOT = { bigA: [[0,0],[-1,0],[0,1],[1,1],[-1,-1],[0,-1],[1,0]], bigB: [[0,
 
 // Original HoMM2 values: attack, defense, damage, hp, cost, weekly growth. The rest is tower behaviour.
 const UNITS = {
-  peasant:   { name: 'Peasant', pl: 'Peasants', a: 1, d: 1, lo: 1, hi: 1, hp: 1, cost: 20, grow: 12, dw: 'hut', leash: 100, spd: 80, cd: 1.1, tax: 2, role: 'Cheap. Each one pays 2 gold a day.' },
-  archer:    { name: 'Archer', pl: 'Archers', a: 5, d: 3, lo: 2, hi: 3, hp: 10, cost: 150, grow: 8, dw: 'archery', range: 145, cd: 1.6, up: 'ranger', role: 'Shoots from its post at long range.' },
-  ranger:    { name: 'Ranger', pl: 'Rangers', a: 5, d: 3, lo: 2, hi: 3, hp: 10, cost: 200, grow: 8, dw: 'archery', range: 155, cd: 1.6, shots: 2, role: 'Long range. Shoots twice.' },
-  pikeman:   { name: 'Pikeman', pl: 'Pikemen', a: 5, d: 9, lo: 3, hi: 4, hp: 15, cost: 200, grow: 5, dw: 'smith', leash: 105, spd: 95, cd: 1.2, pierce: 3, slow: .5, up: 'vpikeman', role: 'Hits up to 3 stacks and slows them.' },
-  vpikeman:  { name: 'Veteran Pikeman', pl: 'Veteran Pikemen', a: 5, d: 9, lo: 3, hi: 4, hp: 20, cost: 250, grow: 5, dw: 'smith', leash: 112, spd: 115, cd: 1, pierce: 4, slow: .6, role: 'Hits up to 4 stacks and slows them.' },
-  swordsman: { name: 'Swordsman', pl: 'Swordsmen', a: 7, d: 9, lo: 4, hi: 6, hp: 25, cost: 250, grow: 4, dw: 'armory', leash: 105, spd: 95, cd: 1.1, mul: 1.6, up: 'mswordsman', role: 'Heavy damage to one stack.' },
-  mswordsman:{ name: 'Master Swordsman', pl: 'Master Swordsmen', a: 7, d: 9, lo: 4, hi: 6, hp: 30, cost: 300, grow: 4, dw: 'armory', leash: 112, spd: 115, cd: .9, mul: 1.7, role: 'Very heavy damage to one stack.' },
-  cavalry:   { name: 'Cavalry', pl: 'Cavalry', a: 10, d: 9, lo: 5, hi: 10, hp: 30, cost: 300, grow: 3, dw: 'joust', leash: 140, spd: 190, cd: 1.4, charge: .6, up: 'champion', role: 'Charges far. The first hit is stronger. Full damage to flyers.' },
-  champion:  { name: 'Champion', pl: 'Champions', a: 10, d: 9, lo: 5, hi: 10, hp: 40, cost: 375, grow: 3, dw: 'joust', leash: 195, spd: 230, cd: 1.15, charge: 1, role: 'Charges very far, first hit doubled. Full damage to flyers.' },
-  paladin:   { name: 'Paladin', pl: 'Paladins', a: 11, d: 12, lo: 10, hi: 20, hp: 50, cost: 600, grow: 2, dw: 'cathedral', leash: 115, spd: 110, cd: 1.3, aura: .15, up: 'crusader', role: 'Strikes twice. Nearby stacks attack faster. Cannot be cursed.', shots: 2 },
+  peasant:   { name: 'Peasant', pl: 'Peasants', a: 1, d: 1, lo: 1, hi: 1, hp: 1, cost: 20, grow: 12, dw: 'hut', reach: 62, spd: 80, cd: 1.1, mul: 1.5, tax: 2, role: 'Cheap. Each one pays 2 gold a day.' },
+  archer:    { name: 'Archer', pl: 'Archers', a: 5, d: 3, lo: 2, hi: 3, hp: 10, cost: 150, grow: 8, dw: 'archery', range: 175, cd: 2.4, mul: 1.6, alt: 'ranger', role: 'Slow, strong shots, very long range. Hits flyers.' },
+  ranger:    { name: 'Ranger', pl: 'Rangers', a: 5, d: 3, lo: 2, hi: 3, hp: 10, cost: 200, grow: 8, dw: 'archery', range: 135, cd: 1.4, shots: 2, air: 1.6, role: 'Quick double shots. Aims at flyers first, with 60% more damage.' },
+  pikeman:   { name: 'Pikeman', pl: 'Pikemen', a: 5, d: 9, lo: 3, hi: 4, hp: 15, cost: 200, grow: 5, dw: 'smith', reach: 80, spd: 95, cd: 1.2, mul: 1.6, pierce: 3, slow: .5, up: 'vpikeman', role: 'Hits up to 3 stacks and slows them.' },
+  vpikeman:  { name: 'Veteran Pikeman', pl: 'Veteran Pikemen', a: 5, d: 9, lo: 3, hi: 4, hp: 20, cost: 250, grow: 5, dw: 'smith', reach: 86, spd: 115, cd: 1, mul: 1.6, pierce: 4, slow: .6, role: 'Hits up to 4 stacks and slows them.' },
+  swordsman: { name: 'Swordsman', pl: 'Swordsmen', a: 7, d: 9, lo: 4, hi: 6, hp: 25, cost: 250, grow: 4, dw: 'armory', reach: 62, spd: 95, cd: 1.1, mul: 2, block: 2, hold: 2.5, up: 'mswordsman', role: 'Heavy damage. Holds 2 stacks on the road for a moment.' },
+  mswordsman:{ name: 'Master Swordsman', pl: 'Master Swordsmen', a: 7, d: 9, lo: 4, hi: 6, hp: 30, cost: 300, grow: 4, dw: 'armory', reach: 66, spd: 115, cd: .9, mul: 2.1, block: 3, hold: 3, role: 'Very heavy damage. Holds 3 stacks on the road.' },
+  cavalry:   { name: 'Cavalry', pl: 'Cavalry', a: 10, d: 9, lo: 5, hi: 10, hp: 30, cost: 300, grow: 3, dw: 'joust', reach: 92, spd: 190, cd: 1.4, mul: 1.6, charge: .8, up: 'champion', role: 'Long reach. First hit on each stack: 80% more damage.' },
+  champion:  { name: 'Champion', pl: 'Champions', a: 10, d: 9, lo: 5, hi: 10, hp: 40, cost: 375, grow: 3, dw: 'joust', reach: 104, spd: 230, cd: 1.15, mul: 1.7, charge: 1, role: 'Longest reach. First hit on each stack is doubled.' },
+  paladin:   { name: 'Paladin', pl: 'Paladins', a: 11, d: 12, lo: 10, hi: 20, hp: 50, cost: 600, grow: 2, dw: 'cathedral', reach: 72, spd: 110, cd: 1.3, mul: 1.5, aura: .15, up: 'crusader', role: 'Strikes twice. Nearby stacks attack faster. Cannot be cursed.', shots: 2 },
   // elementals you have beaten: they guard the gate and hold no post
   felem: { name: 'Fire Elemental', pl: 'Fire Elementals', a: 8, d: 6, lo: 4, hi: 6, hp: 40, cost: 0, grow: 0, leash: 140, spd: 85, cd: 1.1, role: 'Guards your castle.' },
   welem: { name: 'Water Elemental', pl: 'Water Elementals', a: 6, d: 8, lo: 3, hi: 7, hp: 45, cost: 0, grow: 0, leash: 140, spd: 85, cd: 1.1, role: 'Guards your castle.' },
   eelem: { name: 'Earth Elemental', pl: 'Earth Elementals', a: 8, d: 8, lo: 4, hi: 5, hp: 50, cost: 0, grow: 0, leash: 140, spd: 75, cd: 1.1, role: 'Guards your castle.' },
   aelem: { name: 'Air Elemental', pl: 'Air Elementals', a: 7, d: 7, lo: 2, hi: 8, hp: 35, cost: 0, grow: 0, leash: 140, spd: 110, cd: 1, role: 'Guards your castle.' },
-  crusader:  { name: 'Crusader', pl: 'Crusaders', a: 11, d: 12, lo: 10, hi: 20, hp: 65, cost: 1000, grow: 2, dw: 'cathedral', leash: 122, spd: 130, cd: 1.05, aura: .25, shots: 2, role: 'Strikes twice. Stronger bonus to nearby stacks.' },
+  crusader:  { name: 'Crusader', pl: 'Crusaders', a: 11, d: 12, lo: 10, hi: 20, hp: 65, cost: 1000, grow: 2, dw: 'cathedral', reach: 78, spd: 130, cd: 1.05, mul: 1.5, aura: .25, shots: 2, role: 'Strikes twice. Stronger bonus to nearby stacks.' },
 };
 // cost: gold, wood, ore, crystal
 const BUILDINGS = {
   hut:       { name: 'Thatched Hut', cost: [200,0,0,0], req: [], dwell: 'peasant', txt: 'The Thatched Hut provides Peasants.' },
   archery:   { name: 'Archery Range', cost: [1000,0,0,0], req: ['hut'], dwell: 'archer', txt: 'The Archery Range provides Archers.' },
-  archery2:  { name: 'Upg. Archery Range', cost: [1500,5,0,0], req: ['archery'], upg: 'archery', txt: 'The Upg. Archery Range provides Rangers, who shoot twice.' },
+  archery2:  { name: 'Upg. Archery Range', cost: [1500,5,0,0], req: ['archery'], upg: 'archery', txt: 'The Upg. Archery Range adds Rangers: quick, and best against flyers. You can still recruit Archers.' },
   well:      { name: 'Well', cost: [500,0,0,0], req: [], txt: 'The Well adds 2 creatures to the weekly growth of every dwelling.' },
   smith:     { name: 'Blacksmith', cost: [1000,0,5,0], req: ['hut','well'], dwell: 'pikeman', txt: 'The Blacksmith provides Pikemen.' },
   smith2:    { name: 'Upg. Blacksmith', cost: [1500,0,5,0], req: ['smith'], upg: 'smith', txt: 'The Upg. Blacksmith provides Veteran Pikemen.' },
@@ -68,6 +68,12 @@ const SEG = []; let ROAD_LEN = 0;
 for (let i = 1; i < ROAD_PX.length; i++) { const a = ROAD_PX[i-1], b = ROAD_PX[i], l = Math.hypot(b[0]-a[0], b[1]-a[1]); SEG.push([a, b, l, ROAD_LEN]); ROAD_LEN += l; }
 ROAD_LEN -= 14; // enemies stop just short of the gate
 function roadAt(d) { let s = SEG[SEG.length-1]; for (const q of SEG) if (d < q[3] + q[2]) { s = q; break; } const t = (d - s[3]) / s[2]; return [s[0][0] + (s[1][0]-s[0][0])*t, s[0][1] + (s[1][1]-s[0][1])*t, s[1][0]-s[0][0]]; }
+// Melee stacks stand at one fixed spot on the road beside their post, and hit whatever comes within reach.
+const SPOT_D = [160, 320, 460, 530, 864, 676, 784, 988, 1240, 1400, 610, 1564, 1632, 1728];
+const SPOTS = SITES.map((p, i) => { const q = roadAt(SPOT_D[i]), dx = px(p[0]) - q[0], dy = py(p[1]) - q[1], l = Math.hypot(dx, dy); return [q[0] + dx / l * 10, q[1] + dy / l * 10]; });
+const reachOf = (st, u) => (UNITS[u].range || UNITS[u].reach || UNITS[u].leash) * (1 + st.lvl * TRAIN_RANGE); // pixels, with the post's training
+const baseOf = (st, u) => st.guard || UNITS[u].range ? [st.x, st.y] : SPOTS[st.i]; // the middle of that circle
+const hitsAir = st => !!st && !!st.s && (!!st.guard || !!UNITS[st.s.u].range); // only arrows, elemental guards, spells and the castle reach flyers
 const ROAD_TILES = new Set(); for (let i = 1; i < ROAD_PTS.length; i++) { let [x,y] = ROAD_PTS[i-1]; const [X,Y] = ROAD_PTS[i]; ROAD_TILES.add(x+','+y); while (x !== X || y !== Y) { x += Math.sign(X-x); y += Math.sign(Y-y); ROAD_TILES.add(x+','+y); } }
 const BLOCKED = new Set();
 for (let x = 2; x <= 6; x++) for (let y = 1; y <= 5; y++) if (!(x === 4 && y === 5)) BLOCKED.add(x+','+y);
@@ -97,7 +103,7 @@ const HEROES = {
   gwenneth: { name: 'Gwenneth', port: 3, skill: 'luck', txt: 'Luck. Starts with a second challenge.' },
 };
 function newGame(seed, diff, hid) {
-  const G = { v: 6, diff: diff || 'normal', seed: seed >>> 0 || 1, day: 1, t: 0, timer: 70, spawns: [], delayed: [], res: [2500, 10, 10, 0], built: {}, builtToday: false, avail: {}, grow: {}, order: [], hid: 'gallant', dmgEl: {},
+  const G = { v: 7, diff: diff || 'normal', seed: seed >>> 0 || 1, day: 1, t: 0, timer: 70, spawns: [], delayed: [], res: [2500, 10, 10, 0], built: {}, builtToday: false, avail: {}, grow: {}, order: [], hid: 'gallant', dmgEl: {},
     hp: 100, hpMax: 100, sites: SITES.map((p, i) => ({ i, x: px(p[0]), y: py(p[1]), s: null, lvl: 0, els: [] })), enemies: [], shots: [], loot: [], ev: [], nextId: 1, kills: 0, leaks: 0,
     el: { fire: 0, water: 0, earth: 0, air: 0 }, summons: 1, guards: [], cds: {}, mp: 32, wel: [], final: false, endless: false,
     hero: { x: px(5), y: py(6), tx: 5, ty: 6, path: [], dir: 4, moving: false, army: [{ u: 'peasant', n: 12 }, { u: 'archer', n: 3 }, null, null, null], a: 2, d: 2, lvl: 1, xp: 0, skills: {}, pending: null }, keepCd: 0, over: null };
@@ -110,7 +116,8 @@ function rnd(G) { let t = G.seed = (G.seed + 0x6D2B79F5) >>> 0; t = Math.imul(t 
 const pick = (G, a) => a[Math.floor(rnd(G) * a.length)];
 const week = d => Math.floor((d - 1) / 7) + 1, dow = d => (d - 1) % 7 + 1;
 const skillV = (G, k) => { const l = G.hero.skills[k]; return l ? SKILLS[k].v[l-1] : 0; };
-const curUnit = (G, dw) => { const b = Object.keys(BUILDINGS).find(k => BUILDINGS[k].upg === dw); const base = BUILDINGS[dw].dwell; return b && G.built[b] ? UNITS[base].up : base; };
+const curUnit = (G, dw) => { const b = Object.keys(BUILDINGS).find(k => BUILDINGS[k].upg === dw); const base = BUILDINGS[dw].dwell; return b && G.built[b] && UNITS[base].up ? UNITS[base].up : base; };
+const kindsOf = (G, dw) => { const u = curUnit(G, dw), a = UNITS[u].alt; return a && G.built[Object.keys(BUILDINGS).find(k => BUILDINGS[k].upg === dw)] ? [u, a] : [u]; }; // what this dwelling offers now
 const growth = (G, dw) => UNITS[BUILDINGS[dw].dwell].grow + (G.built.well ? 2 : 0) + (dw === 'hut' && G.built.farm ? 8 : 0);
 const canPay = (G, c) => c.every((v, i) => G.res[i] >= v);
 const pay = (G, c) => c.forEach((v, i) => G.res[i] -= v);
@@ -122,7 +129,7 @@ function income(G) { let tax = 0; for (const s of [...G.sites.map(q => q.s), ...
 // Overall pace. Raise ATTACK_PACE to make your stacks strike faster, MOVE_PACE to make them run faster.
 const ATTACK_PACE = 1.7, MOVE_PACE = 1.45;
 const TRAIN = [600, 1200, 2400], TRAIN_SPEED = .25, TRAIN_RANGE = .08; // each level of a post: cost, faster attacks, longer reach
-const DIFFS = { easy: { name: 'Easy', hp: .62, spd: .88, gap: 45 }, normal: { name: 'Normal', hp: 1, spd: 1, gap: 32 }, hard: { name: 'Hard', hp: 1.12, spd: 1.05, gap: 24 } };
+const DIFFS = { easy: { name: 'Easy', hp: .56, spd: .88, gap: 45 }, normal: { name: 'Normal', hp: 1, spd: 1, gap: 32 }, hard: { name: 'Hard', hp: 1.12, spd: 1.05, gap: 24 } };
 
 // ---- elements ----
 const ELEMENTS = ['fire', 'water', 'earth', 'air'];
@@ -190,7 +197,7 @@ const FOES = {
   boar: { name: 'Boar', pl: 'Boars', n: 1.1, c: .7, p: .72, spd: 1.65, gap: .9, trait: 'Very fast' },
   halflings: { m: 'halfling', name: 'Halfling', pl: 'Halflings', n: 1.9, c: .9, p: .56, spd: 1.15, gap: .5, trait: 'A swarm of small stacks' },
   golem: { name: 'Steel Golem', pl: 'Steel Golems', n: .75, c: .6, p: 1.95, spd: .75, gap: 1.2, noslow: true, armor: true, trait: 'Slow, very tough, cannot be slowed further. Arrows do half damage' },
-  roc: { name: 'Roc', pl: 'Rocs', n: 1, c: .5, p: 1.1, spd: 1.2, gap: 1, fly: true, armor: true, trait: 'Flies. Arrows do half damage' },
+  roc: { name: 'Roc', pl: 'Rocs', n: 1, c: .5, p: 1.1, spd: 1.2, gap: 1, fly: true, trait: 'Flies' },
   mage: { name: 'Archmage', pl: 'Archmagi', n: .85, c: .4, p: 1, spd: .95, gap: 1.1, shield: .3, trait: 'Shields enemies around it: they take 30% less damage' },
   titan: { name: 'Titan', pl: 'Titans', boss: 1, c: .08, p: 8.5, spd: .72, escort: 'boar', trait: 'Boss. Enormous' },
   felem: { name: 'Fire Elemental', pl: 'Fire Elementals' }, welem: { name: 'Water Elemental', pl: 'Water Elementals' }, eelem: { name: 'Earth Elemental', pl: 'Earth Elementals' }, aelem: { name: 'Air Elemental', pl: 'Air Elementals' },
@@ -233,9 +240,9 @@ function syncGuards(G) { // one guard stack for each mastered element. It grows 
 }
 const SUMMON_AT = 150; // elementals appear on the road well inside the map, not at its edge
 const trialPool = (G, k) => { const l = G.el[k] + 1, first = ELEMENTS.every(e => !G.el[e]); return basePool(G, Math.max(2, G.day)) * (first ? 1.5 : 1.6 + l * 1.5); };
-const ROAD_COVER = {}; function roadCover(st, R) { const key = st.i + '_' + Math.round(R); if (ROAD_COVER[key] === undefined) { let c = 0; for (let d = 0; d < ROAD_LEN; d += 8) { const p = roadAt(d); if (Math.hypot(p[0] - st.x, p[1] - st.y) <= R) c += 8; } ROAD_COVER[key] = c; } return ROAD_COVER[key]; }
+const ROAD_COVER = {}; function roadCover(st, R) { const [bx, by] = baseOf(st, st.s.u), key = Math.round(bx) + '_' + Math.round(by) + '_' + Math.round(R); if (ROAD_COVER[key] === undefined) { let c = 0; for (let d = 0; d < ROAD_LEN; d += 8) { const p = roadAt(d); if (Math.hypot(p[0] - bx, p[1] - by) <= R) c += 8; } ROAD_COVER[key] = c; } return ROAD_COVER[key]; }
 function trialOdds(G, k) { // expected damage on the way to the gate, compared with its health
-  let dmg = 0; const def = 1 + Math.floor(G.day / 3), v = 44 * DIFFS[G.diff].spd; for (const st of G.sites) if (st.s) { const u = UNITS[st.s.u], R = (u.range || u.leash) * (1 + st.lvl * TRAIN_RANGE), P = st.els.length ? POWERS[powerKey(st.els)] : {}; dmg += st.s.n * (u.lo + u.hi) / 2 * (1 + .1 * Math.max(0, u.a + G.hero.a - def)) * (u.mul || 1) * (u.shots || 1) / u.cd * ATTACK_PACE * (1 + st.lvl * TRAIN_SPEED) * elFactor(st.els, k) * (1 + (P.bonus || 0)) * roadCover(st, R) / v; }
+  let dmg = 0; const def = 1 + Math.floor(G.day / 3), v = 44 * DIFFS[G.diff].spd; for (const st of G.sites) if (st.s) { const u = UNITS[st.s.u], R = reachOf(st, st.s.u), P = st.els.length ? POWERS[powerKey(st.els)] : {}; dmg += st.s.n * (u.lo + u.hi) / 2 * (1 + .1 * Math.max(0, u.a + G.hero.a - def)) * (u.mul || 1) * (u.shots || 1) / u.cd * ATTACK_PACE * (1 + st.lvl * TRAIN_SPEED) * elFactor(st.els, k) * (1 + (P.bonus || 0)) * roadCover(st, R) / v; }
   const q = dmg / trialPool(G, k); return q > 1.7 ? 'Easy' : q > 1 ? 'Fair' : 'Risky';
 }
 const COMMANDS = {
@@ -255,7 +262,7 @@ const COMMANDS = {
   },
   recruit(G, c) {
     if (!atGate(G)) return no('The hero must be at the castle.'); if (!G.built[c.dw]) return no('Not built yet.');
-    const u = curUnit(G, c.dw), n = Math.min(c.n, G.avail[c.dw] || 0); if (n < 1) return no('No creatures are available.'); if (G.res[0] < n * UNITS[u].cost) return no('Not enough gold.');
+    const ks = kindsOf(G, c.dw), u = ks.includes(c.u) ? c.u : ks[0], n = Math.min(c.n, G.avail[c.dw] || 0); if (n < 1) return no('No creatures are available.'); if (G.res[0] < n * UNITS[u].cost) return no('Not enough gold.');
     if (!addTo(G.hero.army, u, n)) return no('The hero has no free army slot.'); G.res[0] -= n * UNITS[u].cost; G.avail[c.dw] -= n; G.ev.push({ e: 'recruit', u, n }); return yes();
   },
   place(G, c) {
@@ -276,7 +283,7 @@ const COMMANDS = {
   recruitAll(G) { // best creatures first, as far as the gold goes
     if (!atGate(G)) return no('The hero must be at the castle.'); let any = 0, why = 'No creatures are available.';
     const mine = new Set([...G.sites.map(q => q.s), ...G.hero.army].filter(Boolean).map(q => UNITS[q.u].dw)), list = ['cathedral', 'joust', 'armory', 'smith', 'archery', 'hut'].sort((a, b) => mine.has(b) - mine.has(a)); // types you already use come first
-    for (const dw of list) { if (!G.built[dw]) continue; const u = curUnit(G, dw), n = Math.min(G.avail[dw] || 0, Math.floor(G.res[0] / UNITS[u].cost)); if (n < 1) { if (G.avail[dw]) why = 'Not enough gold.'; continue; } const q = COMMANDS.recruit(G, { dw, n }); if (q.ok) any += n; else why = q.msg; }
+    for (const dw of list) { if (!G.built[dw]) continue; const ks = kindsOf(G, dw), all = G.avail[dw] || 0; ks.forEach((u, i) => { const n = Math.min(i === ks.length - 1 ? G.avail[dw] || 0 : Math.ceil(all / ks.length), Math.floor(G.res[0] / UNITS[u].cost)); if (n < 1) { if (G.avail[dw]) why = 'Not enough gold.'; return; } const q = COMMANDS.recruit(G, { dw, n, u }); if (q.ok) any += n; else why = q.msg; }); } // Archers and Rangers half and half
     return any ? yes() : no(why);
   },
   summon(G, c) {
@@ -329,7 +336,7 @@ function hurt(G, e, dmg, quiet) { // returns true if it died
   }
   checkLevel(G); return e.dead;
 }
-function chain(G, from, t, dmg, jumps, keep, els, spell) { const pts = [[from.x, from.y]], seen = new Set(); let e = t; while (e) { seen.add(e.id); pts.push([e.x, e.y - 30]); if (!spell || !e.immune) hurt(G, e, dmg * elFactor(els, e.el) * (spell && e.boss ? .5 : 1)); dmg *= keep; if (jumps-- <= 0) break; const c = e; e = G.enemies.filter(q => !q.dead && !seen.has(q.id) && Math.hypot(q.x - c.x, q.y - c.y) < 125).sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0]; } G.ev.push({ e: 'chain', pts, spell: !!spell }); }
+function chain(G, from, t, dmg, jumps, keep, els, spell, ground) { const pts = [[from.x, from.y]], seen = new Set(); let e = t; while (e) { seen.add(e.id); pts.push([e.x, e.y - 30]); if (!spell || !e.immune) hurt(G, e, dmg * elFactor(els, e.el) * (spell && e.boss ? .5 : 1)); dmg *= keep; if (jumps-- <= 0) break; const c = e; e = G.enemies.filter(q => !q.dead && !seen.has(q.id) && !(ground && q.fly) && Math.hypot(q.x - c.x, q.y - c.y) < 125).sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0]; } G.ev.push({ e: 'chain', pts, spell: !!spell }); }
 function chill(e, slow, T) { if (e.noslow || e.immune) return; slow = Math.min(.75, slow) * (e.boss ? .5 : 1); if (e.slowT <= 0 || slow >= e.slow) { e.slow = slow; e.slowT = T; } }
 function stun(e, T) { if (e.immune || e.stunT > 0 || e.stunR > 0) return; e.stunT = T * (e.boss ? .35 : 1); e.stunR = e.stunT + 4; } // cannot be frozen again for 4 seconds
 function expose(e, v, T) { const cur = e.vulnT > 0 ? e.vuln : 0; if (v >= cur) { e.vuln = v; e.vulnT = T; } }
@@ -337,19 +344,27 @@ function expose(e, v, T) { const cur = e.vulnT > 0 ? e.vuln : 0; if (v >= cur) {
 function land(G, st, e, dmg, sub) { G.src = st; land2(G, st, e, dmg, sub); G.src = null; }
 function land2(G, st, e, dmg, sub) {
   const els = st ? st.els : []; if (!els.length) { hurt(G, e, dmg); return; }
-  const P = POWERS[powerKey(els)], k = EL_POWER[powerLvl(G, els)]; const f0 = elFactor(els, e.el); dmg *= f0 * (1 + (P.bonus || 0) * k); const near = R => G.enemies.filter(q => q !== e && !q.dead && Math.hypot(q.x - e.x, q.y - e.y) < R);
+  const P = POWERS[powerKey(els)], k = EL_POWER[powerLvl(G, els)]; const f0 = elFactor(els, e.el); dmg *= f0 * (1 + (P.bonus || 0) * k); const air = !st || hitsAir(st), near = R => G.enemies.filter(q => q !== e && !q.dead && (air || !q.fly) && Math.hypot(q.x - e.x, q.y - e.y) < R);
   if (P.area) for (const q of [e, ...near(P.r)]) { chill(q, P.slow * (.7 + .3 * k), P.slowT); expose(q, P.vuln * k, P.vulnT); }
   else { if (P.slow) chill(e, P.slow * (.7 + .3 * k), P.slowT); if (P.vuln) expose(e, P.vuln * k, P.vulnT); }
   if (P.strip && !e.boss) e.el = null; if (P.dot) { e.dot = Math.max(e.dotT > 0 ? e.dot : 0, dmg * P.dot * k / 3); e.dotT = 3; e.dotBy = st.i; }
   const now = !st.fxT || G.t - st.fxT > .12; if (now) { st.fxT = G.t; G.ev.push({ e: 'elhit', k: powerKey(els), x: e.x, y: e.y, r: P.r || 0 }); }
-  if (P.nth && !sub) { st.hits = (st.hits || 0) + 1; if (st.hits >= P.nth) { st.hits = 0; G.ev.push({ e: 'spell', k: P.mega, x: e.x, y: e.y, r: P.megaR, small: true }); G.delayed.push({ site: st.i, t: .3, x: e.x, y: e.y, r: P.megaR, dmg: dmg / f0 * P.megaD * (.6 + .4 * k), els, stun: (P.stun || 0) * (.7 + .3 * k) }); } }
+  if (P.nth && !sub) { st.hits = (st.hits || 0) + 1; if (st.hits >= P.nth) { st.hits = 0; G.ev.push({ e: 'spell', k: P.mega, x: e.x, y: e.y, r: P.megaR, small: true }); G.delayed.push({ site: st.i, ground: !air, t: .3, x: e.x, y: e.y, r: P.megaR, dmg: dmg / f0 * P.megaD * (.6 + .4 * k), els, stun: (P.stun || 0) * (.7 + .3 * k) }); } }
   if (P.splash) for (const q of near(P.r)) hurt(G, q, dmg * P.splash * (.7 + .3 * k) * elFactor(els, q.el) / f0, true);
-  hurt(G, e, dmg); if (P.chain && now) { const n = near(125).sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y))[0]; if (n) chain(G, { x: e.x, y: e.y - 30 }, n, dmg / f0 * P.chainD * (.7 + .3 * k), P.chain + powerLvl(G, els) - 2, .8, els); }
+  hurt(G, e, dmg); if (P.chain && now) { const n = near(125).sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y))[0]; if (n) chain(G, { x: e.x, y: e.y - 30 }, n, dmg / f0 * P.chainD * (.7 + .3 * k), P.chain + powerLvl(G, els) - 2, .8, els, false, !air); }
 }
 function damage(G, s, e, mul) {
   const u = UNITS[s.u], h = G.hero, close = Math.hypot(h.x - s.x, h.y - s.y) < 160, atk = u.a + h.a * (close ? 1.5 : 1), diff = atk - e.def;
   let d = s.n * (u.lo + rnd(G) * (u.hi - u.lo)) * (diff >= 0 ? 1 + Math.min(.1 * diff, 3) : Math.max(.2, 1 + .05 * diff)) * (u.mul || 1) * (mul || 1);
-  if (u.range) d *= (1 + skillV(G, 'archery')) * (e.armor ? .5 : 1); if (rnd(G) < skillV(G, 'luck')) { d *= 2; G.ev.push({ e: 'luck', x: s.x, y: s.y }); } return d * (1 + h.d * .02);
+  if (u.range) d *= (1 + skillV(G, 'archery')) * (e.armor ? .5 : 1) * (e.fly && u.air ? u.air : 1); if (rnd(G) < skillV(G, 'luck')) { d *= 2; G.ev.push({ e: 'luck', x: s.x, y: s.y }); } return d * (1 + h.d * .02);
+}
+// Swordsmen stop ground stacks that walk into them. Each stack is stopped once per post, then pushes past.
+function blocked(G, e, dt) {
+  if (e.hold > 0) { const st = G.sites[e.heldBy], u = st.s && UNITS[st.s.u]; e.hold -= dt; if (e.hold > 0 && u && u.block) return true; e.hold = 0; e.heldBy = null; return false; }
+  if (e.fly || e.boss || e.d >= ROAD_LEN) return false;
+  for (const st of G.sites) { const u = st.s && UNITS[st.s.u]; if (!u || !u.block || (e.past || []).includes(st.i)) continue; const gap = SPOT_D[st.i] - e.d; if (gap > 24 || gap < 0 || st.s.act === 'walk') continue;
+    if (G.enemies.filter(q => !q.dead && q.hold > 0 && q.heldBy === st.i).length >= u.block) continue; e.past = [...(e.past || []), st.i]; e.hold = u.hold; e.heldBy = st.i; e.at = 0; return true; }
+  return false;
 }
 const STEP = 1 / 30;
 function step(G) {
@@ -368,7 +383,7 @@ function step(G) {
   if (!G.final && (G.timer -= dt) <= 0) launch(G);
   for (const s of G.spawns) if (s.left > 0 && (s.cd -= dt) <= 0) { s.left--; s.cd = s.gap; addFoe(G, s.el2 && s.left % 2 ? { ...s, el: s.el2 } : s); }
   G.spawns = G.spawns.filter(s => s.left > 0);
-  for (const q of G.delayed) { q.t -= dt; if (q.t > 0) continue; q.done = true; G.src = q.site !== undefined ? G.sites[q.site] : null; for (const e of [...G.enemies]) { if (e.dead || e.d <= 0 || (e.immune && !q.els)) continue; if (!q.all && Math.hypot(e.x - q.x, (e.y - q.y) * 1.25) > q.r + (e.boss ? 14 : 0)) continue; if (q.stun) stun(e, q.stun); hurt(G, e, q.dmg * elFactor(q.els || (q.el ? [q.el] : []), e.el) * (!q.els && e.boss ? .5 : 1)); } }
+  for (const q of G.delayed) { q.t -= dt; if (q.t > 0) continue; q.done = true; G.src = q.site !== undefined ? G.sites[q.site] : null; for (const e of [...G.enemies]) { if (e.dead || e.d <= 0 || (e.immune && !q.els) || (q.ground && e.fly)) continue; if (!q.all && Math.hypot(e.x - q.x, (e.y - q.y) * 1.25) > q.r + (e.boss ? 14 : 0)) continue; if (q.stun) stun(e, q.stun); hurt(G, e, q.dmg * elFactor(q.els || (q.el ? [q.el] : []), e.el) * (!q.els && e.boss ? .5 : 1)); } }
   G.src = null; G.delayed = G.delayed.filter(q => !q.done);
   G.shields = G.enemies.some(e => e.shield && !e.dead);
   for (const e of [...G.enemies]) {
@@ -377,6 +392,7 @@ function step(G) {
     if (e.heal && (e.healT = (e.healT || 0) + dt) > .5) { e.healT = 0; for (const q of G.enemies) if (!q.dead && q !== e && !q.boss && q.pool < q.max && Math.hypot(q.x - e.x, q.y - e.y) < 95) { q.pool = Math.min(q.max, q.pool + q.max * e.heal * .5); q.n = Math.ceil(q.pool / q.hp - 1e-6); } }
     if (e.regen && e.pool < e.max) { e.pool = Math.min(e.max, e.pool + e.max * e.regen * dt); e.n = Math.ceil(e.pool / e.hp - 1e-6); }
     if (e.rise > 0) { e.rise -= dt; continue; } if (e.stunT > 0) continue;
+    if (blocked(G, e, dt)) continue;
     if (e.d < ROAD_LEN) { const moat = G.built.moat && !e.fly && e.d > ROAD_LEN - 190 ? .5 : 1; e.d += e.spd * dt * moat * (e.slowT > 0 ? 1 - e.slow : 1); const p = roadAt(Math.min(e.d, ROAD_LEN)); e.x = p[0]; e.y = p[1]; if (Math.abs(p[2]) > 1) e.face = Math.sign(p[2]); }
     else {
       if (e.act !== 'siege') { e.act = 'siege'; e.at = 9; G.leaks++; const used = new Set(G.enemies.filter(q => q.slot !== undefined && !q.dead).map(q => q.slot)); let s = 0; while (used.has(s)) s++; e.slot = s; const row = Math.floor(s / 5) % 5, col = [0, -1, 1, -2, 2][s % 5]; e.gx = px(4) + col * 34; e.gy = py(5) + 2 + row * 24 + Math.abs(col) * 4; }
@@ -401,11 +417,16 @@ function step(G) {
     let haste = 1; for (const o of G.sites) if (o.s && o !== st && UNITS[o.s.u].aura && Math.hypot(o.x - st.x, o.y - st.y) < 150) haste = Math.max(haste, 1 + UNITS[o.s.u].aura);
     if (s.curseT > 0) s.curseT -= dt; s.cd -= dt * haste * (s.curseT > 0 ? .6 : 1) * ATTACK_PACE * (1 + st.lvl * TRAIN_SPEED);
     if (s.queue) { s.queue.t -= dt; if (s.queue.t <= 0) { const q = s.queue; s.queue = null; strike(G, s, u, q, st); } continue; }
-    const R = (u.range || u.leash) * (1 + st.lvl * TRAIN_RANGE);
-    let t = live.find(e => e.id === s.target && !e.dead && Math.hypot(e.x - st.x, e.y - st.y) <= R + 12);
-    if (!t) { let best = -1; for (const e of live) { if (e.dead) continue; const r = Math.hypot(e.x - st.x, e.y - st.y); if (r > R) continue; const v = e.d - (u.range ? 0 : (crowd.get(e.id) || 0) * (e.boss ? 40 : 130)) + 1e4; if (v > best) { best = v; t = e; } } if (t && !u.range) crowd.set(t.id, (crowd.get(t.id) || 0) + 1); s.target = t ? t.id : null; }
+    const R = reachOf(st, s.u), [bx, by] = baseOf(st, s.u), air = hitsAir(st);
+    let t = live.find(e => e.id === s.target && !e.dead && Math.hypot(e.x - bx, e.y - by) <= R + 12);
+    if (!t) { let best = -1; for (const e of live) { if (e.dead || (e.fly && !air)) continue; const r = Math.hypot(e.x - bx, e.y - by); if (r > R) continue; const v = e.d - (u.range ? 0 : (crowd.get(e.id) || 0) * (e.boss ? 40 : 130)) + 1e4 + (u.air && e.fly ? 5e3 : 0); if (v > best) { best = v; t = e; } } if (t && !u.range) crowd.set(t.id, (crowd.get(t.id) || 0) + 1); s.target = t ? t.id : null; }
     if (u.range) { if (t) { s.face = t.x < s.x ? -1 : 1; if (s.cd <= 0) attack(G, s, u, t, haste * (1 + st.lvl * TRAIN_SPEED), st); } if (!(s.actT > 0)) s.act = 'idle'; continue; }
     if (s.actT > 0) continue;
+    if (!st.guard) { // walk to the spot once, then stand and fight there
+      const dx = bx - s.x, dy = by - s.y, l = Math.hypot(dx, dy);
+      if (l > 1) { const v = Math.min(l, u.spd * MOVE_PACE * dt); s.x += dx / l * v; s.y += dy / l * v; if (Math.abs(dx) > 3) s.face = Math.sign(dx); s.act = 'walk'; continue; }
+      s.act = 'idle'; if (t) { s.face = t.x < s.x ? -1 : 1; if (s.cd <= 0) attack(G, s, u, t, haste * (1 + st.lvl * TRAIN_SPEED), st); } continue;
+    }
     let gx = st.x, gy = st.y; if (t) { if (s.sideOf !== t.id) { s.sideOf = t.id; s.side = s.x < t.x ? -1 : 1; } const side = s.side; gx = t.x + side * ((u.charge !== undefined ? 46 : 34) + (st.i % 2) * 7); gy = t.y + [-13, 0, 13, -7, 7][st.i % 5]; }
     const dx = gx - s.x, dy = gy - s.y, l = Math.hypot(dx, dy);
     const reach = u.charge !== undefined ? 70 : 54;
@@ -424,13 +445,13 @@ function step(G) {
   G.shots = G.shots.filter(b => !b.done);
   if (G.final && !G.spawns.length && !G.enemies.some(e => !e.dead) && !G.over) { G.over = 'win'; G.ev.push({ e: 'win' }); }
 }
-function attack(G, s, u, t, sp, st) { const q = s.q = Math.min(1, u.cd / (ATTACK_PACE * sp) / (.67 + .24 * ((u.shots || 1) - 1))); s.act = 'attack'; s.at = 0; s.actT = .45 * q; s.cd = u.cd; st.until = G.t + u.cd / (ATTACK_PACE * sp); const vert = t.y - s.y; s.aim = u.range ? (vert < -60 ? 0 : vert > 60 ? 2 : 1) : 1; s.queue = { t: .22 * q, id: t.id, left: (u.shots || 1) - 1, charge: u.charge ? 1 + u.charge * Math.min(1, s.run / 120) : 1 }; s.run = 0; }
+function attack(G, s, u, t, sp, st) { const q = s.q = Math.min(1, u.cd / (ATTACK_PACE * sp) / (.67 + .24 * ((u.shots || 1) - 1))); s.act = 'attack'; s.at = 0; s.actT = .45 * q; s.cd = u.cd; st.until = G.t + u.cd / (ATTACK_PACE * sp); const vert = t.y - s.y; s.aim = u.range ? (vert < -60 ? 0 : vert > 60 ? 2 : 1) : 1; s.queue = { t: .22 * q, id: t.id, left: (u.shots || 1) - 1, charge: u.charge && s.hitId !== t.id ? 1 + u.charge : 1 }; s.hitId = t.id; s.run = 0; }
 function strike(G, s, u, q, st) {
   const t = G.enemies.find(e => e.id === q.id && !e.dead);
   if (t) {
     G.ev.push({ e: u.range ? 'shoot' : 'strike', u: s.u, x: s.x, y: s.y });
-    if (u.range) G.shots.push({ k: 'arrow', x: s.x + s.face * [18, 26, 18][s.aim], y: s.y - [58, 46, 24][s.aim], t: t.id, site: st.i, dmg: damage(G, s, t), tx: t.x, ty: t.y - 28 });
-    else { let left = u.pierce || 1; for (const e of [t, ...G.enemies.filter(e => e !== t && !e.dead && Math.hypot(e.x - t.x, e.y - t.y) < 60)]) { if (!left--) break; if (u.slow) chill(e, u.slow, 1.6); if (e.curse && !u.aura) s.curseT = 2; land(G, st, e, damage(G, s, e, q.charge * (e.fly && u.charge === undefined ? .5 : 1)), e !== t); } }
+    if (u.range) G.shots.push({ k: 'arrow', x: s.x + s.face * [18, 26, 18][s.aim], y: s.y - [58, 46, 24][s.aim], t: t.id, site: st.i, v: Math.min(5, 1 + Math.floor(s.n / 5)), dmg: damage(G, s, t), tx: t.x, ty: t.y - 28 });
+    else { let left = u.pierce || 1; for (const e of [t, ...G.enemies.filter(e => e !== t && !e.dead && (hitsAir(st) || !e.fly) && Math.hypot(e.x - t.x, e.y - t.y) < 60)]) { if (!left--) break; if (u.slow) chill(e, u.slow, 1.6); if (e.curse && !u.aura) s.curseT = 2; land(G, st, e, damage(G, s, e, q.charge), e !== t); } }
   }
   if (q.left > 0) { s.queue = { ...q, left: q.left - 1, t: .24 * (s.q || 1), charge: 1 }; s.actT = .45 * (s.q || 1); s.at = 0; }
   else if (t && !q.bonus && rnd(G) < skillV(G, 'leadership') + (G.built.tavern ? .08 : 0)) { s.queue = { ...q, t: .26, charge: 1, bonus: true }; s.actT = .5; s.at = 0; G.ev.push({ e: 'morale', x: s.x, y: s.y }); }
@@ -447,4 +468,4 @@ function newDay(G) {
   if (!nw) for (const k in BUILDINGS) if (BUILDINGS[k].dwell && G.built[k]) { G.grow[k] = (G.grow[k] || 0) + growth(G, k) / 5; const a = Math.floor(G.grow[k]); G.grow[k] -= a; G.avail[k] = (G.avail[k] || 0) + a; }
   spawnLoot(G); G.ev.push({ e: nw ? 'week' : 'day', inc });
 }
-if (typeof module !== 'undefined') module.exports = { newGame, command, step, buildStatus, UNITS, BUILDINGS, SITES, SKILLS, ROAD_TILES, ROAD_PTS, passable, findPath, waveFor, syncGuards, curUnit, growth, upgradeCost, atGate, nearSite, roadAt, ROAD_LEN, LAST_DAY, DIFFS, TRAIN, ELEMENTS, EL, POWERS, SPELLS, spellLvl, mpMax, INFUSE_COST, elFactor, FOES, HORDES, HEROES, trialOdds, launch, newDay };
+if (typeof module !== 'undefined') module.exports = { newGame, command, step, buildStatus, UNITS, BUILDINGS, SITES, SKILLS, ROAD_TILES, ROAD_PTS, passable, findPath, waveFor, syncGuards, curUnit, kindsOf, reachOf, hitsAir, SPOTS, growth, upgradeCost, atGate, nearSite, roadAt, ROAD_LEN, LAST_DAY, DIFFS, TRAIN, ELEMENTS, EL, POWERS, SPELLS, spellLvl, mpMax, INFUSE_COST, elFactor, FOES, HORDES, HEROES, trialOdds, launch, newDay };

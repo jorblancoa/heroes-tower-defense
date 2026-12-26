@@ -27,7 +27,7 @@ function play(name,seed,diff,opt={}){const P=PLANS[name],G=S.newGame(seed,diff),
   // castle work
   const want=P.b.find(b=>S.buildStatus(G,b)==='ok'),dws=['cathedral','joust','armory','smith','archery','hut'].filter(d=>G.built[d]&&(!P.u||P.u.includes(d)));
   const canBuy=dws.some(d=>G.avail[d]&&G.res[0]>=S.UNITS[S.curUnit(G,d)].cost*Math.min(3,G.avail[d]))&&h.army.some(a=>!a);
-  if(want||canBuy){if(!S.atGate(G)){C({t:'ride',gate:true});continue;}if(want)C({t:'build',k:want});for(const d of dws){const u=S.curUnit(G,d),n=Math.min(G.avail[d]||0,Math.floor(G.res[0]/S.UNITS[u].cost));if(n>0)C({t:'recruit',dw:d,n});}}
+  if(want||canBuy){if(!S.atGate(G)){C({t:'ride',gate:true});continue;}if(want)C({t:'build',k:want});for(const d of dws){const u=S.curUnit(G,d),n=Math.min(G.avail[d]||0,Math.floor(G.res[0]/S.UNITS[u].cost));if(n>0){const ks=S.kindsOf(G,d);if(ks.length>1){const c=k=>[...G.sites.map(q=>q.s),...h.army].reduce((a,q)=>a+(q&&q.u===k?q.n:0),0);C({t:'recruit',dw:d,n:Math.min(n,Math.floor(G.res[0]/S.UNITS[ks[1]].cost)),u:c(ks[0])<=c(ks[1])?ks[0]:ks[1]});}else C({t:'recruit',dw:d,n});}}}
   const sl=h.army.findIndex(Boolean);
   if(sl>=0){const u=h.army[sl].u;let site=ORDER.find(i=>G.sites[i].s&&G.sites[i].s.u===u&&G.sites[i].s.n<h.army[sl].n*2.2&&G.sites.filter(s=>s.s).length>10);if(site===undefined)site=ORDER.find(i=>!G.sites[i].s);if(site===undefined)site=ORDER.find(i=>G.sites[i].s.u===u);if(site===undefined)site=ORDER.find(i=>G.sites[i].s.u==='peasant'||G.sites[i].s.u==='archer');if(site===undefined){h.army[sl]=null;continue;}
    if(!near(site)){C({t:'ride',site});continue;}const had=G.sites[site].s;const r=C({t:'place',site,slot:sl});if(!r.ok){h.army[sl]=null;}else if(had&&had.u!==u&&h.army[sl]&&h.army[sl].u===had.u)h.army[sl]=null;continue;}

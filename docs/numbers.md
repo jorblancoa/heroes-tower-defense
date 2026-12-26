@@ -3,25 +3,25 @@
 Generated from `src/sim.js` by `node test/gen_numbers.js`. Do not edit by hand.
 
 ## Creatures
-`cd` is seconds between attacks before pace and training. `reach` is arrow range, or how far melee leaves its post.
+`cd` is seconds between attacks before pace and training. `reach` is arrow range from the post, or how far melee hits from its spot on the road.
 
 | id | attack | defense | damage | gold | weekly growth | dwelling | reach | speed | cd | special |
 |---|---|---|---|---|---|---|---|---|---|---|
-| peasant | 1 | 1 | 1-1 | 20 | 12 | hut | 100 | 80 | 1.1 | tax 2 |
-| archer | 5 | 3 | 2-3 | 150 | 8 | archery | 145 (arrows) |  | 1.6 |  |
-| ranger | 5 | 3 | 2-3 | 200 | 8 | archery | 155 (arrows) |  | 1.6 | shots 2 |
-| pikeman | 5 | 9 | 3-4 | 200 | 5 | smith | 105 | 95 | 1.2 | pierce 3, slow 0.5 |
-| vpikeman | 5 | 9 | 3-4 | 250 | 5 | smith | 112 | 115 | 1 | pierce 4, slow 0.6 |
-| swordsman | 7 | 9 | 4-6 | 250 | 4 | armory | 105 | 95 | 1.1 | mul 1.6 |
-| mswordsman | 7 | 9 | 4-6 | 300 | 4 | armory | 112 | 115 | 0.9 | mul 1.7 |
-| cavalry | 10 | 9 | 5-10 | 300 | 3 | joust | 140 | 190 | 1.4 | charge 0.6 |
-| champion | 10 | 9 | 5-10 | 375 | 3 | joust | 195 | 230 | 1.15 | charge 1 |
-| paladin | 11 | 12 | 10-20 | 600 | 2 | cathedral | 115 | 110 | 1.3 | shots 2, aura 0.15 |
+| peasant | 1 | 1 | 1-1 | 20 | 12 | hut | 62 | 80 | 1.1 | mul 1.5, tax 2 |
+| archer | 5 | 3 | 2-3 | 150 | 8 | archery | 175 (arrows) |  | 2.4 | mul 1.6 |
+| ranger | 5 | 3 | 2-3 | 200 | 8 | archery | 135 (arrows) |  | 1.4 | air 1.6, shots 2 |
+| pikeman | 5 | 9 | 3-4 | 200 | 5 | smith | 80 | 95 | 1.2 | mul 1.6, pierce 3, slow 0.5 |
+| vpikeman | 5 | 9 | 3-4 | 250 | 5 | smith | 86 | 115 | 1 | mul 1.6, pierce 4, slow 0.6 |
+| swordsman | 7 | 9 | 4-6 | 250 | 4 | armory | 62 | 95 | 1.1 | mul 2, block 2, hold 2.5 |
+| mswordsman | 7 | 9 | 4-6 | 300 | 4 | armory | 66 | 115 | 0.9 | mul 2.1, block 3, hold 3 |
+| cavalry | 10 | 9 | 5-10 | 300 | 3 | joust | 92 | 190 | 1.4 | mul 1.6, charge 0.8 |
+| champion | 10 | 9 | 5-10 | 375 | 3 | joust | 104 | 230 | 1.15 | mul 1.7, charge 1 |
+| paladin | 11 | 12 | 10-20 | 600 | 2 | cathedral | 72 | 110 | 1.3 | mul 1.5, shots 2, aura 0.15 |
 | felem | 8 | 6 | 4-6 | 0 | 0 |  | 140 | 85 | 1.1 |  |
 | welem | 6 | 8 | 3-7 | 0 | 0 |  | 140 | 85 | 1.1 |  |
 | eelem | 8 | 8 | 4-5 | 0 | 0 |  | 140 | 75 | 1.1 |  |
 | aelem | 7 | 7 | 2-8 | 0 | 0 |  | 140 | 110 | 1 |  |
-| crusader | 11 | 12 | 10-20 | 1000 | 2 | cathedral | 122 | 130 | 1.05 | shots 2, aura 0.25 |
+| crusader | 11 | 12 | 10-20 | 1000 | 2 | cathedral | 78 | 130 | 1.05 | mul 1.5, shots 2, aura 0.25 |
 
 ## Buildings
 Cost is gold/wood/ore/crystal.
@@ -134,7 +134,7 @@ Values at Basic, Advanced, Expert.
 | boar | 1.1 | 0.7 | 0.72 | 1.65 |  | Very fast |
 | halflings | 1.9 | 0.9 | 0.56 | 1.15 |  | A swarm of small stacks |
 | golem | 0.75 | 0.6 | 1.95 | 0.75 |  | Slow, very tough, cannot be slowed further. Arrows do half damage |
-| roc | 1 | 0.5 | 1.1 | 1.2 |  | Flies. Arrows do half damage |
+| roc | 1 | 0.5 | 1.1 | 1.2 |  | Flies |
 | mage | 0.85 | 0.4 | 1 | 0.95 |  | Shields enemies around it: they take 30% less damage |
 | titan |  | 0.08 | 8.5 | 0.72 | 1 | Boss. Enormous |
 
