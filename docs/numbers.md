@@ -1,0 +1,149 @@
+# Numbers
+
+Generated from `src/sim.js` by `node test/gen_numbers.js`. Do not edit by hand.
+
+## Creatures
+`cd` is seconds between attacks before pace and training. `reach` is arrow range, or how far melee leaves its post.
+
+| id | attack | defense | damage | gold | weekly growth | dwelling | reach | speed | cd | special |
+|---|---|---|---|---|---|---|---|---|---|---|
+| peasant | 1 | 1 | 1-1 | 20 | 12 | hut | 100 | 80 | 1.1 | tax 2 |
+| archer | 5 | 3 | 2-3 | 150 | 8 | archery | 145 (arrows) |  | 1.6 |  |
+| ranger | 5 | 3 | 2-3 | 200 | 8 | archery | 155 (arrows) |  | 1.6 | shots 2 |
+| pikeman | 5 | 9 | 3-4 | 200 | 5 | smith | 105 | 95 | 1.2 | pierce 3, slow 0.5 |
+| vpikeman | 5 | 9 | 3-4 | 250 | 5 | smith | 112 | 115 | 1 | pierce 4, slow 0.6 |
+| swordsman | 7 | 9 | 4-6 | 250 | 4 | armory | 105 | 95 | 1.1 | mul 1.6 |
+| mswordsman | 7 | 9 | 4-6 | 300 | 4 | armory | 112 | 115 | 0.9 | mul 1.7 |
+| cavalry | 10 | 9 | 5-10 | 300 | 3 | joust | 140 | 190 | 1.4 | charge 0.6 |
+| champion | 10 | 9 | 5-10 | 375 | 3 | joust | 195 | 230 | 1.15 | charge 1 |
+| paladin | 11 | 12 | 10-20 | 600 | 2 | cathedral | 115 | 110 | 1.3 | shots 2, aura 0.15 |
+| felem | 8 | 6 | 4-6 | 0 | 0 |  | 140 | 85 | 1.1 |  |
+| welem | 6 | 8 | 3-7 | 0 | 0 |  | 140 | 85 | 1.1 |  |
+| eelem | 8 | 8 | 4-5 | 0 | 0 |  | 140 | 75 | 1.1 |  |
+| aelem | 7 | 7 | 2-8 | 0 | 0 |  | 140 | 110 | 1 |  |
+| crusader | 11 | 12 | 10-20 | 1000 | 2 | cathedral | 122 | 130 | 1.05 | shots 2, aura 0.25 |
+
+## Buildings
+Cost is gold/wood/ore/crystal.
+
+| id | name | cost | requires |
+|---|---|---|---|
+| hut | Thatched Hut | 200/0/0/0 |  |
+| archery | Archery Range | 1000/0/0/0 | hut |
+| archery2 | Upg. Archery Range | 1500/5/0/0 | archery |
+| well | Well | 500/0/0/0 |  |
+| smith | Blacksmith | 1000/0/5/0 | hut, well |
+| smith2 | Upg. Blacksmith | 1500/0/5/0 | smith |
+| tavern | Tavern | 500/5/0/0 |  |
+| armory | Armory | 2000/10/10/0 | hut, tavern |
+| armory2 | Upg. Armory | 2000/5/5/0 | armory, smith2 |
+| joust | Jousting Arena | 2000/12/0/0 | smith, armory |
+| joust2 | Upg. Jousting Arena | 2000/8/0/0 | joust, smith2 |
+| cathedral | Cathedral | 3000/12/0/8 | smith, armory |
+| cathedral2 | Upg. Cathedral | 3000/8/0/8 | cathedral |
+| mage | Mage Guild | 1000/5/5/0 |  |
+| market | Marketplace | 750/5/0/0 |  |
+| farm | Farm | 1000/0/0/0 | hut |
+| statue | Statue | 1250/0/5/0 |  |
+| lturret | Left Turret | 1500/0/5/0 |  |
+| rturret | Right Turret | 1500/0/5/0 |  |
+| moat | Moat | 750/0/0/0 |  |
+| fort | Fortifications | 1500/5/15/0 |  |
+
+## Element powers
+At element level 1.
+
+| elements | name | values | text |
+|---|---|---|---|
+| fire | Fire | splash 0.45, r 62 | Hits explode and burn everything close by. |
+| water | Water | slow 0.35, slowT 2, bonus 0.1 | Hits chill the target and slow it down. |
+| earth | Earth | vuln 0.2, vulnT 3, bonus 0.15 | Hits crack armor. The target takes more damage from everyone. |
+| air | Air | chain 2, chainD 0.4 | Lightning jumps from the target to other enemies. |
+| fire+water | Steam | dot 1.8, slow 0.3, slowT 2.5 | Scalds: heavy burning damage over time, and a slow. |
+| fire+earth | Meteor | splash 0.3, r 60, nth 4, mega meteor, megaD 1.7, megaR 100 | Every 4th attack calls down a meteor. |
+| fire+air | Firestorm | splash 0.4, r 72, chain 3, chainD 0.3 | Explosions and lightning. Clears crowds. |
+| water+earth | Quagmire | slow 0.42, slowT 2.5, vuln 0.18, vulnT 3, r 78, area true, bonus 0.1 | Everything near the target sinks: slowed and exposed. |
+| water+air | Blizzard | slow 0.3, slowT 2, nth 5, mega freeze, megaD 1.4, megaR 90, stun 1.3 | Every 5th attack freezes a whole group solid. |
+| earth+air | Disruption | vuln 0.4, vulnT 4, strip true, chain 2, chainD 0.45 | Strips the target's element and exposes it badly. |
+
+## Hero spells
+
+| name | element | points | cooldown | radius | damage factor | hits |
+|---|---|---|---|---|---|---|
+| Fireball | fire | 9 | 5 | 80 | 0.5 | 1 |
+| Cold Ring | water | 9 | 8 | 100 | 0.18 | 1 |
+| Meteor Shower | earth | 15 | 8 | 110 | 0.22 | 4 |
+| Chain Lightning | air | 12 | 5 | 40 | 0.75 | 1 |
+| Armageddon | all four | 30 | 30 |  | 0.9 | 1 |
+
+## Heroes
+
+| name | start |
+|---|---|
+| Sir Gallant | Leadership. His stacks sometimes attack again at once. |
+| Lord Kilburn | Estates. 100 more gold a day, and 1000 gold to start. |
+| Ector | Archery. Starts with 8 Archers instead of 3. |
+| Gwenneth | Luck. Starts with a second challenge. |
+
+## Hero skills
+Values at Basic, Advanced, Expert.
+
+| skill | values |
+|---|---|
+| archery | 0.1 / 0.25 / 0.5 |
+| logistics | 0.2 / 0.4 / 0.6 |
+| leadership | 0.08 / 0.16 / 0.24 |
+| luck | 0.08 / 0.16 / 0.24 |
+| ballistics | 0.5 / 1 / 2 |
+| estates | 100 / 250 / 500 |
+
+## Enemies
+`n` stacks, `c` creatures per stack, `p` total toughness, all relative to the day.
+
+| id | n | c | p | speed | boss | trait |
+|---|---|---|---|---|---|---|
+| goblin | 1 | 1.2 | 0.9 | 1 |  |  |
+| orc | 1 | 1 | 1.05 | 0.95 |  |  |
+| wolf | 1.1 | 0.6 | 0.7 | 1.65 |  | Very fast |
+| goblins | 1.9 | 0.8 | 0.55 | 1.12 |  | A swarm of small stacks |
+| ogre | 0.7 | 0.5 | 1.9 | 0.85 |  | Slow and very tough. Arrows do half damage |
+| troll | 0.9 | 0.5 | 1.05 | 1 |  | Regenerates. Arrows do half damage |
+| cyclops |  | 0.15 | 7.5 | 0.72 | 1 | Boss |
+| skeleton | 1.8 | 1 | 0.6 | 1.1 |  | A swarm of small stacks. Arrows do half damage |
+| zombie | 0.75 | 0.8 | 1.95 | 0.75 |  | Slow and very tough. Arrows do half damage |
+| ghost | 1.1 | 0.5 | 0.75 | 1.45 |  | Flies fast and cannot be slowed |
+| mummy | 1 | 0.6 | 1.15 | 0.95 |  | Curses stacks that strike it: they attack slower |
+| vampire | 0.95 | 0.4 | 0.95 | 1.12 |  | Flies and drains life back |
+| lich | 0.85 | 0.35 | 1.05 | 0.95 |  | When it dies, skeletons rise in its place |
+| bonedragon |  | 0.1 | 8 | 0.8 | 1 | Boss. Flies |
+| centaur | 1.7 | 1 | 0.65 | 1.25 |  | A fast swarm |
+| gargoyle | 1.1 | 0.7 | 0.85 | 1.5 |  | Flies fast |
+| griffin | 1 | 0.5 | 1.15 | 1.1 |  | Flies |
+| minotaur | 0.8 | 0.5 | 1.85 | 0.95 |  | Very tough. Arrows do half damage |
+| hydra | 0.7 | 0.25 | 1.8 | 0.8 |  | Tough, and regenerates quickly. Arrows do half damage |
+| reddragon | 0.5 | 0.12 | 2.6 | 1.05 |  | Flies. Few, but huge |
+| blackdragon |  | 0.1 | 1.8 | 0.85 | 2 | Two bosses. They fly, and your hero's spells do nothing |
+| sprite | 1.1 | 1.2 | 0.85 | 1.1 |  | Flies |
+| dwarf | 0.95 | 0.9 | 1.2 | 0.85 |  | Stubborn: cannot be slowed. Arrows do half damage |
+| elf | 1.1 | 0.7 | 0.7 | 1.6 |  | Very fast |
+| sprites | 1.8 | 0.9 | 0.55 | 1.2 |  | A flying swarm |
+| druid | 0.95 | 0.5 | 1.05 | 1 |  | Heals enemies around it |
+| unicorn | 0.75 | 0.4 | 1.8 | 1 |  | Very tough. Arrows do half damage |
+| phoenix |  | 0.1 | 4.3 | 0.92 | 1 | Boss. Flies fast and heals itself |
+| halfling | 1.1 | 1.2 | 0.85 | 1.05 |  |  |
+| boar | 1.1 | 0.7 | 0.72 | 1.65 |  | Very fast |
+| halflings | 1.9 | 0.9 | 0.56 | 1.15 |  | A swarm of small stacks |
+| golem | 0.75 | 0.6 | 1.95 | 0.75 |  | Slow, very tough, cannot be slowed further. Arrows do half damage |
+| roc | 1 | 0.5 | 1.1 | 1.2 |  | Flies. Arrows do half damage |
+| mage | 0.85 | 0.4 | 1 | 0.95 |  | Shields enemies around it: they take 30% less damage |
+| titan |  | 0.08 | 8.5 | 0.72 | 1 | Boss. Enormous |
+
+## Hordes
+
+| horde | days 1 to 7 |
+|---|---|
+| Barbarian horde | goblin, orc, wolf, goblins, ogre, troll, cyclops |
+| Sorceress horde | sprite, dwarf, elf, sprites, unicorn, druid, phoenix |
+| Wizard horde | halfling, golem, boar, halflings, roc, mage, titan |
+| Necromancer horde | skeleton, zombie, ghost, mummy, vampire, lich, bonedragon |
+| Warlock horde (never first) | centaur, gargoyle, griffin, minotaur, hydra, reddragon, blackdragon |

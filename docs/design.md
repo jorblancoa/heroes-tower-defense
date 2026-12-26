@@ -1,0 +1,45 @@
+# Rules and design
+
+Exact values are in `docs/numbers.md`. All of this lives in `src/sim.js`.
+
+## The run
+- 21 days, one wave a day, three hordes (one a week). The seventh day of each horde is its boss. The first horde is never the Warlock.
+- The clock never waits: `launch()` sends the wave of the day and calls `newDay()` at once. The first timer is 70 s. After that it is the time the wave needs to march out plus the difficulty gap (45 Easy, 32 Normal, 24 Hard), and the gap is cut to 65% up to day 8 except on Hard.
+- Calling a wave early pays 8 gold and 0.3 spell points for each second left. It is refused while more than two groups are still marching out.
+- Winning: the last wave is dead. Then "Fight on" starts the endless siege. Losing: castle health 0.
+
+## Money
+- 1000 gold a day, +250 Statue, +2 for each Peasant, +Estates, +8% interest with the Marketplace (at most 800). Kills pay 12 + 3 x day, bosses 12 times that. Raised skeletons pay nothing.
+- One building a day. Pickups appear daily (at most 6 on the map) so the hero has a reason to ride.
+- Dwellings give their weekly growth at once when built and at each new week, and a fifth of it on other days.
+
+## Hero
+- Everything needs him there: castle work at the gate, post work beside the post. Orders wait in `orders` in `view.js` until he arrives.
+- His attack counts for all stacks, and 1.5 times within 160 pixels. Each defense point adds 2% damage.
+- Level-ups offer two skills. The card does not stop the battle.
+
+## Posts and stacks
+- 14 posts. A post holds one stack, up to two elements and a training level (600, 1200, 2400 gold). Training and elements belong to the post, so they stay when the stack changes.
+- Each training level: 25% faster attacks, 8% more reach.
+- Melee stacks run out to their reach and guard their own stretch. They spread over targets instead of piling on one. Hits on flyers do half damage, except from cavalry.
+- Archers are half as strong against armored foes. This is what stops archers-only from winning everything.
+- Moving a stack does not reset its attack timer (`st.until`), which closed a swap exploit.
+
+## Elements
+- Water beats Fire, Fire beats Air, Air beats Earth, Earth beats Water: x1.75 when strong, x0.6 when weak. With two elements the better one counts.
+- Waves carry an element from day 4, and half of each wave a second one from day 9, so one element cannot answer everything.
+- Mage Guild first, then challenge an elemental. One challenge at the start and one every 3 days. It rises 150 pixels along the road and walks to the castle. Lose and it costs 20 health but gives the challenge back.
+- Beat it: element level +1 (up to 3), its spell, and a guard stack at the gate.
+- Putting an element on a post costs 500, then 1000. Clearing gives half back.
+- Armageddon needs all four elements.
+
+## Foes
+- Health of a wave: `(6 + 1.6 x day) x HP0 x HPG^(day-1) x difficulty x p`.
+- Bosses are slowed half as much, stunned about a third as long, and take half damage from hero spells. Black Dragons ignore hero spells.
+- After a freeze a foe cannot be frozen for 4 seconds, or Blizzard locks everything.
+- At the gate an enemy hits every 1.4 s, for less as it loses creatures.
+
+## Ideas not built
+- More castles, each with its own creatures and buildings.
+- Co-op for two. The rules are already plain data plus commands, with fixed steps and a seed, so sending commands between two players is the natural way.
+- A balance pass from real players, including sound volumes.
