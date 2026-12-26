@@ -1,13 +1,38 @@
 # Knight Castle Defense
-A Heroes of Might and Magic II tower defense. One HTML file: `dist/knight-castle-defense.html`.
-It contains no original game data. The player picks their own HoMM2 folder and the page reads HEROES2.AGG and the music from it.
 
-- `src/assets.js` reads the original formats (AGG, ICN, TIL, 82M, FRM.BIN)
-- `src/sim.js` is the whole game as plain data and commands, no browser code. All numbers live here
+A tower defense set in Heroes of Might and Magic II. Ride your hero around, build up the Knight castle, post stacks of creatures along the road, challenge the elementals and hold out for three weeks.
+
+**You need your own copy of Heroes of Might and Magic II** (the GOG version works). This repository contains no graphics, sounds or music from the game: the page reads them from your copy, and they stay on your computer.
+
+## Play
+1. Download `knight-castle-defense.html` from the latest [release](../../releases), or `dist/` in this repository.
+2. Open it in Chrome or Edge.
+3. Click **Choose HoMM2 folder** and pick the folder where the game is installed, for example `C:\GOG Games\HoMM 2 Gold`.
+
+| Key | Action |
+|---|---|
+| C | Castle: build and recruit |
+| M | Elements |
+| 1-5 | Spells |
+| E | Call the next wave early |
+| Space | Pause |
+| S | Game speed |
+| L | Level up |
+
+Tip: get archers first, then the Mage Guild.
+
+## Code
+- `src/assets.js` reads the original file formats
+- `src/sim.js` holds all the rules and numbers, with no browser code
 - `src/view.js` draws, plays sound and handles input
-- `bash build.sh` builds the page
+- `bash build.sh` builds the single HTML file into `dist/`
 - `node test/tune4.js easy,normal,hard full,noelem 8` plays full games and prints win rates
-- `test/HEROES2.AGG` is needed for the browser tests and is never committed
 
-Versions: see CHANGELOG.md. Each one is a git tag, so `git checkout v2.0.0` goes back to it.
-File formats, original stats and road tile rules were taken from the fheroes2 project.
+The browser tests need your own `HEROES2.AGG` in `test/`. Git ignores it: never commit game files.
+
+Versions are listed in [CHANGELOG.md](CHANGELOG.md).
+
+## Credits and license
+File formats, original unit stats and the road tile rules come from the [fheroes2](https://github.com/ihhub/fheroes2) project, which is GPL-2.0, so this code is released under GPL-2.0 too. See `LICENSE`.
+
+This is an unofficial fan project, not affiliated with Ubisoft. Heroes of Might and Magic and its art belong to their owners.
