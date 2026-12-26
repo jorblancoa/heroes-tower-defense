@@ -1,0 +1,48 @@
+# Makes a GitHub release for every version tag that has none yet, with the built
+# HTML file from that tag and its text from CHANGELOG.md.
+name: Releases
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/releases.yml]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: releases
+
+jobs:
+  releases:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create missing releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch --tags --force origin
+          latest=$(git tag -l 'v*' --sort=-v:refname | head -n 1)
+          existing=$(gh release list --limit 1000 --json tagName --jq '.[].tagName')
+          for tag in $(git tag -l 'v*' --sort=v:refname); do
+            if grep -qxF "$tag" <<< "$existing"; then
+              echo "$tag already has a release"
+              continue
+            fi
+            html=$(git ls-tree --name-only "$tag" dist/ | grep '\.html$')
+            test "$(wc -l <<< "$html")" -eq 1
+            out="$RUNNER_TEMP/$tag"
+            mkdir -p "$out"
+            git show "$tag:$html" > "$out/$(basename "$html")"
+            awk -v v="${tag#v}" '/^## /{on = ($2 == v); next} on' CHANGELOG.md > "$out/notes.md"
+            grep -q '[^[:space:]]' "$out/notes.md"
+            is_latest=false
+            if [ "$tag" = "$latest" ]; then is_latest=true; fi
+            gh release create "$tag" "$out/$(basename "$html")" --verify-tag \
+              --title "$tag" --notes-file "$out/notes.md" --latest="$is_latest"
+          done
