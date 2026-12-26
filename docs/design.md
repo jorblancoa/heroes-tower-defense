@@ -3,7 +3,7 @@
 Exact values are in `docs/numbers.md`. All of this lives in `src/sim.js`.
 
 ## The run
-- 21 days, one wave a day, three hordes (one a week). The seventh day of each horde is its boss. The first horde is never the Warlock.
+- 21 days, one wave a day. The creatures follow the levels of HoMM2 (`SCHEDULE`): level 1 on days 1 to 3, up to level 5 and dragons in week 3. Every seventh day is a boss. Most days pick from two creatures, and days 15 to 19 bring all five of level 5 in any order, so games differ. No creature comes twice. The escort of a boss has about the level of its day. Before, every week was one castle and started again with weak creatures, so a Goblin on day 15 was tougher than a Vampire in week 1.
 - The clock never waits: `launch()` sends the wave of the day and calls `newDay()` at once. The first timer is 70 s. After that it is the time the wave needs to march out plus the difficulty gap (45 Easy, 32 Normal, 24 Hard), and the gap is cut to 65% up to day 8 except on Hard.
 - Calling a wave early pays 8 gold and 0.3 spell points for each second left. It is refused while more than two groups are still marching out.
 - Winning: the last wave is dead. Then "Fight on" starts the endless siege. Losing: castle health 0.
@@ -20,9 +20,13 @@ Exact values are in `docs/numbers.md`. All of this lives in `src/sim.js`.
 
 ## Posts and stacks
 - 14 posts. A post holds one stack, up to two elements and a training level (600, 1200, 2400 gold). Training and elements belong to the post, so they stay when the stack changes.
-- Each training level: 25% faster attacks, 8% more reach.
-- Melee stacks run out to their reach and guard their own stretch. They spread over targets instead of piling on one. Hits on flyers do half damage, except from cavalry.
-- Archers are half as strong against armored foes. This is what stops archers-only from winning everything.
+- Each training level: 25% faster attacks, 8% more reach, room for more creatures.
+- Melee stacks walk once to a fixed spot on the road beside their post (`SPOT_D`) and fight from there. They used to chase enemies, which looked messy and hid what a post covers. Only the elemental guards at the gate still move.
+- Only ranged stacks, hero spells, elemental guards and the castle hit flyers. Element effects of a melee post stay on the ground too. This gives ranged a job nobody else can do.
+- The Knight has two ranged towers from one dwelling: Archers (slow, strong, very long range) and Rangers (quick, shorter range, best against flyers). They share the weekly growth.
+- Swordsmen block: they hold 2 or 3 ground stacks for a moment, once per stack and post. Bosses and flyers pass.
+- Archers go through armor, Rangers do half damage to it. Rangers do double damage to flyers. So the next wave decides which one you want. Before this, Rangers were simply better.
+- A post holds a limited number of each creature (`cap`), and each training level adds half of that. Without a limit, one big stack beat many posts, because training and elements are paid per post.
 - Moving a stack does not reset its attack timer (`st.until`), which closed a swap exploit.
 
 ## Elements
@@ -32,9 +36,12 @@ Exact values are in `docs/numbers.md`. All of this lives in `src/sim.js`.
 - Beat it: element level +1 (up to 3), its spell, and a guard stack at the gate.
 - Putting an element on a post costs 500, then 1000. Clearing gives half back.
 - Armageddon needs all four elements.
+- Castle, guards and hero spells must grow about as fast as enemy health (`CASTLE_G`, `GUARD_P`, `SPELL_POWER`), or they fade to nothing in week 3: the owner noticed it. In week 3 the bot now gets about 20% of its damage from spells, 15 to 20% from guards and 8% from the castle.
+- Pikemen hit 3 or 4 stacks at once, so each hit is weak. Swordsmen and Cavalry hit one stack, so they hit hard. Each dearer creature must beat the cheaper one, for a full post and for its gold, up to the Crusader. Check it when changing `mul` or `cap`.
+- Compare armies over 40 games or more: with 20, a gap of 5 wins can be luck. The Cathedral costs less than its rank suggests, because saving for it leaves you weak in week 2.
 
 ## Foes
-- Health of a wave: `(6 + 1.6 x day) x HP0 x HPG^(day-1) x difficulty x p`.
+- Health of a wave: `(6 + 1.6 x day) x HP0 x HPG^(day-1) x difficulty x p`. `p` comes from `toughOf`: flyers, fast creatures and those that heal get less health, so no wave is harder than its day.
 - Bosses are slowed half as much, stunned about a third as long, and take half damage from hero spells. Black Dragons ignore hero spells.
 - After a freeze a foe cannot be frozen for 4 seconds, or Blizzard locks everything.
 - At the gate an enemy hits every 1.4 s, for less as it loses creatures.
