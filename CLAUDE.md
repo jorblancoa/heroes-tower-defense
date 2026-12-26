@@ -26,6 +26,8 @@ Read the matching file before changing something:
 ## Releases
 v1.0.0, v2.0.0, v3.0.0, v3.1.0 and v3.1.1 are tagged and released on GitHub. In v1.0.0 to v3.1.0 the built file is still called `dist/knight-castle-defense.html`.
 
+`.github/workflows/pages.yml` also puts the game online at https://jorblancoa.github.io/heroes-tower-defense/ each time `dist/` changes on `main`. It publishes only the HTML file, and players choose their own game files.
+
 ## Code
 - `src/sim.js`: all rules and numbers. The state `G` is plain JSON data, changed only by `command(G, {...})` and `step(G)` at 30 steps a second, with seeded randomness. Keep drawing and browser code out of it: that is what makes saves, bots and future co-op possible.
 - `src/view.js`: drawing, sound, input, windows. The canvas is 960x608 game pixels, drawn at 2x. Clickable areas are rebuilt every frame with `hit(...)`. `act()` runs a command, or queues it in `orders` until the hero arrives.

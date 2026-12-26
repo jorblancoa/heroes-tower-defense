@@ -1,0 +1,37 @@
+# Puts the built game online. Only the HTML file is published, never game data:
+# players choose their own HEROES2.AGG, and it stays in their browser.
+name: Play online
+
+on:
+  push:
+    branches: [main]
+    paths: [dist/heroes-tower-defense.html, .github/workflows/pages.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency: pages
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Take only the built game
+        run: |
+          mkdir _site
+          cp dist/heroes-tower-defense.html _site/index.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5
