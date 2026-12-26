@@ -9,4 +9,4 @@ All numbers are little endian. fheroes2 is the reference when in doubt.
 - **TIL** (terrain): u16 count, width, height, then raw pixels. Shape bit 1 flips top to bottom, bit 2 left to right.
 - **82M** (sounds): raw unsigned 8-bit mono.
 - **FRM.BIN** (creature animation): 34 sequences; lengths at byte 243, frames at 277 (16 each), walking shifts at 5, move time at 162, shoot time at 166, arrow start points at 174.
-- **Music**: `MUSIC/homm2_XX.ogg` in the GOG version. The game works without it.
+- **Music**: `MUSIC/homm2_XX.ogg` in the GOG version, numbered one lower than the CD tracks: battles are tracks 2 to 4 (files 01 to 03), Knight castle 8, map 18, defeat 19, new week 20, battle won 29, victory 43. The game works without it.

@@ -7,12 +7,12 @@ The graphics and sounds come from Heroes of Might and Magic II itself: from its 
 ## Play
 **Online:** open https://jorblancoa.github.io/heroes-tower-defense/ in Chrome or Edge and click **Play now**. It downloads the free Heroes II demo once (22 MB), which has everything except music.
 
-For music, choose your own HoMM2 folder, or only its `MUSIC` folder. The files are not uploaded anywhere, and the browser normally remembers them.
+For music, click **Add music** and choose the `MUSIC` folder of your own GOG copy. To play with your own copy of the game, click **Open your Heroes II folder**. The files are not uploaded anywhere, and the browser normally remembers them.
 
 **Offline**, with your own copy of the game:
 1. Download `heroes-tower-defense.html` from the latest [release](../../releases), or `dist/` in this repository.
 2. Open it in Chrome or Edge.
-3. Click **Choose HoMM2 folder** and pick the folder where the game is installed, for example `C:\GOG Games\HoMM 2 Gold`.
+3. Click **Open your Heroes II folder** and pick the folder where the game is installed, for example `C:\GOG Games\HoMM 2 Gold`.
 
 | Key | Action |
 |---|---|

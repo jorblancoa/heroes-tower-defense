@@ -1,6 +1,10 @@
 # Changelog
 Versions are MAJOR.MINOR.PATCH: a new kind of game, new features, fixes only.
 
+## 3.3.0
+- New start screen: a large Play now button with the free demo, a button to add music, and a smaller one to use your own Heroes II folder
+- The right music plays: the map, castle, battles, victory and defeat had each other's tunes, because the GOG files are numbered one lower. Choose your `MUSIC` folder once more to hear it
+
 ## 3.2.0
 - Play online with one click: the online page can use the free Heroes II demo, so no copy of the game is needed
 - Music can be added by choosing only the `MUSIC` folder

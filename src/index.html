@@ -5,24 +5,25 @@ body{display:grid;place-items:center}#game{display:none;touch-action:none}
 .play #game{display:block}.play #load{display:none}.play{overflow:hidden}
 #load{max-width:34rem;padding:2rem;box-sizing:border-box}h1{font-size:2rem;margin:0 0 .5rem;line-height:1.2}p{margin:.6rem 0}
 button,label.b{display:inline-block;font:inherit;font-weight:bold;background:#d9b48c;color:#2a1608;border:2px solid #8a5a2c;border-radius:4px;padding:.6rem 1.2rem;margin:.5rem .5rem .5rem 0;cursor:pointer}
-button:hover,label.b:hover{background:#ecccaa}button:disabled{opacity:.5}label.b:focus-within,button:focus-visible{outline:3px solid #ffe66e}
+button:hover,label.b:hover{background:#ecccaa}button:disabled{opacity:.5}button.big{font-size:1.6rem;padding:.8rem 2.8rem}main:not(.alone) .s{font-size:.85rem}main:not(.alone) .s:is(button,.b){font-weight:normal;padding:.25rem .7rem;background:#5a3c22;color:#f0dfb8}label.s{cursor:pointer}label:focus-within,button:focus-visible{outline:3px solid #ffe66e}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}code{color:#ffe08a}#msg{min-height:1.5em;color:#ffb08a}small{color:#c4ad82}[hidden]{display:none!important}
 </style></head><body>
-<main id="load"><h1>Heroes Tower Defense</h1>
-<p>This game uses the graphics, sounds and music from your own copy of Heroes of Might and Magic II. Choose the folder where it is installed.</p>
-<p id="free" hidden>No copy at hand? <b>Play now</b> uses the free Heroes II demo by 3DO and New World Computing (a 22 MB download, once). It has everything except music. For music, choose your HoMM2 folder, or only its <code>MUSIC</code> folder.</p>
-<p><button id="demo" hidden>Play now</button><button id="again" hidden>Play</button><label class="b" id="pick">Choose HoMM2 folder<input type="file" id="dir" webkitdirectory multiple></label></p>
-<p><small>On your PC that is <code>C:\GOG Games\HoMM 2 Gold</code>. The browser may call this an upload, but the files stay on your computer.</small></p>
-<p><label><small>Or choose only <code>HEROES2.AGG</code> (no music):</small> <input type="file" id="one" accept=".agg,.AGG"><small><u>pick the file</u></small></label></p>
+<main id="load" class="alone"><h1>Heroes Tower Defense</h1>
+<p>A tower defense set in Heroes of Might and Magic II.</p>
+<p id="free" hidden><button id="demo" class="big">Play now</button><br><small>Free. Uses the official Heroes II demo by 3DO and New World Computing<span id="size">: a 22 MB download, only the first time</span>.</small></p>
+<p><label class="b" id="add"><span>Add music</span><input type="file" id="mus" webkitdirectory multiple></label><br><small id="has">Optional. Choose the <code>MUSIC</code> folder of your GOG copy of Heroes II.</small></p>
+<p id="own"><button id="again" class="s" hidden>Play with your own copy</button><label class="b s" id="pick"><span>Open your Heroes II folder</span><input type="file" id="dir" webkitdirectory multiple></label><label class="s"><u>or only HEROES2.AGG</u><input type="file" id="one" accept=".agg,.AGG"></label></p>
+<p><small>The browser may call this an upload, but your files stay on your computer.</small></p>
 <p id="msg" role="status"></p><p><small>Version /*VERSION*/</small></p></main>
 <canvas id="game" aria-label="Game"></canvas>
 <script>
 /*SCRIPT*/
 // ---- loading ----
 const $ = id => document.getElementById(id), TRACKS = [2, 3, 4, 8, 18, 19, 20, 29, 43];
+// Browser storage: own (the player's HEROES2.AGG), demo (the one from the demo), music. Versions before 3.3.0 kept it all in data, with the wrong tunes.
 const db = () => new Promise((ok, no) => { const r = indexedDB.open('h2td', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-async function save(o) { try { const d = await db(); await new Promise((ok, no) => { const t = d.transaction('f', 'readwrite'); t.objectStore('f').put(o, 'data'); t.oncomplete = ok; t.onerror = no; t.onabort = no; }); } catch (e) {} }
-async function stored() { try { const d = await db(); return await new Promise(ok => { const r = d.transaction('f').objectStore('f').get('data'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); } catch (e) { return null; } }
+async function put(k, v) { try { const d = await db(); await new Promise((ok, no) => { const t = d.transaction('f', 'readwrite'), s = t.objectStore('f'); s.put(v, k); if (k === 'own') s.delete('data'); t.oncomplete = ok; t.onerror = t.onabort = no; }); } catch (e) {} }
+async function get(k) { try { const d = await db(); return await new Promise(ok => { const r = d.transaction('f').objectStore('f').get(k); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); } catch (e) { return null; } }
 const wake = () => { if (!audio) audio = new Snd(); audio.ctx.resume(); }; // must run inside the click, before any waiting
 // The online page has the unchanged demo next to it. Reads one file out of that zip.
 const DEMO = 'h2demo.zip', online = /^http/.test(location.protocol);
@@ -33,13 +34,31 @@ async function unzip(buf, name) {
     return v.getUint16(o + 10, true) ? new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer() : data.slice().buffer;
   } throw new Error(name + ' is not in the demo');
 }
-async function demo() { $('msg').textContent = 'Downloading the free Heroes II demo (22 MB)...'; const r = await fetch(DEMO); if (!r.ok) throw new Error('the demo could not be downloaded'); return unzip(await r.arrayBuffer(), 'DATA/HEROES2.AGG'); }
-async function load(list) {
-  const fs = list === DEMO ? [] : [...list], agg = fs.find(f => /^heroes2\.agg$/i.test(f.name)), old = agg ? null : await stored(), some = fs.some(f => /^homm2_\d+\.(ogg|mp3|flac)$/i.test(f.name)); if (!agg && list !== DEMO && !(some && (old || !$('free').hidden))) { $('msg').textContent = 'HEROES2.AGG is not in there. Choose the main HoMM2 folder, the one that contains DATA.'; return; }
-  $('msg').textContent = 'Reading your HoMM2 files...'; const music = {};
-  for (const t of TRACKS) { const n = 'homm2_' + String(t).padStart(2, '0'), c = fs.filter(f => f.name.toLowerCase().replace(/\.(ogg|mp3|flac)$/, '') === n).sort((a, b) => (a.webkitRelativePath || '').length - (b.webkitRelativePath || '').length); if (c[0]) music[t] = c[0]; }
-  try { const buf = agg ? await agg.arrayBuffer() : old && list !== DEMO ? old.buf : await demo(), a = new Agg(buf); boot(a, music); const m = {}; for (const t in music) m[t] = new Blob([await music[t].arrayBuffer()], { type: music[t].type || 'audio/ogg' }); save({ buf, music: m }); } catch (e) { document.body.classList.remove('play'); $('msg').textContent = 'Could not read that file: ' + e.message; console.error(e); }
+async function demo() {
+  let buf = await get('demo'); if (buf) return buf; $('msg').textContent = 'Downloading the free Heroes II demo (22 MB)...'; const r = await fetch(DEMO); if (!r.ok) throw new Error('the demo could not be downloaded');
+  buf = await unzip(await r.arrayBuffer(), 'DATA/HEROES2.AGG'); put('demo', buf); return buf;
 }
-$('dir').onchange = $('one').onchange = e => { wake(); load(e.target.files); }; $('demo').onclick = async () => { wake(); $('demo').disabled = true; await load(DEMO); $('demo').disabled = false; };
-stored().then(async s => { if (online) try { if ((await fetch(DEMO, { method: 'HEAD' })).ok) { $('free').hidden = !!s && Object.keys(s.music || {}).length > 0; $('demo').hidden = !!s; if (s) $('free').innerHTML = 'For music, choose your HoMM2 folder, or only its <code>MUSIC</code> folder.'; } } catch (e) {} if (!s) return; $('again').hidden = false; $('pick').firstChild.textContent = 'Choose another folder'; $('again').onclick = () => boot(new Agg(s.buf), s.music); });
+let music = {}, own = null;
+// The GOG files are numbered one lower than the tracks of the CD, because track 1 was data: track 2 is homm2_01.
+async function findMusic(fs) {
+  const m = {}; for (const t of TRACKS) { const n = 'homm2_' + String(t - 1).padStart(2, '0'), c = fs.filter(f => f.name.toLowerCase().replace(/\.(ogg|mp3|flac)$/, '') === n).sort((a, b) => (a.webkitRelativePath || '').length - (b.webkitRelativePath || '').length)[0]; if (c) m[t] = new Blob([await c.arrayBuffer()], { type: c.type || 'audio/ogg' }); }
+  if (!Object.keys(m).length) return false; music = m; await put('music', m); showMusic(); return true;
+}
+function showMusic() { if (Object.keys(music).length) { $('add').firstChild.textContent = 'Change music'; $('has').textContent = 'Music added.'; } }
+async function run(what) { // what() gives the contents of HEROES2.AGG
+  wake(); $('demo').disabled = true; $('msg').textContent = 'Loading...';
+  try { await ready; const a = new Agg(await what()); $('msg').textContent = ''; boot(a, music); } catch (e) { document.body.classList.remove('play'); $('msg').textContent = 'That did not work: ' + e.message; console.error(e); } $('demo').disabled = false;
+}
+async function load(list) {
+  const fs = [...list], agg = fs.find(f => /^heroes2\.agg$/i.test(f.name)); if (!agg) { $('msg').textContent = 'HEROES2.AGG is not in there. Choose the main Heroes II folder, the one that contains DATA.'; return; }
+  await run(async () => { const buf = await agg.arrayBuffer(); new Agg(buf); await findMusic(fs); put('own', buf); return buf; });
+}
+$('demo').onclick = () => run(demo); $('again').onclick = () => run(async () => own); $('dir').onchange = $('one').onchange = e => load(e.target.files);
+$('mus').onchange = async e => { await ready; $('msg').textContent = 'Reading the music...'; const ok = await findMusic([...e.target.files]); $('msg').textContent = ok ? '' : 'There is no Heroes II music in there. Choose the MUSIC folder of the GOG version, with files such as homm2_01.ogg.'; e.target.value = ''; };
+const ready = (async () => {
+  const old = await get('data'); own = await get('own') || (old && old.buf) || null; music = await get('music') || {}; showMusic();
+  if (old && old.music && Object.keys(old.music).length && !Object.keys(music).length) $('has').textContent = 'Please choose your MUSIC folder once more: earlier versions played the wrong tunes.';
+  if (own) { $('again').hidden = false; $('pick').firstChild.textContent = 'Open another folder'; } if (await get('demo')) $('size').hidden = true;
+  if (online) try { if ((await fetch(DEMO, { method: 'HEAD' })).ok) { $('free').hidden = false; $('load').classList.remove('alone'); } } catch (e) {}
+})();
 </script></body></html>

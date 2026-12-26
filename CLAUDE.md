@@ -26,7 +26,7 @@ Read the matching file before changing something:
 ## Releases
 v1.0.0, v2.0.0, v3.0.0, v3.1.0 and v3.1.1 are tagged and released on GitHub. In v1.0.0 to v3.1.0 the built file is still called `dist/knight-castle-defense.html`.
 
-`.github/workflows/pages.yml` also puts the game online at https://jorblancoa.github.io/heroes-tower-defense/ each time `dist/` changes on `main`. It also publishes the free official Heroes II demo (`h2demo.zip`, whole and unchanged, because its license allows free copies), downloaded from archive.org when deploying and never committed. Its `HEROES2.AGG` has the same 1434 files as the full game, for all six castles, but the music is only MIDI (`.XMI`), which the game cannot play yet. Never publish files from the full game.
+`.github/workflows/pages.yml` also puts the game online at https://jorblancoa.github.io/heroes-tower-defense/ each time `dist/` changes on `main`. It also publishes the free official Heroes II demo (`h2demo.zip`, whole and unchanged, because its license allows free copies), downloaded from archive.org when deploying and never committed. Its `HEROES2.AGG` has the same 1434 files as the full game, for all six castles, but the music is only MIDI (`.XMI`), which the game does not play: the owner heard a synthesizer version and did not like it. Never publish files from the full game.
 
 ## Code
 - `src/sim.js`: all rules and numbers. The state `G` is plain JSON data, changed only by `command(G, {...})` and `step(G)` at 30 steps a second, with seeded randomness. Keep drawing and browser code out of it: that is what makes saves, bots and future co-op possible.
@@ -40,7 +40,7 @@ v1.0.0, v2.0.0, v3.0.0, v3.1.0 and v3.1.1 are tagged and released on GitHub. In 
 - Battle sprites only face right; mirror them. Walking frames carry their own forward shift, which `walkShift` removes.
 - Sprite cache keys need the `:` between name and frame, or ARCHER 23 and ARCHER2 3 collide.
 - Some creatures share animation files, for example all elementals use FELEMFRM.BIN.
-- HoMM2 GOG music files are `MUSIC/homm2_XX.ogg`; the numbers used are in `TRACKS` in `src/index.html`.
+- HoMM2 GOG music files are `MUSIC/homm2_XX.ogg`, where XX is the CD track number minus 1. `TRACKS` in `src/index.html` and `audio.music(...)` use the CD track numbers, the same as `MUS` in fheroes2.
 - A summoned elemental is an enemy first ("Challenge"). When beaten it becomes a guard at the gate (`G.guards`), which is separate from posts (`G.sites`).
 
 ## Testing
