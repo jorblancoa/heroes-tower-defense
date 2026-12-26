@@ -19,7 +19,8 @@ Read the matching file before changing something:
 ## Hard rules
 - Never commit game data: HEROES2.AGG, music, or screenshots of the game (`shots/`). `.gitignore` covers them; check `git status` anyway.
 - Commits are made as the repository owner, using the local git identity. No Claude author and no Co-Authored-By line.
-- Versions are MAJOR.MINOR.PATCH. For each one: change `VERSION`, add to `CHANGELOG.md`, build, test, commit, push `main`, then tag `vX.Y.Z` and push the tag. `.github/workflows/releases.yml` then makes the GitHub release, with the built HTML from that tag's `dist/` and the version's text from `CHANGELOG.md`. It fails if either is missing.
+- Versions are MAJOR.MINOR.PATCH. For each one: change `VERSION`, add to `CHANGELOG.md`, build, test, merge it to `main` with a pull request, then tag that commit on `main` as `vX.Y.Z` and push the tag. `.github/workflows/releases.yml` then makes the GitHub release, with the built HTML from that tag's `dist/` and the version's text from `CHANGELOG.md`. It fails if either is missing.
+- Do not push to `main`. Work on a branch and open a pull request; `.github/workflows/ci.yml` must pass. The steps are in `CONTRIBUTING.md`.
 - License is GPL-2.0, because file formats, unit stats and road tile rules come from fheroes2 (https://github.com/ihhub/fheroes2).
 
 ## Releases
