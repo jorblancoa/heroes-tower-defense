@@ -92,7 +92,7 @@ const HEROES = {
   gwenneth: { name: 'Gwenneth', port: 3, skill: 'luck', txt: 'Luck. Starts with a second summoning.' },
 };
 function newGame(seed, diff, hid) {
-  const G = { v: 5, diff: diff || 'normal', seed: seed >>> 0 || 1, day: 1, t: 0, timer: 70, spawns: [], delayed: [], res: [2500, 10, 10, 0], built: {}, builtToday: false, avail: {}, grow: {}, order: [], hid: 'gallant', dmgEl: {},
+  const G = { v: 6, diff: diff || 'normal', seed: seed >>> 0 || 1, day: 1, t: 0, timer: 70, spawns: [], delayed: [], res: [2500, 10, 10, 0], built: {}, builtToday: false, avail: {}, grow: {}, order: [], hid: 'gallant', dmgEl: {},
     hp: 100, hpMax: 100, sites: SITES.map((p, i) => ({ i, x: px(p[0]), y: py(p[1]), s: null, lvl: 0, els: [] })), enemies: [], shots: [], loot: [], ev: [], nextId: 1, kills: 0, leaks: 0,
     el: { fire: 0, water: 0, earth: 0, air: 0 }, summons: 1, cds: {}, mp: 32, wel: [], final: false, endless: false,
     hero: { x: px(5), y: py(6), tx: 5, ty: 6, path: [], dir: 4, moving: false, army: [{ u: 'peasant', n: 12 }, { u: 'archer', n: 3 }, null, null, null], a: 2, d: 2, lvl: 1, xp: 0, skills: {}, pending: null }, keepCd: 0, over: null };
@@ -135,7 +135,7 @@ const POWERS = {
   'fire+water': { name: 'Steam', dot: 1.8, slow: .3, slowT: 2.5, txt: 'Scalds: heavy burning damage over time, and a slow.' },
   'fire+earth': { name: 'Meteor', splash: .3, r: 60, nth: 4, mega: 'meteor', megaD: 1.7, megaR: 100, txt: 'Every 4th attack calls down a meteor.' },
   'fire+air': { name: 'Firestorm', splash: .4, r: 72, chain: 3, chainD: .3, txt: 'Explosions and lightning. Clears crowds.' },
-  'water+earth': { name: 'Quagmire', slow: .5, slowT: 2.5, vuln: .25, vulnT: 3, r: 78, area: true, bonus: .15, txt: 'Everything near the target sinks: slowed and exposed.' },
+  'water+earth': { name: 'Quagmire', slow: .42, slowT: 2.5, vuln: .18, vulnT: 3, r: 78, area: true, bonus: .1, txt: 'Everything near the target sinks: slowed and exposed.' },
   'water+air': { name: 'Blizzard', slow: .3, slowT: 2, nth: 5, mega: 'freeze', megaD: 1.4, megaR: 90, stun: 1.3, txt: 'Every 5th attack freezes a whole group solid.' },
   'earth+air': { name: 'Disruption', vuln: .4, vulnT: 4, strip: true, chain: 2, chainD: .45, txt: "Strips the target's element and exposes it badly." },
 };
@@ -157,10 +157,10 @@ const FOES = {
   orc: { name: 'Orc', pl: 'Orcs', n: 1, c: 1, p: 1.05, spd: .95, gap: 1 },
   wolf: { name: 'Wolf', pl: 'Wolves', n: 1.1, c: .6, p: .7, spd: 1.65, gap: .9, trait: 'Very fast' },
   goblins: { m: 'goblin', name: 'Goblin', pl: 'Goblins', n: 1.9, c: .8, p: .55, spd: 1.12, gap: .5, trait: 'A swarm of small stacks' },
-  ogre: { name: 'Ogre', pl: 'Ogres', n: .7, c: .5, p: 1.9, spd: .85, gap: 1.2, trait: 'Slow and very tough' },
+  ogre: { name: 'Ogre', pl: 'Ogres', n: .7, c: .5, p: 1.9, spd: .85, gap: 1.2, armor: true, trait: 'Slow and very tough. Arrows do half damage' },
   troll: { name: 'Troll', pl: 'Trolls', n: .9, c: .5, p: 1.05, spd: 1, gap: 1, regen: .035, trait: 'Regenerates' },
   cyclops: { name: 'Cyclops', pl: 'Cyclopes', boss: 1, c: .15, p: 7.5, spd: .72, escort: 'orc', trait: 'Boss' },
-  skeleton: { name: 'Skeleton', pl: 'Skeletons', n: 1.8, c: 1, p: .6, spd: 1.1, gap: .5, trait: 'A swarm of small stacks' },
+  skeleton: { name: 'Skeleton', pl: 'Skeletons', n: 1.8, c: 1, p: .6, spd: 1.1, gap: .5, armor: true, trait: 'A swarm of small stacks. Arrows do half damage' },
   zombie: { name: 'Zombie', pl: 'Zombies', n: .75, c: .8, p: 1.95, spd: .75, gap: 1.2, trait: 'Slow and very tough' },
   ghost: { name: 'Ghost', pl: 'Ghosts', n: 1.1, c: .5, p: .75, spd: 1.45, gap: .9, fly: true, noslow: true, trait: 'Flies fast and cannot be slowed' },
   mummy: { name: 'Mummy', pl: 'Mummies', n: 1, c: .6, p: 1.15, spd: .95, gap: 1, curse: true, trait: 'Curses stacks that strike it: they attack slower' },
@@ -170,21 +170,21 @@ const FOES = {
   centaur: { name: 'Centaur', pl: 'Centaurs', n: 1.7, c: 1, p: .65, spd: 1.25, gap: .5, trait: 'A fast swarm' },
   gargoyle: { name: 'Gargoyle', pl: 'Gargoyles', n: 1.1, c: .7, p: .85, spd: 1.5, gap: .8, fly: true, trait: 'Flies fast' },
   griffin: { name: 'Griffin', pl: 'Griffins', n: 1, c: .5, p: 1.15, spd: 1.1, gap: .9, fly: true, trait: 'Flies' },
-  minotaur: { name: 'Minotaur King', pl: 'Minotaur Kings', n: .8, c: .5, p: 1.85, spd: .95, gap: 1.1, trait: 'Very tough' },
+  minotaur: { name: 'Minotaur King', pl: 'Minotaur Kings', n: .8, c: .5, p: 1.85, spd: .95, gap: 1.1, armor: true, trait: 'Very tough. Arrows do half damage' },
   hydra: { name: 'Hydra', pl: 'Hydras', n: .7, c: .25, p: 1.8, spd: .8, gap: 1.2, regen: .045, trait: 'Tough, and regenerates quickly' },
   reddragon: { name: 'Red Dragon', pl: 'Red Dragons', n: .5, c: .12, p: 2.6, spd: 1.05, gap: 1.5, fly: true, trait: 'Flies. Few, but huge' },
-  blackdragon: { name: 'Black Dragon', pl: 'Black Dragons', boss: 2, c: .1, p: 2, spd: .85, fly: true, immune: true, escort: 'gargoyle', trait: 'Two bosses. They fly, and your hero\'s spells do nothing' },
+  blackdragon: { name: 'Black Dragon', pl: 'Black Dragons', boss: 2, c: .1, p: 1.8, spd: .85, fly: true, immune: true, escort: 'gargoyle', trait: 'Two bosses. They fly, and your hero\'s spells do nothing' },
   sprite: { name: 'Sprite', pl: 'Sprites', n: 1.1, c: 1.2, p: .85, spd: 1.1, gap: .9, fly: true, trait: 'Flies' },
-  dwarf: { name: 'Dwarf', pl: 'Dwarves', n: .95, c: .9, p: 1.2, spd: .85, gap: 1, noslow: true, trait: 'Stubborn: cannot be slowed' },
+  dwarf: { name: 'Dwarf', pl: 'Dwarves', n: .95, c: .9, p: 1.2, spd: .85, gap: 1, noslow: true, armor: true, trait: 'Stubborn: cannot be slowed. Arrows do half damage' },
   elf: { name: 'Grand Elf', pl: 'Grand Elves', n: 1.1, c: .7, p: .7, spd: 1.6, gap: .9, trait: 'Very fast' },
   sprites: { m: 'sprite', name: 'Sprite', pl: 'Sprites', n: 1.8, c: .9, p: .55, spd: 1.2, gap: .5, trait: 'A flying swarm' },
   druid: { name: 'Druid', pl: 'Druids', n: .95, c: .5, p: 1.05, spd: 1, gap: 1, heal: .022, trait: 'Heals enemies around it' },
   unicorn: { name: 'Unicorn', pl: 'Unicorns', n: .75, c: .4, p: 1.8, spd: 1, gap: 1.2, trait: 'Very tough' },
-  phoenix: { name: 'Phoenix', pl: 'Phoenixes', boss: 1, c: .1, p: 4.6, spd: .92, fly: true, regen: .006, escort: 'elf', trait: 'Boss. Flies fast and heals itself' },
+  phoenix: { name: 'Phoenix', pl: 'Phoenixes', boss: 1, c: .1, p: 4.3, spd: .92, fly: true, regen: .006, escort: 'elf', trait: 'Boss. Flies fast and heals itself' },
   halfling: { name: 'Halfling', pl: 'Halflings', n: 1.1, c: 1.2, p: .85, spd: 1.05, gap: .9 },
   boar: { name: 'Boar', pl: 'Boars', n: 1.1, c: .7, p: .72, spd: 1.65, gap: .9, trait: 'Very fast' },
   halflings: { m: 'halfling', name: 'Halfling', pl: 'Halflings', n: 1.9, c: .9, p: .56, spd: 1.15, gap: .5, trait: 'A swarm of small stacks' },
-  golem: { name: 'Steel Golem', pl: 'Steel Golems', n: .75, c: .6, p: 1.95, spd: .75, gap: 1.2, noslow: true, trait: 'Slow, very tough, cannot be slowed further' },
+  golem: { name: 'Steel Golem', pl: 'Steel Golems', n: .75, c: .6, p: 1.95, spd: .75, gap: 1.2, noslow: true, armor: true, trait: 'Slow, very tough, cannot be slowed further. Arrows do half damage' },
   roc: { name: 'Roc', pl: 'Rocs', n: 1, c: .5, p: 1.1, spd: 1.2, gap: 1, fly: true, trait: 'Flies' },
   mage: { name: 'Archmage', pl: 'Archmagi', n: .85, c: .4, p: 1, spd: .95, gap: 1.1, shield: .3, trait: 'Shields enemies around it: they take 30% less damage' },
   titan: { name: 'Titan', pl: 'Titans', boss: 1, c: .08, p: 8.5, spd: .72, escort: 'boar', trait: 'Boss. Enormous' },
@@ -200,11 +200,11 @@ const HORDES = {
 };
 const ALLHORDES = Object.keys(HORDES);
 const hordeOf = (G, d) => HORDES[d <= LAST_DAY ? G.order[Math.floor((d - 1) / 7)] : ALLHORDES[(G.wel.length + Math.floor((d - 1) / 7) * 3 + G.order.length) % 5]];
-const HP0 = 6.8, HPG = 1.155;
+const HP0 = 6.8, HPG = 1.165;
 const baseCount = d => 6 + d * 1.6, basePool = (G, d) => baseCount(d) * HP0 * Math.pow(HPG, d - 1) * DIFFS[G.diff].hp;
 function waveFor(G, d) {
   const id = hordeOf(G, d).w[(d - 1) % 7], F = FOES[id], D = DIFFS[G.diff], pool = basePool(G, d) * F.p, count = Math.max(1, Math.round(baseCount(d) * F.c));
-  return { id, m: F.m || id, name: F.name, pl: F.pl, trait: F.trait, boss: !!F.boss, escort: F.escort || null, el: d < 4 || F.immune ? null : G.wel[d % G.wel.length], stacks: F.boss || Math.round((6 + d * .75) * F.n), count, hp: Math.max(1, Math.round(pool / count)), def: 1 + Math.floor(d / 3), spd: (52 + d * 1.5) * F.spd * D.spd, gap: F.boss ? 3 : Math.max(.7, 1.7 - d * .04) * F.gap };
+  return { id, m: F.m || id, name: F.name, pl: F.pl, trait: F.trait, boss: !!F.boss, escort: F.escort || null, el: d < 4 || F.immune ? null : G.wel[d % G.wel.length], el2: d < 9 || F.immune || F.boss ? null : ELEMENTS[(ELEMENTS.indexOf(G.wel[d % G.wel.length]) + 1 + d % 3) % 4], stacks: F.boss || Math.round((6 + d * .75) * F.n), count, hp: Math.max(1, Math.round(pool / count)), def: 1 + Math.floor(d / 3), spd: (52 + d * 1.5) * F.spd * D.spd, gap: F.boss ? 3 : Math.max(.7, 1.7 - d * .04) * F.gap };
 }
 function spawnLoot(G) {
   const n = 2 + (G.day === 1 ? 1 : 0); for (let i = 0; i < n && G.loot.length < 6; i++) {
@@ -220,7 +220,7 @@ function buildStatus(G, k) {
   const b = BUILDINGS[k]; if (G.built[k]) return 'built';
   if (b.req.some(r => !G.built[r])) return 'req'; if (G.builtToday) return 'today'; if (!canPay(G, b.cost)) return 'money'; return 'ok';
 }
-const trialPool = (G, k) => { const l = G.el[k] + 1, first = ELEMENTS.every(e => !G.el[e]); return basePool(G, Math.max(2, G.day)) * (first ? 1.5 : 1.9 + l * 1.1); };
+const trialPool = (G, k) => { const l = G.el[k] + 1, first = ELEMENTS.every(e => !G.el[e]); return basePool(G, Math.max(2, G.day)) * (first ? 1.5 : 1.6 + l * 1.5); };
 const ROAD_COVER = {}; function roadCover(st, R) { const key = st.i + '_' + Math.round(R); if (ROAD_COVER[key] === undefined) { let c = 0; for (let d = 0; d < ROAD_LEN; d += 8) { const p = roadAt(d); if (Math.hypot(p[0] - st.x, p[1] - st.y) <= R) c += 8; } ROAD_COVER[key] = c; } return ROAD_COVER[key]; }
 function trialOdds(G, k) { // expected damage on the way to the gate, compared with its health
   let dmg = 0; const def = 1 + Math.floor(G.day / 3), v = 44 * DIFFS[G.diff].spd; for (const st of G.sites) if (st.s) { const u = UNITS[st.s.u], R = (u.range || u.leash) * (1 + st.lvl * TRAIN_RANGE), P = st.els.length ? POWERS[powerKey(st.els)] : {}; dmg += st.s.n * (u.lo + u.hi) / 2 * (1 + .1 * Math.max(0, u.a + G.hero.a - def)) * (u.mul || 1) * (u.shots || 1) / u.cd * ATTACK_PACE * (1 + st.lvl * TRAIN_SPEED) * elFactor(st.els, k) * (1 + (P.bonus || 0)) * roadCover(st, R) / v; }
@@ -249,7 +249,7 @@ const COMMANDS = {
   place(G, c) {
     const st = G.sites[c.site], a = G.hero.army, s = a[c.slot]; if (!nearSite(G, c.site)) return no('The hero must ride to this post first.'); if (!s) return no('That slot is empty.');
     const n = Math.max(1, Math.min(c.n || s.n, s.n));
-    if (st.s && st.s.u !== s.u) { if (n < s.n) return no('Swap the whole stack, or empty the post first.'); a[c.slot] = { u: st.s.u, n: st.s.n }; st.s = mkStack(st, s.u, s.n); }
+    if (st.s && st.s.u !== s.u) { if (n < s.n) return no('Swap the whole stack, or empty the post first.'); const old = st.s; a[c.slot] = null; addTo(a, old.u, old.n); st.s = mkStack(st, s.u, s.n); }
     else { if (st.s) st.s.n += n; else st.s = mkStack(st, s.u, n); s.n -= n; if (!s.n) a[c.slot] = null; }
     st.s.cd = Math.max(.3, (st.until || 0) - G.t) * ATTACK_PACE; G.ev.push({ e: 'place', u: st.s.u, site: c.site }); return yes();
   },
@@ -263,7 +263,8 @@ const COMMANDS = {
   },
   recruitAll(G) { // best creatures first, as far as the gold goes
     if (!atGate(G)) return no('The hero must be at the castle.'); let any = 0, why = 'No creatures are available.';
-    for (const dw of ['cathedral', 'joust', 'armory', 'smith', 'archery', 'hut']) { if (!G.built[dw]) continue; const u = curUnit(G, dw), n = Math.min(G.avail[dw] || 0, Math.floor(G.res[0] / UNITS[u].cost)); if (n < 1) { if (G.avail[dw]) why = 'Not enough gold.'; continue; } const q = COMMANDS.recruit(G, { dw, n }); if (q.ok) any += n; else why = q.msg; }
+    const mine = new Set([...G.sites.map(q => q.s), ...G.hero.army].filter(Boolean).map(q => UNITS[q.u].dw)), list = ['cathedral', 'joust', 'armory', 'smith', 'archery', 'hut'].sort((a, b) => mine.has(b) - mine.has(a)); // types you already use come first
+    for (const dw of list) { if (!G.built[dw]) continue; const u = curUnit(G, dw), n = Math.min(G.avail[dw] || 0, Math.floor(G.res[0] / UNITS[u].cost)); if (n < 1) { if (G.avail[dw]) why = 'Not enough gold.'; continue; } const q = COMMANDS.recruit(G, { dw, n }); if (q.ok) any += n; else why = q.msg; }
     return any ? yes() : no(why);
   },
   summon(G, c) {
@@ -279,7 +280,7 @@ const COMMANDS = {
   clear(G, c) { const st = G.sites[c.site]; if (!nearSite(G, c.site)) return no('The hero must ride to this post first.'); if (!st.els.length) return no('Nothing to clear.'); G.res[0] += Math.round((INFUSE_COST[0] + (st.els.length > 1 ? INFUSE_COST[1] : 0)) / 2); st.els = []; return yes(); },
   cast(G, c) {
     const s = SPELLS[c.k], l = spellLvl(G, c.k); if (l < 1) return no(s.el ? `Defeat the ${EL[s.el].name} Elemental to learn this.` : 'Armageddon needs all four elements.'); if (G.cds[c.k] > 0) return no('This spell is not ready.'); if (G.mp < s.mp) return no(`Not enough spell points: ${s.name} needs ${s.mp}.`);
-    const dmg = basePool(G, Math.min(Math.max(1, G.day - 1), LAST_DAY)) * .8 * s.f * (.75 + l * .35), live = G.enemies.filter(e => !e.dead && e.d > 0); if (!live.length) return no('There is nobody to hit.');
+    const dmg = basePool(G, Math.min(Math.max(1, G.day - 1), LAST_DAY)) * .8 * s.f * (.75 + l * .35), live = G.enemies.filter(e => !e.dead && e.d > 0); if (!live.length || (s.r && c.k !== 'chain' && !live.some(e => Math.hypot(e.x - c.x, (e.y - c.y) * 1.25) < s.r + 30))) return no('There is nobody to hit there.');
     if (c.k === 'chain') { const t = live.filter(e => !e.immune).sort((a, b) => Math.hypot(a.x - c.x, a.y - 25 - c.y) - Math.hypot(b.x - c.x, b.y - 25 - c.y))[0]; if (!t || Math.hypot(t.x - c.x, t.y - 25 - c.y) > 90) return no('Aim at an enemy.'); chain(G, { x: G.hero.x, y: G.hero.y - 50 }, t, dmg, 5, .75, ['air'], true); }
     else if (c.k === 'arma') { G.ev.push({ e: 'spell', k: 'arma' }); G.delayed.push({ t: .5, all: true, dmg }); }
     else { G.ev.push({ e: 'spell', k: c.k, x: c.x, y: c.y, r: s.r }); for (let i = 0; i < (s.hits || 1); i++) G.delayed.push({ t: .35 + i * .45, x: c.x, y: c.y, r: s.r, dmg, el: s.el, stun: s.stun ? s.stun + l * .4 : 0, spell: true }); }
@@ -290,7 +291,7 @@ const COMMANDS = {
     if (G.res[0] < TRAIN[st.lvl]) return no('Not enough gold.'); G.res[0] -= TRAIN[st.lvl]; st.lvl++; G.ev.push({ e: 'trained' }); return yes();
   },
   learn(G, c) { const h = G.hero; if (!h.pending || !h.pending.opts.includes(c.k)) return no('Not on offer.'); h.skills[c.k] = (h.skills[c.k] || 0) + 1; h.pending = null; checkLevel(G); return yes(); },
-  callWave(G) { if (G.final) return no('The last wave is already here.'); const bonus = Math.ceil(G.timer * 8), m = Math.min(mpMax(G) - G.mp, G.timer * .3); G.res[0] += bonus; G.mp += Math.max(0, m); launch(G); G.ev.push({ e: 'early', g: bonus }); return yes(); },
+  callWave(G) { if (G.final) return no('The last wave is already here.'); if (G.spawns.length > 2) return no('Wait until the last waves have marched out.'); const bonus = Math.ceil(G.timer * 8), m = Math.min(mpMax(G) - G.mp, G.timer * .3); G.res[0] += bonus; G.mp += Math.max(0, m); launch(G); G.ev.push({ e: 'early', g: bonus }); return yes(); },
   endless(G) { if (G.over !== 'win') return no(); G.over = null; G.final = false; G.endless = true; newDay(G); G.timer = 25; return yes(); },
 };
 function upgradeCost(G, o) { const u = UNITS[o.u]; if (!u.up) return null; const b = Object.keys(BUILDINGS).find(k => BUILDINGS[k].upg === u.dw); if (!G.built[b]) return null; return Math.round((UNITS[u.up].cost - u.cost) * 2) * o.n; }
@@ -304,14 +305,14 @@ function checkLevel(G) {
   if (opts.length) h.pending = { stat, opts, lvl: h.lvl }; G.ev.push({ e: 'level' });
 }
 function addFoe(G, w, d, pool) {
-  const p = roadAt(d || 0), F = FOES[w.m] || {}; G.enemies.push({ id: G.nextId++, m: w.m, el: w.el || null, boss: !!w.boss, trial: w.trial || null, immune: !!F.immune || !!w.immune, d: d || 0, x: p[0], y: p[1], face: -1, n: w.count, n0: w.count, hp: w.hp, pool: pool || w.count * w.hp, max: w.count * w.hp, def: w.def, spd: w.spd * (.95 + rnd(G) * .1), slow: 0, slowT: 0, stunT: 0, stunR: 0, vuln: 0, vulnT: 0, dot: 0, dotT: 0, cd: .6, hitT: 0, act: 'walk', at: rnd(G) * 3, fly: !!F.fly, regen: F.regen || 0, noslow: !!F.noslow, curse: !!F.curse, raise: !!F.raise, heal: F.heal || 0, shield: F.shield || 0 });
+  const p = roadAt(d || 0), F = FOES[w.m] || {}; G.enemies.push({ id: G.nextId++, m: w.m, el: w.el || null, boss: !!w.boss, trial: w.trial || null, immune: !!F.immune || !!w.immune, d: d || 0, x: p[0], y: p[1], face: -1, n: w.count, n0: w.count, hp: w.hp, pool: pool || w.count * w.hp, max: w.count * w.hp, def: w.def, spd: w.spd * (.95 + rnd(G) * .1), slow: 0, slowT: 0, stunT: 0, stunR: 0, vuln: 0, vulnT: 0, dot: 0, dotT: 0, cd: .6, hitT: 0, act: 'walk', at: rnd(G) * 3, fly: !!F.fly, regen: F.regen || 0, noslow: !!F.noslow, curse: !!F.curse, raise: !!F.raise, heal: F.heal || 0, shield: F.shield || 0, armor: !!F.armor });
 }
 function hurt(G, e, dmg, quiet) { // returns true if it died
   if (e.dead) return true; if (e.vulnT > 0) dmg *= 1 + e.vuln; if (G.shields && G.enemies.some(q => q.shield && q !== e && !q.dead && Math.hypot(q.x - e.x, q.y - e.y) < 95)) dmg *= .7; dmg = Math.min(dmg, e.pool); e.pool -= dmg; if (G.src) { G.src.done = (G.src.done || 0) + dmg / basePool(G, G.day); } G.hero.xp += dmg / basePool(G, G.day) * (e.trial ? 5 : 9); const n = Math.ceil(e.pool / e.hp - 1e-6), lost = e.n - n; e.n = n; e.sinceHit = 0;
   if (!quiet) { e.hitT = .25; G.ev.push({ e: 'hit', m: e.m, x: e.x, y: e.y, lost, id: e.id }); }
   if (e.pool <= 1e-6) {
     e.dead = true; e.deadT = 0; const g = Math.round((12 + G.day * 3) * (e.boss ? 12 : 1)); if (!e.risen) G.res[0] += g; G.kills += e.n0; G.ev.push({ e: 'die', m: e.m, x: e.x, y: e.y, g: e.risen ? 0 : g, boss: e.boss });
-    if (e.raise) { addFoe(G, { m: 'skeleton', count: Math.max(1, Math.round(baseCount(G.day) * .8)), hp: Math.max(1, Math.round(e.max * .4 / (baseCount(G.day) * .8))), def: e.def, spd: e.spd * 1.1, el: e.el }, e.d); G.enemies[G.enemies.length - 1].risen = true; G.ev.push({ e: 'raise', x: e.x, y: e.y }); }
+    if (e.raise) { addFoe(G, { m: 'skeleton', count: Math.max(1, Math.round(baseCount(G.day) * .8)), hp: Math.max(1, Math.round(e.max * .4 / (baseCount(G.day) * .8))), def: e.def, spd: e.spd * 1.1, el: e.el }, Math.min(e.d, ROAD_LEN - 1)); G.enemies[G.enemies.length - 1].risen = true; G.ev.push({ e: 'raise', x: e.x, y: e.y }); }
     if (e.trial) { G.el[e.trial] = Math.min(3, G.el[e.trial] + 1); G.ev.push({ e: 'mastered', k: e.trial, lvl: G.el[e.trial] }); }
   }
   checkLevel(G); return e.dead;
@@ -327,16 +328,16 @@ function land2(G, st, e, dmg, sub) {
   const P = POWERS[powerKey(els)], k = EL_POWER[powerLvl(G, els)]; const f0 = elFactor(els, e.el); dmg *= f0 * (1 + (P.bonus || 0) * k); const near = R => G.enemies.filter(q => q !== e && !q.dead && Math.hypot(q.x - e.x, q.y - e.y) < R);
   if (P.area) for (const q of [e, ...near(P.r)]) { chill(q, P.slow * (.7 + .3 * k), P.slowT); expose(q, P.vuln * k, P.vulnT); }
   else { if (P.slow) chill(e, P.slow * (.7 + .3 * k), P.slowT); if (P.vuln) expose(e, P.vuln * k, P.vulnT); }
-  if (P.strip && !e.boss) e.el = null; if (P.dot) { e.dot = Math.max(e.dotT > 0 ? e.dot : 0, dmg * P.dot * k / 3); e.dotT = 3; }
+  if (P.strip && !e.boss) e.el = null; if (P.dot) { e.dot = Math.max(e.dotT > 0 ? e.dot : 0, dmg * P.dot * k / 3); e.dotT = 3; e.dotBy = st.i; }
   const now = !st.fxT || G.t - st.fxT > .12; if (now) { st.fxT = G.t; G.ev.push({ e: 'elhit', k: powerKey(els), x: e.x, y: e.y, r: P.r || 0 }); }
-  if (P.nth && !sub) { st.hits = (st.hits || 0) + 1; if (st.hits >= P.nth) { st.hits = 0; G.ev.push({ e: 'spell', k: P.mega, x: e.x, y: e.y, r: P.megaR, small: true }); G.delayed.push({ t: .3, x: e.x, y: e.y, r: P.megaR, dmg: dmg / f0 * P.megaD * (.6 + .4 * k), els, stun: (P.stun || 0) * (.7 + .3 * k) }); } }
+  if (P.nth && !sub) { st.hits = (st.hits || 0) + 1; if (st.hits >= P.nth) { st.hits = 0; G.ev.push({ e: 'spell', k: P.mega, x: e.x, y: e.y, r: P.megaR, small: true }); G.delayed.push({ site: st.i, t: .3, x: e.x, y: e.y, r: P.megaR, dmg: dmg / f0 * P.megaD * (.6 + .4 * k), els, stun: (P.stun || 0) * (.7 + .3 * k) }); } }
   if (P.splash) for (const q of near(P.r)) hurt(G, q, dmg * P.splash * (.7 + .3 * k) * elFactor(els, q.el) / f0, true);
   hurt(G, e, dmg); if (P.chain && now) { const n = near(125).sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y))[0]; if (n) chain(G, { x: e.x, y: e.y - 30 }, n, dmg / f0 * P.chainD * (.7 + .3 * k), P.chain + powerLvl(G, els) - 2, .8, els); }
 }
 function damage(G, s, e, mul) {
   const u = UNITS[s.u], h = G.hero, close = Math.hypot(h.x - s.x, h.y - s.y) < 160, atk = u.a + h.a * (close ? 1.5 : 1), diff = atk - e.def;
   let d = s.n * (u.lo + rnd(G) * (u.hi - u.lo)) * (diff >= 0 ? 1 + Math.min(.1 * diff, 3) : Math.max(.2, 1 + .05 * diff)) * (u.mul || 1) * (mul || 1);
-  if (u.range) d *= 1 + skillV(G, 'archery'); if (rnd(G) < skillV(G, 'luck')) { d *= 2; G.ev.push({ e: 'luck', x: s.x, y: s.y }); } return d * (1 + h.d * .02);
+  if (u.range) d *= (1 + skillV(G, 'archery')) * (e.armor ? .5 : 1); if (rnd(G) < skillV(G, 'luck')) { d *= 2; G.ev.push({ e: 'luck', x: s.x, y: s.y }); } return d * (1 + h.d * .02);
 }
 const STEP = 1 / 30;
 function step(G) {
@@ -353,20 +354,20 @@ function step(G) {
   G.mp = Math.min(mpMax(G), G.mp + dt * .3);
   for (const k in G.cds) if (G.cds[k] > 0) G.cds[k] -= dt;
   if (!G.final && (G.timer -= dt) <= 0) launch(G);
-  for (const s of G.spawns) if (s.left > 0 && (s.cd -= dt) <= 0) { s.left--; s.cd = s.gap; addFoe(G, s); }
+  for (const s of G.spawns) if (s.left > 0 && (s.cd -= dt) <= 0) { s.left--; s.cd = s.gap; addFoe(G, s.el2 && s.left % 2 ? { ...s, el: s.el2 } : s); }
   G.spawns = G.spawns.filter(s => s.left > 0);
-  for (const q of G.delayed) { q.t -= dt; if (q.t > 0) continue; q.done = true; for (const e of [...G.enemies]) { if (e.dead || e.d <= 0 || (e.immune && !q.els)) continue; if (!q.all && Math.hypot(e.x - q.x, (e.y - q.y) * 1.25) > q.r + (e.boss ? 14 : 0)) continue; if (q.stun) stun(e, q.stun); hurt(G, e, q.dmg * elFactor(q.els || (q.el ? [q.el] : []), e.el) * (!q.els && e.boss ? .5 : 1)); } }
-  G.delayed = G.delayed.filter(q => !q.done);
+  for (const q of G.delayed) { q.t -= dt; if (q.t > 0) continue; q.done = true; G.src = q.site !== undefined ? G.sites[q.site] : null; for (const e of [...G.enemies]) { if (e.dead || e.d <= 0 || (e.immune && !q.els)) continue; if (!q.all && Math.hypot(e.x - q.x, (e.y - q.y) * 1.25) > q.r + (e.boss ? 14 : 0)) continue; if (q.stun) stun(e, q.stun); hurt(G, e, q.dmg * elFactor(q.els || (q.el ? [q.el] : []), e.el) * (!q.els && e.boss ? .5 : 1)); } }
+  G.src = null; G.delayed = G.delayed.filter(q => !q.done);
   G.shields = G.enemies.some(e => e.shield && !e.dead);
   for (const e of [...G.enemies]) {
     if (e.stunR > 0) e.stunR -= dt; if (e.hitT > 0) e.hitT -= dt; if (e.dead) { e.deadT += dt; continue; } if (e.stunT > 0) { e.stunT -= dt; } else e.at += dt;
-    e.sinceHit = (e.sinceHit || 0) + dt; if (e.slowT > 0) e.slowT -= dt; if (e.vulnT > 0) e.vulnT -= dt; if (e.dotT > 0) { e.dotT -= dt; if (hurt(G, e, e.dot * dt, true)) continue; }
+    e.sinceHit = (e.sinceHit || 0) + dt; if (e.slowT > 0) e.slowT -= dt; if (e.vulnT > 0) e.vulnT -= dt; if (e.dotT > 0) { e.dotT -= dt; G.src = G.sites[e.dotBy]; const gone = hurt(G, e, e.dot * dt, true); G.src = null; if (gone) continue; }
     if (e.heal && (e.healT = (e.healT || 0) + dt) > .5) { e.healT = 0; for (const q of G.enemies) if (!q.dead && q !== e && !q.boss && q.pool < q.max && Math.hypot(q.x - e.x, q.y - e.y) < 95) { q.pool = Math.min(q.max, q.pool + q.max * e.heal * .5); q.n = Math.ceil(q.pool / q.hp - 1e-6); } }
     if (e.regen && e.pool < e.max) { e.pool = Math.min(e.max, e.pool + e.max * e.regen * dt); e.n = Math.ceil(e.pool / e.hp - 1e-6); }
     if (e.stunT > 0) continue;
     if (e.d < ROAD_LEN) { const moat = G.built.moat && !e.fly && e.d > ROAD_LEN - 190 ? .5 : 1; e.d += e.spd * dt * moat * (e.slowT > 0 ? 1 - e.slow : 1); const p = roadAt(Math.min(e.d, ROAD_LEN)); e.x = p[0]; e.y = p[1]; if (Math.abs(p[2]) > 1) e.face = Math.sign(p[2]); }
     else {
-      if (e.act !== 'siege') { e.act = 'siege'; e.at = 9; G.leaks++; const used = new Set(G.enemies.filter(q => q.slot !== undefined && !q.dead).map(q => q.slot)); let s = 0; while (used.has(s)) s++; e.slot = s; const row = Math.floor(s / 5), col = [0, -1, 1, -2, 2][s % 5]; e.gx = px(4) + col * 34; e.gy = py(5) + 2 + row * 24 + Math.abs(col) * 4; }
+      if (e.act !== 'siege') { e.act = 'siege'; e.at = 9; G.leaks++; const used = new Set(G.enemies.filter(q => q.slot !== undefined && !q.dead).map(q => q.slot)); let s = 0; while (used.has(s)) s++; e.slot = s; const row = Math.floor(s / 5) % 5, col = [0, -1, 1, -2, 2][s % 5]; e.gx = px(4) + col * 34; e.gy = py(5) + 2 + row * 24 + Math.abs(col) * 4; }
       { const dx = e.gx - e.x, dy = e.gy - e.y, l = Math.hypot(dx, dy); if (l > 1) { const v = Math.min(l, e.spd * dt); e.x += dx / l * v; e.y += dy / l * v; e.d += v; e.walk = true; if (Math.abs(dx) > 2) e.face = Math.sign(dx); continue; } if (e.walk) { e.walk = false; e.at = 9; e.face = e.gx > px(4) + 5 ? -1 : 1; } }
       if ((e.cd -= dt) <= 0) {
         e.at = 0; if (e.trial) { G.hp -= 20; e.dead = true; e.deadT = 9; G.summons++; G.ev.push({ e: 'trialLost', k: e.trial, x: e.x, y: e.y }); } else { e.cd = 1.4; G.hp -= Math.max(1, Math.ceil((e.boss ? 10 : 3.4) * e.pool / e.max)); G.ev.push({ e: 'siege', m: e.m, x: e.x, y: e.y }); }

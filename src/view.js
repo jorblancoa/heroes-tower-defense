@@ -109,10 +109,10 @@ function drawMap() {
   L.push([5 * TILE - 8, () => { for (const [i, a, b] of TOWN) spr('OBJNTOWN', i, (4 + a) * TILE, (4 + b) * TILE); spr('FLAG32', 0, 3 * TILE, 4 * TILE); spr('FLAG32', 1, 5 * TILE, 4 * TILE); }]);
   for (const [k, x, y] of SCENERY) L.push([(y + 1 + TREE[k].b) * TILE - 3, () => { for (const [i, a, b] of TREE[k].t) spr('TREDECI', i, (x + a) * TILE, (y + b) * TILE); }]);
   for (const o of G.loot) L.push([(o.y + 1) * TILE - 2, () => { const i = [13, 1, 5, 9][o.k]; spr('OBJNRSRC', i - 1, (o.x - 1) * TILE, o.y * TILE); spr('OBJNRSRC', i, o.x * TILE, o.y * TILE); }]);
-  const tags = [], nextEl = G.final ? null : waveFor(G, G.day).el;
+  const tags = [], nw = G.final ? {} : waveFor(G, G.day), nextEls = [nw.el, nw.el2].filter(Boolean);
   for (const st of G.sites) if (st.els.length) { const c = st.els.map(e => ELC[e][0]), a = .55 + .25 * Math.sin(clock * 3 + st.i); g.lineWidth = 2; c.forEach((q, i) => { g.strokeStyle = q; g.globalAlpha = a; g.beginPath(); g.ellipse(st.x, st.y - 2, 25, 12, 0, i * Math.PI, c.length > 1 ? (i + 1) * Math.PI : 7); g.stroke(); }); g.globalAlpha = 1; g.lineWidth = 1; }
   for (const st of G.sites) { if (st.s) { const s = st.s; L.push([s.y, () => { drawUnit(s.u, s.x, s.y, s.face, s.act, s.act === 'attack' ? s.at / (s.q || 1) : s.at + (s.act === 'idle' ? st.i * 1.7 : 0), s.aim); if (s.curseT > 0) spr('BLUEFIRE', Math.floor(clock * 10) % 3, s.x, s.y - 74); }]); tags.push({ x: s.x, y: s.y + 2, n: s.n, own: 1 }); }
-    if (st.els.length && !G.final) { const f = elFactor(st.els, nextEl); if (f !== 1) { const X = st.x - 31, Y = st.y - 1, u = f > 1 ? 1 : -1; g.fillStyle = '#000'; g.beginPath(); g.moveTo(X, Y - 6 * u); g.lineTo(X + 6, Y + 5 * u); g.lineTo(X - 6, Y + 5 * u); g.fill(); g.fillStyle = f > 1 ? '#50e850' : '#ff5040'; g.beginPath(); g.moveTo(X, Y - 4 * u); g.lineTo(X + 4, Y + 4 * u); g.lineTo(X - 4, Y + 4 * u); g.fill(); } }
+    if (st.els.length && !G.final) { const f = nextEls.length ? nextEls.reduce((q, e) => q * elFactor(st.els, e), 1) : 1; if (f !== 1) { const X = st.x - 31, Y = st.y - 1, u = f > 1 ? 1 : -1; g.fillStyle = '#000'; g.beginPath(); g.moveTo(X, Y - 6 * u); g.lineTo(X + 6, Y + 5 * u); g.lineTo(X - 6, Y + 5 * u); g.fill(); g.fillStyle = f > 1 ? '#50e850' : '#ff5040'; g.beginPath(); g.moveTo(X, Y - 4 * u); g.lineTo(X + 4, Y + 4 * u); g.lineTo(X - 4, Y + 4 * u); g.fill(); } }
     for (let k = 0; k < st.lvl; k++) { const X = st.x + 28, Y = st.y - 8 + k * 7; g.fillStyle = '#000'; g.fillRect(X, Y, 7, 6); g.fillStyle = '#ffd840'; g.fillRect(X + 1, Y + 1, 5, 4); } }
   for (const e of G.enemies) { if (e.d <= 0 && !e.dead) continue; L.push([e.y - 1 + (e.fly ? 8 : 0), () => {
       if (e.dead) { if (e.deadT > 1.6) return; g.globalAlpha = Math.max(0, Math.min(1, (1.6 - e.deadT) * 2)); drawUnit(e.m, e.x, e.y, e.face, 'die', e.deadT); g.globalAlpha = 1; return; }
@@ -138,11 +138,11 @@ function drawOverlay() { // boss bars, spell bar and big announcements, over the
   const B = G.enemies.filter(e => e.boss && !e.dead && e.d > 0).slice(0, 3); B.forEach((e, i) => { const w = B.length > 1 ? 172 : 260, x = Math.round(430 + (i - (B.length - 1) / 2) * (w + 8) - w / 2), y = 20; g.fillStyle = '#c8a040'; g.fillRect(x - 1, y - 1, w + 2, 16); g.fillStyle = '#2a0808'; g.fillRect(x, y, w, 14); g.fillStyle = e.trial ? ELC[e.trial][1] : '#b01c1c'; g.fillRect(x, y, Math.round(w * e.pool / e.max), 14); if (e.el) gem(e.el, x + 9, y + 7, 4); text(e.trial ? `Trial: ${FOES[e.m].name}` : e.n > 1 ? FOES[e.m].pl : FOES[e.m].name, x + w / 2 + 5, y + 3, { c: 1, small: 1 }); });
   const ks = Object.keys(SPELLS), book = G.built.mage || ELEMENTS.some(e => G.el[e]); if (book) { const M = mpMax(G); g.fillStyle = '#c8a040'; g.fillRect(277, 530, 246, 10); g.fillStyle = '#0c1440'; g.fillRect(278, 531, 244, 8); g.fillStyle = '#3c6cf0'; g.fillRect(278, 531, Math.round(244 * G.mp / M), 8); text(`${Math.floor(G.mp)}/${M}`, 262, 531, { r: 1, small: 1 }); if (!ui) hit(277, 528, 246, 13, null, 'Spell points. They refill over time, each day, and when you call a wave early'); }
   if (book) ks.forEach((k, i) => { const x = 278 + i * 50, y = 542, l = spellLvl(G, k), cd = G.cds[k] > 0 ? G.cds[k] / SPELLS[k].cd : 0, poor = l && G.mp < SPELLS[k].mp, on = aim === k; g.fillStyle = on ? '#fff0a0' : '#c8a040'; g.fillRect(x, y, 44, 44); g.fillStyle = l ? '#243c44' : '#221a14'; g.fillRect(x + 1, y + 1, 42, 42); g.globalAlpha = !l ? .25 : poor ? .45 : 1; spellIcon(SPI[k], x + 22, y + 22, 38); g.globalAlpha = 1; if (cd) { g.fillStyle = 'rgba(0,0,0,.65)'; g.fillRect(x + 1, y + 1, 42, Math.ceil(42 * cd)); text(Math.ceil(G.cds[k]), x + 22, y + 15, { c: 1 }); } text(i + 1, x + 4, y + 3, { small: 1, y: 1 }); if (l) text(SPELLS[k].mp, x + 41, y + 34, { r: 1, small: 1, g: poor }); if (!ui && !G.over) hit(x, y, 44, 44, () => pickSpell(k), `${SPELLS[k].name}${l ? ' level ' + l : ' (locked)'}, ${SPELLS[k].mp} spell points. ${SPELLS[k].txt}${l ? '' : SPELLS[k].el ? ' Defeat the ' + EL[SPELLS[k].el].name + ' Elemental to learn it.' : ''}`, { bar: 1 }); });
-  if (aim && SPELLS[aim]) { const s = SPELLS[aim], x = mouse.x, y = mouse.y; if (x < 784 && y < 592) { g.save(); g.beginPath(); g.rect(MX, MY, MW * TILE, MH * TILE); g.clip(); g.strokeStyle = s.el ? ELC[s.el][0] : '#fff'; g.fillStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, s.r, s.r / 1.25, 0, 0, 7); g.fill(); g.stroke(); g.lineWidth = 1; g.restore(); } }
-  if (banner && clock - banner.t < 2.6) { const t = clock - banner.t, a = Math.min(1, t * 5, (2.6 - t) * 2), w = Math.max(textW(banner.s), textW(banner.s2 || '', true)) + 70; g.globalAlpha = a; g.fillStyle = 'rgba(20,8,0,.82)'; g.fillRect(400 - w / 2, 178, w, banner.s2 ? 46 : 32); g.fillStyle = '#c8a040'; g.fillRect(400 - w / 2, 177, w, 1); g.fillRect(400 - w / 2, 178 + (banner.s2 ? 46 : 32), w, 1); text(banner.s, 400, 186, { c: 1, y: 1 }); if (banner.s2) text(banner.s2, 400, 206, { c: 1, small: 1 }); g.globalAlpha = 1; }
+  if (aim && SPELLS[aim]) { const s = SPELLS[aim], x = mouse.x, y = mouse.y; g.fillStyle = 'rgba(20,8,0,.8)'; g.fillRect(400 - 175, 508, 350, 16); text(s.r ? `${s.name}: click a target. Right-click cancels` : `${s.name}: click anywhere on the map. Right-click cancels`, 400, 512, { c: 1, small: 1, y: 1 }); if (s.r && x < 784 && y < 592) { g.save(); g.beginPath(); g.rect(MX, MY, MW * TILE, MH * TILE); g.clip(); g.strokeStyle = s.el ? ELC[s.el][0] : '#fff'; g.fillStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, s.r, s.r / 1.25, 0, 0, 7); g.fill(); g.stroke(); g.lineWidth = 1; g.restore(); } }
+  if (banner && clock - banner.t < 2.6) { const t = clock - banner.t, a = Math.min(1, t * 5, (2.6 - t) * 2), w = Math.max(textW(banner.s), textW(banner.s2 || '', true)) + 70; g.globalAlpha = a; g.fillStyle = 'rgba(20,8,0,.82)'; g.fillRect(400 - w / 2, 42, w, banner.s2 ? 46 : 32); g.fillStyle = '#c8a040'; g.fillRect(400 - w / 2, 41, w, 1); g.fillRect(400 - w / 2, 42 + (banner.s2 ? 46 : 32), w, 1); text(banner.s, 400, 50, { c: 1, y: 1 }); if (banner.s2) text(banner.s2, 400, 70, { c: 1, small: 1 }); g.globalAlpha = 1; }
 }
 let banner = null; const shout = (s, s2) => { banner = { s, s2, t: clock }; };
-function pickSpell(k) { if (spellLvl(G, k) < 1) { act({ t: 'cast', k }); return; } if (G.cds[k] > 0 || G.mp < SPELLS[k].mp) { status = { s: G.cds[k] > 0 ? 'This spell is not ready.' : `Not enough spell points: ${SPELLS[k].name} needs ${SPELLS[k].mp}.`, t: clock }; return; } if (k === 'arma') { act({ t: 'cast', k }); return; } aim = aim === k ? null : k; }
+function pickSpell(k) { if (spellLvl(G, k) < 1) { act({ t: 'cast', k }); return; } if (G.cds[k] > 0 || G.mp < SPELLS[k].mp) { status = { s: G.cds[k] > 0 ? 'This spell is not ready.' : `Not enough spell points: ${SPELLS[k].name} needs ${SPELLS[k].mp}.`, t: clock }; return; } aim = k; }
 const port = () => 'PORT000' + HEROES[G.hid].port;
 function drawPanel() {
   g.drawImage(frameCv, 0, 0); const h = G.hero, x = PX0; // --- hero
@@ -156,10 +156,10 @@ function drawPanel() {
   icnBtn('ADVBTNS', 2, x + 72, 262, () => { speed = speed % 3 + 1; }, `Game speed: ${speed}x (S)`); icnBtn('ADVBTNS', 14, x + 108, 262, () => { ui = { k: 'menu' }; }, 'Options (Esc)');
   text(`${DIFFS[G.diff].name}, speed ${speed}x`, x + 72, 301, { c: 1, small: 1 });
   if (G.final) { const left = G.spawns.reduce((a, s) => a + s.left, 0) + G.enemies.filter(e => !e.dead).length; text('The last wave!', x + 72, 326, { c: 1, y: 1 }); text(`${left} stack${left === 1 ? '' : 's'} left`, x + 72, 348, { c: 1 }); }
-  else { const w = waveFor(G, G.day), q = A.sprite('MONS32', SPR[w.m][2]); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x + 4, 315, 38, 40); if (q.c) g.drawImage(q.c, x + 23 - q.w / 2, 352 - q.h); if (w.el) gem(w.el, x + 36, 321, 4);
-    text(w.pl, x + 47, 316, { small: 1, y: 1 }); text(w.boss ? w.stacks > 1 ? 'Two bosses' : 'Boss + escort' : `${w.stacks} stacks of ${w.count}`, x + 47, 329, { small: 1 }); if (w.el) { const c = ELEMENTS.find(e => EL[e].beats === w.el), n = text('Weak:', x + 47, 342, { small: 1 }); gem(c, x + 47 + n + 9, 346, 4); text(EL[c].name, x + 47 + n + 17, 342, { small: 1, y: 1 }); } else text(`${w.hp} hp each`, x + 47, 342, { small: 1 }); hit(x + 4, 315, 138, 40, null, `Next wave: ${w.pl}, ${w.hp} hp each. ${w.trait ? w.trait + '. ' : ''}${FOES[w.m].fly ? 'Melee does half damage to flyers, except Cavalry. ' : ''}${w.el ? `Weak to ${ELEMENTS.filter(e => EL[e].beats === w.el).map(e => EL[e].name)}, resists ${EL[EL[w.el].beats].name}.` : 'No element.'}`);
+  else { const w = waveFor(G, G.day), q = A.sprite('MONS32', SPR[w.m][2]); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x + 4, 315, 38, 40); if (q.c) g.drawImage(q.c, x + 23 - q.w / 2, 352 - q.h); if (w.el) gem(w.el, x + 36, 321, 4); if (w.el2) gem(w.el2, x + 36, 332, 4);
+    text(w.pl, x + 47, 316, { small: 1, y: 1 }); text(w.boss ? w.stacks > 1 ? 'Two bosses' : 'Boss + escort' : `${w.stacks} stacks of ${w.count}`, x + 47, 329, { small: 1 }); if (w.el2) { const cs = [w.el, w.el2].map(q => ELEMENTS.find(e => EL[e].beats === q)), n = text('Weak to', x + 47, 342, { small: 1 }); gem(cs[0], x + 47 + n + 7, 346, 4); gem(cs[1], x + 47 + n + 18, 346, 4); } else if (w.el) { const c = ELEMENTS.find(e => EL[e].beats === w.el), n = text('Weak:', x + 47, 342, { small: 1 }); gem(c, x + 47 + n + 9, 346, 4); text(EL[c].name, x + 47 + n + 17, 342, { small: 1, y: 1 }); } else text(G.day > 3 ? 'No element' : `${w.hp} hp each`, x + 47, 342, { small: 1 }); hit(x + 4, 315, 138, 40, null, `Next wave: ${w.pl}, ${w.hp} hp each. ${w.trait ? w.trait + '. ' : ''}${FOES[w.m].fly ? 'Melee does half damage to flyers, except Cavalry. ' : ''}${w.el ? [w.el, w.el2].filter(Boolean).map(q => `${EL[q].name} stacks are weak to ${EL[ELEMENTS.find(e => EL[e].beats === q)].name} and resist ${EL[EL[q].beats].name}.`).join(' ') : 'No element.'}`);
     const urgent = G.timer < 8 && Math.sin(clock * 9) > 0; button(`${Math.floor(Math.max(0, G.timer) / 60)}:${String(Math.floor(Math.max(0, G.timer)) % 60).padStart(2, '0')}   +${Math.ceil(G.timer * 8)}`, x + 24, 364, callWave, `Call the wave now for ${Math.ceil(G.timer * 8)} gold (E)`); if (urgent) { g.strokeStyle = '#ff4020'; g.lineWidth = 2; g.strokeRect(x + 24, 364, 96, 25); g.lineWidth = 1; } }
-  text(paused ? 'PAUSED (Space)' : 'click to call early', x + 72, 390, { c: 1, small: 1, y: paused });
+  if (paused || !G.final) text(paused ? 'PAUSED (Space)' : 'click to call early', x + 72, 390, { c: 1, small: 1, y: paused });
   if (h.pending) { const Y = 124 + Math.sin(clock * 6) * 1.5; g.fillStyle = '#7c1414'; g.fillRect(x + 22, 95, 101, 20); text('Level up!', x + 72, 98, { c: 1, y: Math.sin(clock * 6) > 0 }); hit(x + 20, 21, 105, 97, () => { ui = { k: 'level' }; }, 'Choose a new skill (L)'); }
   // --- kingdom
   text(`Week ${week(G.day)}, Day ${dow(G.day)}`, x + 72, 420, { c: 1 }); text(`Castle ${Math.ceil(G.hp)}/${G.hpMax}`, x + 72, 440, { c: 1, small: 1, y: 1 });
@@ -199,7 +199,7 @@ function drawAsk() {
   if (q.build) { const b = BUILDINGS[q.build], s = buildStatus(G, q.build), y = 130, need = b.req.filter(r => !G.built[r]).map(r => BUILDINGS[r].name); panel(x, y, w, 330); g.fillStyle = '#c8a040'; g.fillRect(400 - 69, y + 32, 137, 59); raw('CSTLKNGT', ICON[q.build], 400 - 68, y + 33); text(b.name, 400, y + 98, { c: 1, y: 1 }); let yy = y + 122; for (const l of wrap(b.txt, 290)) { text(l, 400, yy, { c: 1 }); yy += 17; }
     if (s !== 'ok') { yy += 4; for (const l of wrap(s === 'req' ? 'Requires: ' + need.join(', ') : s === 'today' ? 'Only one building each day' : 'You cannot afford this yet', 290)) { text(l, 400, yy, { c: 1, y: 1 }); yy += 17; } }
     const list = b.cost.map((v, i) => [v, i]).filter(v => v[0]); list.forEach(([v, r], i) => { const X = 400 + (i - (list.length - 1) / 2) * 80, p = A.sprite('RESOURCE', RES[r]); g.drawImage(p.c, X - p.w / 2, y + 262 - p.h); text(v, X, y + 265, { c: 1, small: 1, y: G.res[r] < v }); });
-    button('Okay', x + 44, y + 285, () => { const k = q.build; ui.ask = null; if (act({ t: 'build', k })) { ui.build = false; ui.fade = { k, t: clock }; } }, '', s !== 'ok'); button('Cancel', x + w - 140, y + 285, () => { ui.ask = null; }); return; }
+    button('Okay', x + 44, y + 285, () => { const k = q.build; ui.ask = null; const done = act({ t: 'build', k }); if (!ui) return; if (done) { ui.build = false; ui.fade = { k, t: clock }; } }, '', s !== 'ok'); button('Cancel', x + w - 140, y + 285, () => { ui.ask = null; }); return; }
   const lines = wrap(q.s, 290), hgt = 110 + lines.length * 17 + (q.pic ? 40 : 0), y = 300 - hgt / 2; panel(x, y, w, hgt); let yy = y + 34; for (const l of lines) { text(l, 400, yy, { c: 1 }); yy += 17; }
   if (q.fn) { button('Yes', x + 44, y + hgt - 52, () => { ui.ask = null; if (ui.k === 'msg') ui = null; q.fn(); }); button('No', x + w - 140, y + hgt - 52, () => { ui.ask = null; if (ui && ui.k === 'msg') ui = null; }); } else button('Okay', 352, y + hgt - 52, () => { ui.ask = null; if (ui.k === 'msg') { ui = null; if (q.then) q.then(); } });
 }
@@ -208,7 +208,7 @@ function drawRecruit() { // the original recruit window
   hits = []; const r = ui.rec, k = curUnit(G, r.dw), u = UNITS[k], x = 240, y = 140, max = Math.min(G.avail[r.dw] || 0, Math.floor(G.res[0] / u.cost)); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x - 14, y + 14, 321, 304); raw('RECRBKG', 0, x, y); r.n = Math.max(0, Math.min(max, r.n));
   text(`Recruit ${u.pl}`, x + 160, y + 25, { c: 1 }); drawUnit(k, x + 70, y + 130, 1, 'idle', clock); g.drawImage(A.sprite('RESOURCE', 6).c, x + 176, y + 74); text(u.cost, x + 204, y + 103, { c: 1, small: 1 }); text(`Available: ${G.avail[r.dw] || 0}`, x + 70, y + 145, { c: 1, small: 1 }); text('Number to buy:', x + 70, y + 163, { c: 1, small: 1 }); text(r.n, x + 167, y + 160, { c: 1 });
   let yy = y + 190; for (const l of wrap(u.role, 270, true)) { text(l, x + 160, yy, { c: 1, small: 1, y: 1 }); yy += 12; } text(`Attack ${u.a}   Damage ${u.lo === u.hi ? u.lo : u.lo + '-' + u.hi}   Total cost ${r.n * u.cost}`, x + 160, y + 222, { c: 1, small: 1 });
-  hit(x + 208, y + 154, 22, 13, () => r.n++); hit(x + 208, y + 168, 22, 13, () => r.n--); hit(x + 234, y + 155, 62, 26, () => { r.n = max; }); hit(x + 34, y + 249, 96, 25, () => { if (!r.n || act({ t: 'recruit', dw: r.dw, n: r.n })) ui.rec = null; }); hit(x + 187, y + 249, 96, 25, () => { ui.rec = null; });
+  hit(x + 208, y + 154, 22, 13, () => r.n++); hit(x + 208, y + 168, 22, 13, () => r.n--); hit(x + 234, y + 155, 62, 26, () => { r.n = max; }); hit(x + 34, y + 249, 96, 25, () => { if (r.n) act({ t: 'recruit', dw: r.dw, n: r.n }); ui.rec = null; }); hit(x + 187, y + 249, 96, 25, () => { ui.rec = null; });
 }
 function drawSite() {
   const st = G.sites[ui.i], s = st.s, x = 160, y = 70, w = 480, h = 420, cx = 400; panel(x, y, w, h); text(s ? `${s.n} ${s.n > 1 ? UNITS[s.u].pl : UNITS[s.u].name}` : 'Empty post', cx, y + 26, { c: 1, y: 1 }); if (!nearSite(G, ui.i)) text(HEROES[G.hid].name + ' is riding there' + (orders.length ? `: ${orders.length} order${orders.length > 1 ? 's' : ''} waiting` : '. You can already give orders'), cx, y + 43, { c: 1, small: 1 });
@@ -249,40 +249,54 @@ function drawEnd() {
   const b = best(); text(`Best on ${DIFFS[G.diff].name}: ${b.score || score()}`, 400, yy + 130, { c: 1, small: 1, y: 1 });
   if (win) { button('Fight on', 290, y + h - 54, () => { act({ t: 'endless' }); ui = null; audio.music(18); shout('Endless siege', 'How long can you hold?'); }, 'Keep playing. The waves never stop'); button('New Game', 414, y + h - 54, start); } else button('New Game', 352, y + h - 54, start);
 }
-function best() { let b = {}; try { b = JSON.parse(localStorage.getItem('h2td-best') || '{}'); } catch (e) {} return b[G.diff] || { day: G.day }; }
-function record() { try { const b = JSON.parse(localStorage.getItem('h2td-best') || '{}'), o = b[G.diff] || { day: 0 }; b[G.diff] = { score: Math.max(o.score || 0, score()), day: Math.max(o.day, G.day), won: o.won || G.over === 'win' || G.endless }; localStorage.setItem('h2td-best', JSON.stringify(b)); } catch (e) {} }
+function best() { let b = {}; try { b = JSON.parse(localStorage.getItem('h2td-best') || '{}') || {}; } catch (e) {} return b[G.diff] || { day: G.day }; }
+function record() { try { const b = JSON.parse(localStorage.getItem('h2td-best') || '{}') || {}, o = b[G.diff] || { day: 0 }; b[G.diff] = { score: Math.max(o.score || 0, score()), day: Math.max(o.day, G.day), won: o.won || G.over === 'win' || G.endless }; localStorage.setItem('h2td-best', JSON.stringify(b)); } catch (e) {} }
 
 // ---- flow ----
 const say = (s, fn, then) => { status = null; ui = { k: 'msg', ask: { s, fn, then } }; }, ask = (s, fn) => { ui.ask = { s, fn }; };
 // Windows open at once. If the hero is not there yet, orders wait and run when he arrives.
 let orders = [];
-const orderPlace = c => ['build', 'recruit', 'recruitAll'].includes(c.t) || (c.t === 'upgrade' && c.slot !== undefined) ? 'castle' : ['place', 'take', 'train', 'infuse', 'clear', 'upgrade'].includes(c.t) ? c.site : null;
+const orderPlace = c => c.t === 'visit' ? c.p : ['build', 'recruit', 'recruitAll'].includes(c.t) || (c.t === 'upgrade' && c.slot !== undefined) ? 'castle' : ['place', 'take', 'train', 'infuse', 'clear', 'upgrade'].includes(c.t) ? c.site : null;
 const isThere = p => p === 'castle' ? atGate(G) : nearSite(G, p);
-function act(c) {
-  const p = orderPlace(c); if (p !== null && !isThere(p)) { if (!G.hero.moving) command(G, p === 'castle' ? { t: 'ride', gate: true, then: 'castle' } : { t: 'ride', site: p, then: { site: p } }); if (c.t === 'build' && orders.some(o => o.t === 'build')) orders = orders.filter(o => o.t !== 'build'); if (orders.length < 8) orders.push(c); status = { s: 'Order given. It happens when the hero arrives.', t: clock }; audio.play('PICKUP02', .4); return false; }
-  if (c.t === 'ride') orders = []; const q = command(G, c); if (!q.ok && q.msg) status = { s: q.msg, t: clock }; drain(); return q.ok;
+const rideTo = p => { command(G, p === 'castle' ? { t: 'ride', gate: true, then: 'castle' } : { t: 'ride', site: p, then: { site: p } }); };
+function goTo(p) { // with orders still waiting elsewhere, the hero finishes those first
+  if (isThere(p) && !orders.length) return; if (orders.length) { if (!orders.some(o => orderPlace(o) === p)) orders.push({ t: 'visit', p }); if (!G.hero.moving) rideTo(orderPlace(orders[0])); } else rideTo(p);
 }
-function runOrders() { const go = orders.filter(o => isThere(orderPlace(o))); orders = []; for (const c of go) { const q = command(G, c); if (!q.ok && q.msg) status = { s: q.msg, t: clock }; else if (c.t === 'build' && ui && ui.k === 'castle') { ui.build = false; ui.fade = { k: c.k, t: clock }; } } }
+function act(c) {
+  const p = orderPlace(c);
+  if (p !== null && (!isThere(p) || orders.length)) {
+    if (orders.length >= 14) { status = { s: 'Too many orders are waiting.', t: clock }; return false; }
+    if (c.t === 'build') orders = orders.filter(o => o.t !== 'build'); if (c.slot !== undefined && G.hero.army[c.slot]) c = { ...c, u: G.hero.army[c.slot].u };
+    orders.push(c); if (!G.hero.moving) rideTo(orderPlace(orders[0])); status = { s: 'Order given. It happens when the hero arrives.', t: clock }; audio.play('PICKUP02', .4); return false;
+  }
+  if (c.t === 'ride' && orders.length) { orders = []; status = { s: 'New destination. The waiting orders were cancelled.', t: clock }; }
+  const q = command(G, c); if (!q.ok && q.msg) status = { s: q.msg, t: clock }; drain(); return q.ok;
+}
+function runOrders() {
+  const go = orders.filter(o => isThere(orderPlace(o))); orders = orders.filter(o => !go.includes(o));
+  for (const c of go) { if (c.t === 'visit') continue; if (c.u) { c.slot = G.hero.army.findIndex(s => s && s.u === c.u); if (c.slot < 0) continue; } const q = command(G, c); if (!q.ok && q.msg) status = { s: q.msg, t: clock }; else if (c.t === 'build' && ui && ui.k === 'castle') { ui.build = false; ui.fade = { k: c.k, t: clock }; } }
+  if (orders.length) rideTo(orderPlace(orders[0]));
+}
 let escAt = 0; function closeUi() { ui = null; escAt = clock; tune(); }
 function tune() { if (ui && ui.k === 'castle') audio.music(8); else audio.music(G.enemies.some(e => !e.dead) || G.spawns.length ? 2 + G.day % 3 : 18); }
-function goCastle() { if (!atGate(G)) act({ t: 'ride', gate: true, then: 'castle' }); openCastle(); }
-function openSite(i) { if (!nearSite(G, i)) act({ t: 'ride', site: i, then: { site: i } }); ui = { k: 'site', i }; }
+function goCastle() { goTo('castle'); openCastle(); }
+function openSite(i) { goTo(i); ui = { k: 'site', i }; }
 function openCastle() { ui = { k: 'castle' }; audio.music(8); }
 function callWave() { if (!G.final) act({ t: 'callWave' }); }
 function help() { say('Hold the castle for three weeks against three hordes. A new wave marches whenever the clock runs out.\n \nYour hero does the work. Click the castle to build and recruit, or a stone post to station a stack. Give orders right away: they happen when he arrives. Space pauses.\n \nGet archers first, then the Mage Guild. Summon an elemental, defeat it, and infuse your posts with its power. Each element beats one other, and two on one post make something new.'); }
 function start() { setup(diff); ui = { k: 'diff' }; }
 function setup(d) { diff = d; try { localStorage.setItem('h2td-diff', d); } catch (e) {} G = newGame((Math.random() * 1e9) | 0, d, heroPick); reset(); }
 function reset() { fx = []; orders = []; ui = null; paused = false; aim = null; banner = null; acc = 0; shake = flash = 0; audio.music(18); }
-function saveGame() { try { if (G && !G.over && (G.t > 5)) { const ev = G.ev; G.ev = []; localStorage.setItem('h2td-save', JSON.stringify(G)); G.ev = ev; } } catch (e) {} }
+function saveGame() { try { if (G && !G.over && (G.t > 1)) { const ev = G.ev; G.ev = []; G.orders = orders; G.speed = speed; localStorage.setItem('h2td-save', JSON.stringify(G)); G.ev = ev; } } catch (e) {} }
 function dropSave() { try { localStorage.removeItem('h2td-save'); } catch (e) {} }
-function savedGame() { try { const s = JSON.parse(localStorage.getItem('h2td-save') || 'null'); return s && s.v === 5 ? s : null; } catch (e) { return null; } }
+function savedGame() { try { const s = JSON.parse(localStorage.getItem('h2td-save') || 'null'); return s && s.v === 6 && HEROES[s.hid] && DIFFS[s.diff] && s.hero && s.sites ? s : null; } catch (e) { return null; } }
 let heroPick = 'gallant'; try { heroPick = localStorage.getItem('h2td-hero') || 'gallant'; } catch (e) {}
 function drawDiff() {
   hits = []; const sv = ui.sv === undefined ? (ui.sv = savedGame()) : ui.sv, x = 120, y = 44, w = 560, h = sv ? 490 : 446; panel(x, y, w, h); text('Choose your hero', 400, y + 30, { c: 1, y: 1 });
   Object.keys(HEROES).forEach((k, i) => { const H0 = HEROES[k], X = x + 38 + i * 126, Y = y + 54, on = k === heroPick; g.fillStyle = on ? '#fff0a0' : '#8a6a30'; g.fillRect(X - 2, Y - 2, 105, 97); raw('PORT000' + H0.port, 0, X, Y); if (!on) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(X, Y, 101, 93); } text(H0.name, X + 50, Y + 100, { c: 1, small: 1, y: on }); let yy = Y + 114; for (const l of wrap(H0.txt, 112, true)) { text(l, X + 50, yy, { c: 1, small: 1 }); yy += 11; } hit(X - 2, Y - 2, 105, 97, () => { heroPick = k; try { localStorage.setItem('h2td-hero', k); } catch (e) {} audio.play('PICKUP01', .5); }); });
   text('Choose a difficulty to begin', 400, y + 226, { c: 1, y: 1 }); const D = { easy: 'Weaker, slower waves, and the clock stops while a window is open.', normal: 'The clock never waits. You will need elements by week 2.', hard: 'Tougher and faster, with less time between waves.' };
   Object.keys(D).forEach((k, i) => { const Y = y + 254 + i * 48; button(DIFFS[k].name, x + 70, Y, () => { const go = () => { dropSave(); setup(k); help(); }; if (sv) ui.ask = { s: 'Start a new game? Your saved game will be lost.', fn: go }; else go(); }); let yy = Y + 2; for (const l of wrap(D[k], 300, true)) { text(l, x + 184, yy, { small: 1, y: k === diff }); yy += 12; } });
-  if (sv) { button('Continue', x + 70, y + 402, () => { G = sv; G.ev = []; diff = G.diff; reset(); shout(`Week ${week(G.day)}, Day ${dow(G.day)}`, 'Welcome back'); }); text(`${HEROES[sv.hid].name}, ${DIFFS[sv.diff].name}: week ${week(sv.day)}, day ${dow(sv.day)}`, x + 184, y + 408, { small: 1, y: 1 }); }
+  if (sv) { button('Continue', x + 70, y + 402, () => { G = sv; G.ev = []; diff = G.diff; reset(); orders = G.orders || []; speed = G.speed || 1; if (orders.length && !G.hero.moving) rideTo(orderPlace(orders[0])); shout(`Week ${week(G.day)}, Day ${dow(G.day)}`, 'Welcome back'); }); text(`${HEROES[sv.hid].name}, ${DIFFS[sv.diff].name}: week ${week(sv.day)}, day ${dow(sv.day)}`, x + 184, y + 408, { small: 1, y: 1 }); }
 }
 function dmgText(e) { // merge hits on the same enemy into one rising number
   const o = fx.find(f => f.k === 'txt' && f.id === e.id && f.t < .45); if (o) { o.n += e.lost; o.s = '-' + o.n; o.t = Math.min(o.t, .12); o.x = e.x; return; } fx.push({ k: 'txt', id: e.id, n: e.lost, s: '-' + e.lost, x: e.x + (e.id % 3 - 1) * 9, y: e.y - 26, t: 0, d: .9 }); }
@@ -297,7 +311,7 @@ function drain() {
     case 'loot': audio.play('PICKUP0' + (1 + (Math.random() * 7 | 0))); fx.push({ k: 'txt', s: `+${e.n} ${RESN[e.k].toLowerCase()}`, x: px(e.x), y: py(e.y), t: 0, d: 1.6, y2: 1 }); break;
     case 'trained': audio.play('GOODMRLE', .7); break; case 'built': case 'upgraded': audio.play('BUILDTWN'); if (e.k === 'mage') once('mage', 'The Mage Guild is ready. Press M to summon your first elemental.'); break; case 'recruit': audio.play(SND[e.u] + 'MOVE'); break; case 'place': audio.play(SND[e.u] + 'ATTK', .7); break;
     case 'level': audio.play('NWHEROLV'); status = { s: `${HEROES[G.hid].name} gained a level! Click the portrait or press L.`, t: clock }; break;
-    case 'wave': audio.play('PREBATTL'); tune(); shout(`${e.w.pl} attack!`, [e.w.el ? EL[e.w.el].name + ' element' : '', e.w.trait || ''].filter(Boolean).join('.  ')); break;
+    case 'wave': audio.play('PREBATTL'); tune(); shout(`${e.w.pl} attack!`, [e.w.el ? EL[e.w.el].name + (e.w.el2 ? ' and ' + EL[e.w.el2].name : ' element') : '', e.w.trait || ''].filter(Boolean).join('.  ')); break;
     case 'early': fx.push({ k: 'txt', s: `+${e.g} gold`, x: 700, y: 400, t: 0, d: 1.6, y2: 1 }); status = { s: `Wave called early. +${e.g} gold.`, t: clock }; break;
     case 'day': tune(); saveGame(); break;
     case 'week': saveGame(); if (G.day <= LAST_DAY) { if (!audio.files[20]) tune(); else audio.music(20, true, 18); shout(`Week ${week(G.day)}: the ${HORDES[G.order[week(G.day) - 1]].name}`, 'Your dwellings have new creatures to recruit'); } break;
@@ -335,7 +349,7 @@ function frame(now) {
   requestAnimationFrame(frame); tick(Math.min(.1, (now - last) / 1000 || 0)); last = now;
 }
 function tick(dt) {
-  clock += dt; const modal = ui && (['menu', 'msg', 'diff', 'level'].includes(ui.k) || ui.ask && ui.k !== 'castle'), hold = modal || paused || G.over || (ui && G.diff === 'easy');
+  clock += dt; const modal = ui && (['menu', 'msg', 'diff', 'level'].includes(ui.k) || ui.ask && ui.k !== 'castle'), hold = modal || paused || G.over || (ui && G.diff === 'easy' && !G.hero.moving);
   if (!hold) { acc += dt * speed; let n = 0; while (acc >= STEP && n++ < 14) { step(G); acc -= STEP; if (G.ev.length) drain(); if (G.over) break; } if (n >= 14) acc = 0; if ((tick.s = (tick.s || 0) + dt) > 10) { tick.s = 0; saveGame(); } } else if (G.ev.length) drain();
   if (!hold && G.hero.moving && !ui) { tick.h = (tick.h || 0) + dt; if (tick.h > .32) { tick.h = 0; audio.play('WSND0' + (Math.random() * 3 | 0), .6); } }
   if (!hold && !G.final && G.timer < 5 && Math.ceil(G.timer) !== tick.c) { tick.c = Math.ceil(G.timer); audio.play('PICKUP01', .25); }
@@ -345,7 +359,7 @@ function draw() {
   hits = []; g.setTransform(SCALE, 0, 0, SCALE, 0, 0); g.imageSmoothingEnabled = false; drawPanel(); g.save(); if (shake > 0 && !ui) { g.beginPath(); g.rect(MX, MY, MW * TILE, MH * TILE); g.clip(); g.translate(Math.round(Math.sin(clock * 90) * Math.min(4, shake * 8)), Math.round(Math.cos(clock * 71) * Math.min(3, shake * 6))); } drawMap(); g.restore(); if (flash > 0) { g.fillStyle = `rgba(255,250,220,${Math.min(.55, flash)})`; g.fillRect(MX, MY, MW * TILE, MH * TILE); } if (!G.over) drawOverlay();
   if (status && clock - status.t < 3.5 && !ui) { const w = textW(status.s, true) + 24; g.fillStyle = '#c8a040'; g.fillRect(399 - w / 2, 487, w + 2, 22); g.fillStyle = '#2a1608'; g.fillRect(400 - w / 2, 488, w, 20); text(status.s, 400, 493, { c: 1, small: 1 }); }
   if (G.over) drawEnd(); else if (ui) { if (ui.k !== 'msg') hits = []; if (ui.k === 'castle') { drawCastle(); if (ui.rec) drawRecruit(); } else if (ui.k === 'site') drawSite(); else if (ui.k === 'mage') drawMage(); else if (ui.k === 'level') drawLevel(); else if (ui.k === 'menu') drawMenu(); else if (ui.k === 'diff') drawDiff(); if (ui && ui.ask) drawAsk(); if (ui && status && clock - status.t < 2.5) { const w = textW(status.s) + 60; g.fillStyle = '#c8a040'; g.fillRect(399 - w / 2, 557, w + 2, 26); g.fillStyle = '#2a1608'; g.fillRect(400 - w / 2, 558, w, 24); text(status.s, 400, 562, { c: 1 }); } }
-  if (paused && ui && !G.over) { g.fillStyle = 'rgba(20,8,0,.85)'; g.fillRect(330, 20, 140, 22); text('PAUSED', 400, 23, { c: 1, y: 1 }); }
+  if (paused && ui && !G.over) { g.fillStyle = 'rgba(20,8,0,.85)'; g.fillRect(330, 566, 140, 22); text('PAUSED', 400, 569, { c: 1, y: 1 }); }
   // tooltip
   const t = [...hits].reverse().find(q => mouse.x >= q.x && mouse.y >= q.y && mouse.x < q.x + q.w && mouse.y < q.y + q.h && (!q.icn || opaque(q))); let tip = t && t.tip, onMap = !ui && !G.over && !t && !aim && mouse.x >= MX && mouse.x < MX + MW * TILE && mouse.y >= MY && mouse.y < MY + MH * TILE; hover = onMap ? mapAt(mouse.x - MX, mouse.y - MY) : null;
   if (hover) tip = hover.site !== undefined ? (G.sites[hover.site].s ? `${G.sites[hover.site].s.n} ${UNITS[G.sites[hover.site].s.u].pl}: click to visit` : 'Empty post: click to ride here') : hover.castle ? `Castle, ${Math.ceil(G.hp)}/${G.hpMax} hit points: click to enter` : hover.loot ? `${hover.loot.n} ${RESN[hover.loot.k].toLowerCase()}: click to collect` : hover.enemy ? `${hover.enemy.n} ${hover.enemy.n > 1 ? FOES[hover.enemy.m].pl : FOES[hover.enemy.m].name}, ${hover.enemy.hp} hp each.${hover.enemy.el ? ' ' + EL[hover.enemy.el].name + '.' : ''}${FOES[hover.enemy.m].trait ? ' ' + FOES[hover.enemy.m].trait + '.' : ''}` : null;
@@ -360,7 +374,7 @@ function mapAt(x, y) {
   const e = G.enemies.find(e => !e.dead && Math.abs(x - e.x) < 16 && y > e.y - 60 && y < e.y + 14); if (e) return { enemy: e, x: tx, y: ty }; return passable(tx, ty) ? { x: tx, y: ty } : {};
 }
 function click(ev) {
-  const q = [...hits].reverse().find(q => q.fn && mouse.x >= q.x && mouse.y >= q.y && mouse.x < q.x + q.w && mouse.y < q.y + q.h && (!q.icn || opaque(q))); if (q) return q.fn(ev);
+  const q = [...hits].reverse().find(q => q.fn && mouse.x >= q.x && mouse.y >= q.y && mouse.x < q.x + q.w && mouse.y < q.y + q.h && (!q.icn || opaque(q))); if (q) { hits = []; return q.fn(ev); } // the buttons are gone until the next frame is drawn
   if (ui || G.over) return; if (aim) { if (mouse.x < 784) { const k = aim; if (act({ t: 'cast', k, x: mouse.x - MX, y: mouse.y - MY })) aim = null; } else aim = null; return; } const h = mouse.x >= MX && mouse.x < MX + MW * TILE && mouse.y >= MY && mouse.y < MY + MH * TILE ? mapAt(mouse.x - MX, mouse.y - MY) : null; if (!h) return;
   if (h.site !== undefined) { openSite(h.site); } else if (h.castle) goCastle(); else if (h.x !== undefined) act({ t: 'ride', x: h.x, y: h.y });
 }
@@ -370,13 +384,13 @@ function boot(agg, files) {
   const pos = e => { const r = cv.getBoundingClientRect(); mouse.x = (e.clientX - r.left) / r.width * W; mouse.y = (e.clientY - r.top) / r.height * H; };
   cv.onpointermove = pos; cv.onpointerdown = e => { pos(e); press = { x: mouse.x, y: mouse.y }; }; cv.onpointerup = e => { pos(e); const p = press; press = null; if (p && e.button === 0 && Math.hypot(p.x - mouse.x, p.y - mouse.y) < 12) click(e); }; cv.oncontextmenu = e => { e.preventDefault(); if (aim) aim = null; else if (ui && !['msg', 'diff'].includes(ui.k)) back(); };
   addEventListener('keydown', e => {
-    const k = e.key.toLowerCase(); if (e.repeat || e.ctrlKey || e.metaKey) return; const num = +k >= 1 && +k <= 5 ? +k : 0;
+    hits = []; const k = e.key.toLowerCase(); if (e.repeat || e.ctrlKey || e.metaKey) return; const num = +k >= 1 && +k <= 5 ? +k : 0;
     if (k === 'escape') { if (aim) aim = null; else if (ui && ui.k === 'diff') ui.ask = null; else if (ui) back(); else if (clock - escAt > .35) ui = { k: 'menu' }; }
     else if (k === 'enter' && ui && ui.k === 'msg' && !ui.ask.fn) ui = null;
     else if (G.over) return;
     else if (k === ' ') { e.preventDefault(); if (!ui || ['castle', 'site', 'mage'].includes(ui.k)) paused = !paused; }
     else if (!ui) { if (num) pickSpell(Object.keys(SPELLS)[num - 1]); else if (k === 'e') callWave(); else if (k === 'c') goCastle(); else if (k === 'm') openMage(); else if (k === 's') speed = speed % 3 + 1; else if (k === 'l' && G.hero.pending) ui = { k: 'level' }; }
-    else if (ui.k === 'site') { const i = ui.i; if (num && G.hero.army[num - 1]) act({ t: 'place', site: i, slot: num - 1 }); else if (k === 't') act({ t: 'train', site: i }); else if (k === 'u') act({ t: 'upgrade', site: i }); else if (k === 'p') act({ t: 'take', site: i }); }
+    else if (ui.k === 'site' && !ui.ask) { const i = ui.i; if (num && G.hero.army[num - 1]) { const a = G.hero.army[num - 1], s = G.sites[i].s, go = () => act({ t: 'place', site: i, slot: num - 1 }); if (s && s.u !== a.u) ask(`Swap ${s.n} ${UNITS[s.u].pl} for ${a.n} ${UNITS[a.u].pl}?`, go); else go(); } else if (k === 't') act({ t: 'train', site: i }); else if (k === 'u') act({ t: 'upgrade', site: i }); else if (k === 'p') act({ t: 'take', site: i }); }
     else if (ui.k === 'castle' && !ui.ask && !ui.rec) { if (k === 'r') act({ t: 'recruitAll' }); else if (k === 'b') ui.build = !ui.build; }
     else if (ui.k === 'level' && num && G.hero.pending && G.hero.pending.opts[num - 1]) { if (act({ t: 'learn', k: G.hero.pending.opts[num - 1] })) ui = null; }
     else if (ui.k === 'mage' && k === 'm') closeUi();

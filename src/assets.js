@@ -28,7 +28,7 @@ class Agg {
   }
   // opts.mirror flips; opts.remap is a 256-entry colour table; opts.font recolours text
   sprite(name, idx, opts) {
-    const key = name + idx + (opts ? (opts.mirror ? 'm' : '') + (opts.key || '') : '');
+    const key = name + ':' + idx + (opts ? (opts.mirror ? 'm' : '') + (opts.key || '') : '');
     let s = this.sprCache.get(key); if (s) return s;
     const h = this.icn(name)[idx];
     if (!h || !h.w || !h.h) { s = { x: 0, y: 0, w: 0, h: 0, c: null }; this.sprCache.set(key, s); return s; }
@@ -54,7 +54,7 @@ class Agg {
     s = { x: ox, y: h.y, w: h.w, h: h.h, c: out }; this.sprCache.set(key, s); return s;
   }
   til(name, idx, shape) {
-    const key = name + idx + '_' + (shape | 0); let c = this.tilCache.get(key); if (c) return c;
+    const key = name + ':' + idx + '_' + (shape | 0); let c = this.tilCache.get(key); if (c) return c;
     const d = this.raw(name + '.TIL'), v = new DataView(d.buffer, d.byteOffset, d.length), w = v.getUint16(2, true), h = v.getUint16(4, true);
     c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), img = g.createImageData(w, h), px = new Uint32Array(img.data.buffer), o = 6 + idx * w * h;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px[y * w + x] = this.pal[d[o + ((shape & 1) ? h - 1 - y : y) * w + ((shape & 2) ? w - 1 - x : x)]];
