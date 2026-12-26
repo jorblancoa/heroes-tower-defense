@@ -5,6 +5,7 @@ const FULL=['hut','archery','mage','well','market','tavern','smith','archery2','
 const PLANS={
  full:{b:FULL,el:true,spell:true,train:true},
  stack:{b:FULL,el:true,spell:true,train:true,stack:true},
+ rich:{b:['hut','archery','well','market','mage','archery2','statue','tavern','smith','armory','lturret','joust','rturret','fort','cathedral','smith2','armory2','joust2','cathedral2','moat','farm'],el:true,spell:true,train:true},
  knights:{b:['hut','archery','mage','well','smith','tavern','armory','joust','cathedral','market','archery2','statue','cathedral2','smith2','joust2','armory2','lturret','rturret','fort','moat','farm'],el:true,spell:true,train:true,save:['armory','joust','cathedral','cathedral2']},
  noelem:{b:FULL.filter(x=>x!=='mage'),train:true},
  nospell:{b:FULL,el:true,train:true},

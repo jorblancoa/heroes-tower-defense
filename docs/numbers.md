@@ -8,20 +8,20 @@ Generated from `src/sim.js` by `node test/gen_numbers.js`. Do not edit by hand.
 | id | attack | defense | damage | gold | weekly growth | dwelling | reach | most per post | speed | cd | special |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | peasant | 1 | 1 | 1-1 | 20 | 12 | hut | 62 | 30 | 80 | 1.1 | mul 1.4, tax 2 |
-| archer | 5 | 3 | 2-3 | 150 | 8 | archery | 175 (arrows) | 12 |  | 2.4 | mul 2.5, ap true |
-| ranger | 5 | 3 | 2-3 | 200 | 8 | archery | 135 (arrows) | 12 |  | 1.4 | mul 0.85, air 2, shots 2 |
-| pikeman | 5 | 9 | 3-4 | 200 | 5 | smith | 80 | 10 | 95 | 1.2 | mul 1.5, pierce 3, slow 0.5 |
-| vpikeman | 5 | 9 | 3-4 | 250 | 5 | smith | 86 | 10 | 115 | 1 | mul 1.5, pierce 4, slow 0.6 |
-| swordsman | 7 | 9 | 4-6 | 250 | 4 | armory | 62 | 8 | 95 | 1.1 | mul 3.7, block 2, hold 2.5 |
-| mswordsman | 7 | 9 | 4-6 | 300 | 4 | armory | 66 | 8 | 115 | 0.9 | mul 3.7, block 3, hold 3 |
-| cavalry | 10 | 9 | 5-10 | 300 | 3 | joust | 92 | 7 | 190 | 1.4 | mul 3.9, charge 0.8 |
-| champion | 10 | 9 | 5-10 | 375 | 3 | joust | 104 | 7 | 230 | 1.15 | mul 3.9, charge 1 |
-| paladin | 11 | 12 | 10-20 | 600 | 2 | cathedral | 72 | 5 | 110 | 1.3 | mul 2.8, shots 2, aura 0.15 |
+| archer | 5 | 3 | 2-3 | 150 | 8 | archery | 175 (arrows) | 12 |  | 2.4 | mul 2.2, ap true |
+| ranger | 5 | 3 | 2-3 | 200 | 8 | archery | 135 (arrows) | 12 |  | 1.4 | mul 0.75, air 2, shots 2 |
+| pikeman | 5 | 9 | 3-4 | 200 | 5 | smith | 80 | 10 | 95 | 1.2 | mul 2.03, pierce 3, slow 0.5 |
+| vpikeman | 5 | 9 | 3-4 | 250 | 5 | smith | 86 | 10 | 115 | 1 | mul 2.03, pierce 4, slow 0.6 |
+| swordsman | 7 | 9 | 4-6 | 250 | 4 | armory | 62 | 8 | 95 | 1.1 | mul 5, block 2, hold 2.5 |
+| mswordsman | 7 | 9 | 4-6 | 300 | 4 | armory | 66 | 8 | 115 | 0.9 | mul 5, block 3, hold 3 |
+| cavalry | 10 | 9 | 5-10 | 300 | 3 | joust | 92 | 7 | 190 | 1.4 | mul 5.27, charge 0.8 |
+| champion | 10 | 9 | 5-10 | 375 | 3 | joust | 104 | 7 | 230 | 1.15 | mul 5.27, charge 1 |
+| paladin | 11 | 12 | 10-20 | 600 | 2 | cathedral | 72 | 5 | 110 | 1.3 | mul 3.78, shots 2, aura 0.15 |
 | felem | 8 | 6 | 4-6 | 0 | 0 |  | 140 |  | 85 | 1.1 | mul 1.5 |
 | welem | 6 | 8 | 3-7 | 0 | 0 |  | 140 |  | 85 | 1.1 | mul 1.5 |
 | eelem | 8 | 8 | 4-5 | 0 | 0 |  | 140 |  | 75 | 1.1 | mul 1.5 |
 | aelem | 7 | 7 | 2-8 | 0 | 0 |  | 140 |  | 110 | 1 | mul 1.5 |
-| crusader | 11 | 12 | 10-20 | 1000 | 2 | cathedral | 78 | 5 | 130 | 1.05 | mul 3.1, shots 2, aura 0.25 |
+| crusader | 11 | 12 | 10-20 | 1000 | 2 | cathedral | 78 | 5 | 130 | 1.05 | mul 4.19, shots 2, aura 0.25 |
 
 ## Buildings
 Cost is gold/wood/ore/crystal.
