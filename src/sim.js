@@ -40,8 +40,8 @@ const BUILDINGS = {
   armory2:   { name: 'Upg. Armory', cost: [2000,5,5,0], req: ['armory','smith2'], upg: 'armory', txt: 'The Upg. Armory provides Master Swordsmen.' },
   joust:     { name: 'Jousting Arena', cost: [2000,12,0,0], req: ['smith','armory'], dwell: 'cavalry', txt: 'The Jousting Arena provides Cavalry.' },
   joust2:    { name: 'Upg. Jousting Arena', cost: [2000,8,0,0], req: ['joust','smith2'], upg: 'joust', txt: 'The Upg. Jousting Arena provides Champions.' },
-  cathedral: { name: 'Cathedral', cost: [3000,12,0,8], req: ['smith','armory'], dwell: 'paladin', txt: 'The Cathedral provides Paladins.' },
-  cathedral2:{ name: 'Upg. Cathedral', cost: [3000,8,0,8], req: ['cathedral'], upg: 'cathedral', txt: 'The Upg. Cathedral provides Crusaders.' },
+  cathedral: { name: 'Cathedral', cost: [2200,10,0,6], req: ['smith','armory'], dwell: 'paladin', txt: 'The Cathedral provides Paladins.' },
+  cathedral2:{ name: 'Upg. Cathedral', cost: [2000,5,0,6], req: ['cathedral'], upg: 'cathedral', txt: 'The Upg. Cathedral provides Crusaders.' },
   mage:      { name: 'Mage Guild', cost: [1000,5,5,0], req: [], txt: 'The Mage Guild lets you challenge the elementals. Defeat one and it joins you.' },
   market:    { name: 'Marketplace', cost: [750,5,0,0], req: [], txt: 'The Marketplace pays 8% interest on your unspent gold each day, up to 800.' },
   farm:      { name: 'Farm', cost: [1000,0,0,0], req: ['hut'], txt: 'The Farm adds 8 Peasants to the weekly growth.' },
@@ -130,7 +130,7 @@ function income(G) { let tax = 0; for (const s of [...G.sites.map(q => q.s), ...
 // Overall pace. Raise ATTACK_PACE to make your stacks strike faster, MOVE_PACE to make them run faster.
 const ATTACK_PACE = 1.7, MOVE_PACE = 1.45;
 const TRAIN = [600, 1200, 2400], TRAIN_SPEED = .25, TRAIN_RANGE = .08; // each level of a post: cost, faster attacks, longer reach
-const DIFFS = { easy: { name: 'Easy', hp: .56, spd: .88, gap: 45 }, normal: { name: 'Normal', hp: 1, spd: 1, gap: 32 }, hard: { name: 'Hard', hp: 1.03, spd: 1.05, gap: 24 } };
+const DIFFS = { easy: { name: 'Easy', hp: .52, spd: .88, gap: 45 }, normal: { name: 'Normal', hp: 1, spd: 1, gap: 32 }, hard: { name: 'Hard', hp: 1.12, spd: 1.05, gap: 24 } };
 
 // ---- elements ----
 const ELEMENTS = ['fire', 'water', 'earth', 'air'];

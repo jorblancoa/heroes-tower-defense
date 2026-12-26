@@ -39,8 +39,8 @@ Cost is gold/wood/ore/crystal.
 | armory2 | Upg. Armory | 2000/5/5/0 | armory, smith2 |
 | joust | Jousting Arena | 2000/12/0/0 | smith, armory |
 | joust2 | Upg. Jousting Arena | 2000/8/0/0 | joust, smith2 |
-| cathedral | Cathedral | 3000/12/0/8 | smith, armory |
-| cathedral2 | Upg. Cathedral | 3000/8/0/8 | cathedral |
+| cathedral | Cathedral | 2200/10/0/6 | smith, armory |
+| cathedral2 | Upg. Cathedral | 2000/5/0/6 | cathedral |
 | mage | Mage Guild | 1000/5/5/0 |  |
 | market | Marketplace | 750/5/0/0 |  |
 | farm | Farm | 1000/0/0/0 | hut |

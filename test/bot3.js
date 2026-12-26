@@ -6,7 +6,7 @@ const PLANS={
  full:{b:FULL,el:true,spell:true,train:true},
  stack:{b:FULL,el:true,spell:true,train:true,stack:true},
  rich:{b:['hut','archery','well','market','mage','archery2','statue','tavern','smith','armory','lturret','joust','rturret','fort','cathedral','smith2','armory2','joust2','cathedral2','moat','farm'],el:true,spell:true,train:true},
- knights:{b:['hut','archery','mage','well','smith','tavern','armory','joust','cathedral','market','archery2','statue','cathedral2','smith2','joust2','armory2','lturret','rturret','fort','moat','farm'],el:true,spell:true,train:true,save:['armory','joust','cathedral','cathedral2']},
+ knights:{b:['hut','archery','mage','well','smith','tavern','armory','joust','cathedral','market','archery2','statue','cathedral2','smith2','joust2','armory2','lturret','rturret','fort','moat','farm'],el:true,spell:true,train:true,save:['armory','cathedral','cathedral2']},
  noelem:{b:FULL.filter(x=>x!=='mage'),train:true},
  nospell:{b:FULL,el:true,train:true},
  onlyel:{b:FULL,el:true,spell:true},
@@ -29,7 +29,8 @@ function play(name,seed,diff,opt={}){const P=PLANS[name],G=S.newGame(seed,diff),
   if(G.hero.moving)continue;const h=G.hero,near=i=>S.nearSite(G,i);
   // castle work. A plan can save gold for an expensive building
   const goal=P.save&&P.save.find(b=>!G.built[b]&&S.BUILDINGS[b].req.every(q=>G.built[q])),keep=goal?S.BUILDINGS[goal].cost[0]:0,gold=()=>G.res[0]-keep;
-  const want=goal&&S.buildStatus(G,goal)==='ok'?goal:P.b.find(b=>S.buildStatus(G,b)==='ok'&&(!goal||gold()>=S.BUILDINGS[b].cost[0])),dws=['cathedral','joust','armory','smith','archery','hut'].filter(d=>G.built[d]&&(!P.u||P.u.includes(d)));
+  const want=goal&&S.buildStatus(G,goal)==='ok'?goal:P.b.find(b=>S.buildStatus(G,b)==='ok'&&(!goal||gold()>=S.BUILDINGS[b].cost[0])),dws=['cathedral','joust','armory','smith','archery','hut'].filter(d=>G.built[d]&&(!P.u||P.u.includes(d)));if(P.save)dws.sort((a,b)=>(b==='archery')-(a==='archery')); // flyers: never without Archers
+
   const canBuy=dws.some(d=>G.avail[d]&&gold()>=S.UNITS[S.curUnit(G,d)].cost*Math.min(3,G.avail[d]))&&h.army.some(a=>!a);
   if(want||canBuy){if(!S.atGate(G)){C({t:'ride',gate:true});continue;}if(want)C({t:'build',k:want});for(const d of dws){const u=S.curUnit(G,d),n=Math.min(G.avail[d]||0,Math.floor(gold()/S.UNITS[u].cost));if(n>0){const ks=S.kindsOf(G,d);if(ks.length>1){const c=k=>[...G.sites.map(q=>q.s),...h.army].reduce((a,q)=>a+(q&&q.u===k?q.n:0),0);C({t:'recruit',dw:d,n:Math.min(n,Math.floor(gold()/S.UNITS[ks[1]].cost)),u:c(ks[0])<=c(ks[1])?ks[0]:ks[1]});}else C({t:'recruit',dw:d,n});}}}
   const sl=h.army.findIndex(Boolean);
@@ -37,7 +38,7 @@ function play(name,seed,diff,opt={}){const P=PLANS[name],G=S.newGame(seed,diff),
    if(!near(site)){C({t:'ride',site});continue;}const had=G.sites[site].s;const r=C({t:'place',site,slot:sl});if(!r.ok){h.army[sl]=null;}else if(had&&had.u!==u&&h.army[sl]&&h.army[sl].u===had.u)h.army[sl]=null;continue;}
   // improve posts
   const reserve=(G.day<6?400:900)+keep;let job=null;
-  if(P.el){const have=S.ELEMENTS.filter(e=>G.el[e]);for(const i of ORDER){const st=G.sites[i];if(!st.s||st.els.length>1||!have.length)continue;const k=have.filter(e=>!st.els.includes(e)).sort((a,b)=>G.sites.filter(s=>s.els.includes(a)).length-G.sites.filter(s=>s.els.includes(b)).length)[0];if(k&&G.res[0]>=S.INFUSE_COST[st.els.length]+reserve){job={site:i,c:{t:'infuse',site:i,k}};break;}}}
+  if(P.el){const have=S.ELEMENTS.filter(e=>G.el[e]);for(const i of ORDER){const st=G.sites[i];if(!st.s||st.els.length>1||!have.length)continue;const k=have.filter(e=>!st.els.includes(e)).sort((a,b)=>G.sites.filter(s=>s.els.includes(a)).length-G.sites.filter(s=>s.els.includes(b)).length)[0];if(k&&G.res[0]>=S.INFUSE_COST[st.els.length]+reserve-keep){job={site:i,c:{t:'infuse',site:i,k}};break;}}}
   if(!job)for(const i of ORDER){const s=G.sites[i].s;if(s){const c=S.upgradeCost(G,s);if(c!==null&&c<=G.res[0]-reserve){job={site:i,c:{t:'upgrade',site:i}};break;}}}
   if(!job&&P.train)for(let l=0;l<3&&!job;l++)for(const i of ORDER)if(G.sites[i].s&&G.sites[i].lvl===l&&G.res[0]>=S.TRAIN[l]+reserve){job={site:i,c:{t:'train',site:i}};break;}
   if(job){if(near(job.site))C(job.c);else C({t:'ride',site:job.site});continue;}
