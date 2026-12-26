@@ -1,6 +1,10 @@
 # Changelog
 Versions are MAJOR.MINOR.PATCH: a new kind of game, new features, fixes only.
 
+## 3.1.2
+- A paused game now says so in large letters on the map. Click the message or press Space to continue
+- Orders given while paused say that the game is paused, instead of waiting for a hero who cannot move
+
 ## 3.1.1
 - The game is now called Heroes Tower Defense
 - Readme and license
