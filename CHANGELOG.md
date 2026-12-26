@@ -2,7 +2,7 @@
 Versions are MAJOR.MINOR.PATCH: a new kind of game, new features, fixes only.
 
 ## 4.1.0
-- Kills pay much more gold, and gold on the map pays less, so your income depends on fighting and not on luck
+- You start with 1500 gold instead of 2500, kills pay much more, and gold on the map pays less, so your income depends on fighting and not on luck
 - Gold from kills is shown larger, with a coin. The side panel shows how much you got from kills today, and the next wave says what each stack pays
 - Halflings no longer jump to the side when they die or attack the castle
 
