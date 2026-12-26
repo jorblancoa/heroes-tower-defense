@@ -101,8 +101,8 @@ const FOOT = { bigA: [[0,0],[-1,0],[0,1],[1,1],[-1,-1],[0,-1],[1,0]], bigB: [[0,
 // Original HoMM2 values: attack, defense, damage, hp, cost, weekly growth. The rest is tower behaviour.
 const UNITS = {
   peasant:   { name: 'Peasant', pl: 'Peasants', a: 1, d: 1, lo: 1, hi: 1, hp: 1, cost: 20, grow: 12, dw: 'hut', leash: 100, spd: 80, cd: 1.1, tax: 2, role: 'Cheap. Each one pays 2 gold a day.' },
-  archer:    { name: 'Archer', pl: 'Archers', a: 5, d: 3, lo: 2, hi: 3, hp: 10, cost: 150, grow: 8, dw: 'archery', range: 145, cd: 1.35, up: 'ranger', role: 'Shoots from its post at long range.' },
-  ranger:    { name: 'Ranger', pl: 'Rangers', a: 5, d: 3, lo: 2, hi: 3, hp: 10, cost: 200, grow: 8, dw: 'archery', range: 155, cd: 1.35, shots: 2, role: 'Long range. Shoots twice.' },
+  archer:    { name: 'Archer', pl: 'Archers', a: 5, d: 3, lo: 2, hi: 3, hp: 10, cost: 150, grow: 8, dw: 'archery', range: 145, cd: 1.6, up: 'ranger', role: 'Shoots from its post at long range.' },
+  ranger:    { name: 'Ranger', pl: 'Rangers', a: 5, d: 3, lo: 2, hi: 3, hp: 10, cost: 200, grow: 8, dw: 'archery', range: 155, cd: 1.6, shots: 2, role: 'Long range. Shoots twice.' },
   pikeman:   { name: 'Pikeman', pl: 'Pikemen', a: 5, d: 9, lo: 3, hi: 4, hp: 15, cost: 200, grow: 5, dw: 'smith', leash: 105, spd: 95, cd: 1.2, pierce: 3, slow: .5, up: 'vpikeman', role: 'Hits up to 3 stacks and slows them.' },
   vpikeman:  { name: 'Veteran Pikeman', pl: 'Veteran Pikemen', a: 5, d: 9, lo: 3, hi: 4, hp: 20, cost: 250, grow: 5, dw: 'smith', leash: 112, spd: 115, cd: 1, pierce: 4, slow: .6, role: 'Hits up to 4 stacks and slows them.' },
   swordsman: { name: 'Swordsman', pl: 'Swordsmen', a: 7, d: 9, lo: 4, hi: 6, hp: 25, cost: 250, grow: 4, dw: 'armory', leash: 105, spd: 95, cd: 1.1, mul: 1.6, up: 'mswordsman', role: 'Heavy damage to one stack.' },
@@ -207,7 +207,7 @@ function income(G) { let tax = 0; for (const s of [...G.sites.map(q => q.s), ...
 // Overall pace. Raise ATTACK_PACE to make your stacks strike faster, MOVE_PACE to make them run faster.
 const ATTACK_PACE = 1.7, MOVE_PACE = 1.45;
 const TRAIN = [600, 1200, 2400], TRAIN_SPEED = .25, TRAIN_RANGE = .08; // each level of a post: cost, faster attacks, longer reach
-const DIFFS = { easy: { name: 'Easy', hp: .62, spd: .88, gap: 45 }, normal: { name: 'Normal', hp: 1, spd: 1, gap: 32 }, hard: { name: 'Hard', hp: 1.25, spd: 1.06, gap: 24 } };
+const DIFFS = { easy: { name: 'Easy', hp: .62, spd: .88, gap: 45 }, normal: { name: 'Normal', hp: 1, spd: 1, gap: 32 }, hard: { name: 'Hard', hp: 1.12, spd: 1.05, gap: 24 } };
 
 // ---- elements ----
 const ELEMENTS = ['fire', 'water', 'earth', 'air'];
@@ -248,10 +248,10 @@ const FOES = {
   wolf: { name: 'Wolf', pl: 'Wolves', n: 1.1, c: .6, p: .7, spd: 1.65, gap: .9, trait: 'Very fast' },
   goblins: { m: 'goblin', name: 'Goblin', pl: 'Goblins', n: 1.9, c: .8, p: .55, spd: 1.12, gap: .5, trait: 'A swarm of small stacks' },
   ogre: { name: 'Ogre', pl: 'Ogres', n: .7, c: .5, p: 1.9, spd: .85, gap: 1.2, armor: true, trait: 'Slow and very tough. Arrows do half damage' },
-  troll: { name: 'Troll', pl: 'Trolls', n: .9, c: .5, p: 1.05, spd: 1, gap: 1, regen: .035, trait: 'Regenerates' },
+  troll: { name: 'Troll', pl: 'Trolls', n: .9, c: .5, p: 1.05, spd: 1, gap: 1, regen: .035, armor: true, trait: 'Regenerates. Arrows do half damage' },
   cyclops: { name: 'Cyclops', pl: 'Cyclopes', boss: 1, c: .15, p: 7.5, spd: .72, escort: 'orc', trait: 'Boss' },
   skeleton: { name: 'Skeleton', pl: 'Skeletons', n: 1.8, c: 1, p: .6, spd: 1.1, gap: .5, armor: true, trait: 'A swarm of small stacks. Arrows do half damage' },
-  zombie: { name: 'Zombie', pl: 'Zombies', n: .75, c: .8, p: 1.95, spd: .75, gap: 1.2, trait: 'Slow and very tough' },
+  zombie: { name: 'Zombie', pl: 'Zombies', n: .75, c: .8, p: 1.95, spd: .75, gap: 1.2, armor: true, trait: 'Slow and very tough. Arrows do half damage' },
   ghost: { name: 'Ghost', pl: 'Ghosts', n: 1.1, c: .5, p: .75, spd: 1.45, gap: .9, fly: true, noslow: true, trait: 'Flies fast and cannot be slowed' },
   mummy: { name: 'Mummy', pl: 'Mummies', n: 1, c: .6, p: 1.15, spd: .95, gap: 1, curse: true, trait: 'Curses stacks that strike it: they attack slower' },
   vampire: { name: 'Vampire', pl: 'Vampires', n: .95, c: .4, p: .95, spd: 1.12, gap: 1, fly: true, regen: .03, trait: 'Flies and drains life back' },
@@ -261,7 +261,7 @@ const FOES = {
   gargoyle: { name: 'Gargoyle', pl: 'Gargoyles', n: 1.1, c: .7, p: .85, spd: 1.5, gap: .8, fly: true, trait: 'Flies fast' },
   griffin: { name: 'Griffin', pl: 'Griffins', n: 1, c: .5, p: 1.15, spd: 1.1, gap: .9, fly: true, trait: 'Flies' },
   minotaur: { name: 'Minotaur King', pl: 'Minotaur Kings', n: .8, c: .5, p: 1.85, spd: .95, gap: 1.1, armor: true, trait: 'Very tough. Arrows do half damage' },
-  hydra: { name: 'Hydra', pl: 'Hydras', n: .7, c: .25, p: 1.8, spd: .8, gap: 1.2, regen: .045, trait: 'Tough, and regenerates quickly' },
+  hydra: { name: 'Hydra', pl: 'Hydras', n: .7, c: .25, p: 1.8, spd: .8, gap: 1.2, regen: .045, armor: true, trait: 'Tough, and regenerates quickly. Arrows do half damage' },
   reddragon: { name: 'Red Dragon', pl: 'Red Dragons', n: .5, c: .12, p: 2.6, spd: 1.05, gap: 1.5, fly: true, trait: 'Flies. Few, but huge' },
   blackdragon: { name: 'Black Dragon', pl: 'Black Dragons', boss: 2, c: .1, p: 1.8, spd: .85, fly: true, immune: true, escort: 'gargoyle', trait: 'Two bosses. They fly, and your hero\'s spells do nothing' },
   sprite: { name: 'Sprite', pl: 'Sprites', n: 1.1, c: 1.2, p: .85, spd: 1.1, gap: .9, fly: true, trait: 'Flies' },
@@ -269,13 +269,13 @@ const FOES = {
   elf: { name: 'Grand Elf', pl: 'Grand Elves', n: 1.1, c: .7, p: .7, spd: 1.6, gap: .9, trait: 'Very fast' },
   sprites: { m: 'sprite', name: 'Sprite', pl: 'Sprites', n: 1.8, c: .9, p: .55, spd: 1.2, gap: .5, trait: 'A flying swarm' },
   druid: { name: 'Druid', pl: 'Druids', n: .95, c: .5, p: 1.05, spd: 1, gap: 1, heal: .022, trait: 'Heals enemies around it' },
-  unicorn: { name: 'Unicorn', pl: 'Unicorns', n: .75, c: .4, p: 1.8, spd: 1, gap: 1.2, trait: 'Very tough' },
+  unicorn: { name: 'Unicorn', pl: 'Unicorns', n: .75, c: .4, p: 1.8, spd: 1, gap: 1.2, armor: true, trait: 'Very tough. Arrows do half damage' },
   phoenix: { name: 'Phoenix', pl: 'Phoenixes', boss: 1, c: .1, p: 4.3, spd: .92, fly: true, regen: .006, escort: 'elf', trait: 'Boss. Flies fast and heals itself' },
   halfling: { name: 'Halfling', pl: 'Halflings', n: 1.1, c: 1.2, p: .85, spd: 1.05, gap: .9 },
   boar: { name: 'Boar', pl: 'Boars', n: 1.1, c: .7, p: .72, spd: 1.65, gap: .9, trait: 'Very fast' },
   halflings: { m: 'halfling', name: 'Halfling', pl: 'Halflings', n: 1.9, c: .9, p: .56, spd: 1.15, gap: .5, trait: 'A swarm of small stacks' },
   golem: { name: 'Steel Golem', pl: 'Steel Golems', n: .75, c: .6, p: 1.95, spd: .75, gap: 1.2, noslow: true, armor: true, trait: 'Slow, very tough, cannot be slowed further. Arrows do half damage' },
-  roc: { name: 'Roc', pl: 'Rocs', n: 1, c: .5, p: 1.1, spd: 1.2, gap: 1, fly: true, trait: 'Flies' },
+  roc: { name: 'Roc', pl: 'Rocs', n: 1, c: .5, p: 1.1, spd: 1.2, gap: 1, fly: true, armor: true, trait: 'Flies. Arrows do half damage' },
   mage: { name: 'Archmage', pl: 'Archmagi', n: .85, c: .4, p: 1, spd: .95, gap: 1.1, shield: .3, trait: 'Shields enemies around it: they take 30% less damage' },
   titan: { name: 'Titan', pl: 'Titans', boss: 1, c: .08, p: 8.5, spd: .72, escort: 'boar', trait: 'Boss. Enormous' },
   felem: { name: 'Fire Elemental', pl: 'Fire Elementals' }, welem: { name: 'Water Elemental', pl: 'Water Elementals' }, eelem: { name: 'Earth Elemental', pl: 'Earth Elementals' }, aelem: { name: 'Air Elemental', pl: 'Air Elementals' },
@@ -290,7 +290,7 @@ const HORDES = {
 };
 const ALLHORDES = Object.keys(HORDES);
 const hordeOf = (G, d) => HORDES[d <= LAST_DAY ? G.order[Math.floor((d - 1) / 7)] : ALLHORDES[(G.wel.length + Math.floor((d - 1) / 7) * 3 + G.order.length) % 5]];
-const HP0 = 6.8, HPG = 1.165;
+const HP0 = 6.8, HPG = 1.155;
 const baseCount = d => 6 + d * 1.6, basePool = (G, d) => baseCount(d) * HP0 * Math.pow(HPG, d - 1) * DIFFS[G.diff].hp;
 function waveFor(G, d) {
   const id = hordeOf(G, d).w[(d - 1) % 7], F = FOES[id], D = DIFFS[G.diff], pool = basePool(G, d) * F.p, count = Math.max(1, Math.round(baseCount(d) * F.c));
