@@ -1,6 +1,10 @@
 # Changelog
 Versions are MAJOR.MINOR.PATCH: a new kind of game, new features, fixes only.
 
+## 3.2.0
+- Play online with one click: the online page can use the free Heroes II demo, so no copy of the game is needed
+- Music can be added by choosing only the `MUSIC` folder
+
 ## 3.1.2
 - A paused game now says so in large letters on the map. Click the message or press Space to continue
 - Orders given while paused say that the game is paused, instead of waiting for a hero who cannot move
