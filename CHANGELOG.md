@@ -2,8 +2,8 @@
 Versions are MAJOR.MINOR.PATCH: a new kind of game, new features, fixes only.
 
 ## 3.1.0
-- Summoned elementals now rise on the road inside the map, with an effect, a marker and a clear message
-- The Summon button says why it cannot be used
+- Elementals: you challenge one on the road, and when you defeat it, it comes out of your castle and guards the gate
+- The challenge starts inside the map with an effect, a marker and a clear message, and the button says why it cannot be used
 - Level-up is a card in the middle of the map again. The battle keeps going
 - Version number on the start page and in Options
 

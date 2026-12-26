@@ -108,9 +108,14 @@ const UNITS = {
   vpikeman:  { name: 'Veteran Pikeman', pl: 'Veteran Pikemen', a: 5, d: 9, lo: 3, hi: 4, hp: 20, cost: 250, grow: 5, dw: 'smith', leash: 112, spd: 115, cd: 1, pierce: 4, slow: .6, role: 'Hits up to 4 stacks and slows them.' },
   swordsman: { name: 'Swordsman', pl: 'Swordsmen', a: 7, d: 9, lo: 4, hi: 6, hp: 25, cost: 250, grow: 4, dw: 'armory', leash: 105, spd: 95, cd: 1.1, mul: 1.6, up: 'mswordsman', role: 'Heavy damage to one stack.' },
   mswordsman:{ name: 'Master Swordsman', pl: 'Master Swordsmen', a: 7, d: 9, lo: 4, hi: 6, hp: 30, cost: 300, grow: 4, dw: 'armory', leash: 112, spd: 115, cd: .9, mul: 1.7, role: 'Very heavy damage to one stack.' },
-  cavalry:   { name: 'Cavalry', pl: 'Cavalry', a: 10, d: 9, lo: 5, hi: 10, hp: 30, cost: 300, grow: 3, dw: 'joust', leash: 175, spd: 190, cd: 1.4, charge: .6, up: 'champion', role: 'Charges far. The first hit is stronger. Full damage to flyers.' },
+  cavalry:   { name: 'Cavalry', pl: 'Cavalry', a: 10, d: 9, lo: 5, hi: 10, hp: 30, cost: 300, grow: 3, dw: 'joust', leash: 140, spd: 190, cd: 1.4, charge: .6, up: 'champion', role: 'Charges far. The first hit is stronger. Full damage to flyers.' },
   champion:  { name: 'Champion', pl: 'Champions', a: 10, d: 9, lo: 5, hi: 10, hp: 40, cost: 375, grow: 3, dw: 'joust', leash: 195, spd: 230, cd: 1.15, charge: 1, role: 'Charges very far, first hit doubled. Full damage to flyers.' },
   paladin:   { name: 'Paladin', pl: 'Paladins', a: 11, d: 12, lo: 10, hi: 20, hp: 50, cost: 600, grow: 2, dw: 'cathedral', leash: 115, spd: 110, cd: 1.3, aura: .15, up: 'crusader', role: 'Strikes twice. Nearby stacks attack faster. Cannot be cursed.', shots: 2 },
+  // elementals you have beaten: they guard the gate and hold no post
+  felem: { name: 'Fire Elemental', pl: 'Fire Elementals', a: 8, d: 6, lo: 4, hi: 6, hp: 40, cost: 0, grow: 0, leash: 140, spd: 85, cd: 1.1, role: 'Guards your castle.' },
+  welem: { name: 'Water Elemental', pl: 'Water Elementals', a: 6, d: 8, lo: 3, hi: 7, hp: 45, cost: 0, grow: 0, leash: 140, spd: 85, cd: 1.1, role: 'Guards your castle.' },
+  eelem: { name: 'Earth Elemental', pl: 'Earth Elementals', a: 8, d: 8, lo: 4, hi: 5, hp: 50, cost: 0, grow: 0, leash: 140, spd: 75, cd: 1.1, role: 'Guards your castle.' },
+  aelem: { name: 'Air Elemental', pl: 'Air Elementals', a: 7, d: 7, lo: 2, hi: 8, hp: 35, cost: 0, grow: 0, leash: 140, spd: 110, cd: 1, role: 'Guards your castle.' },
   crusader:  { name: 'Crusader', pl: 'Crusaders', a: 11, d: 12, lo: 10, hi: 20, hp: 65, cost: 1000, grow: 2, dw: 'cathedral', leash: 122, spd: 130, cd: 1.05, aura: .25, shots: 2, role: 'Strikes twice. Stronger bonus to nearby stacks.' },
 };
 // cost: gold, wood, ore, crystal
@@ -128,7 +133,7 @@ const BUILDINGS = {
   joust2:    { name: 'Upg. Jousting Arena', cost: [2000,8,0,0], req: ['joust','smith2'], upg: 'joust', txt: 'The Upg. Jousting Arena provides Champions.' },
   cathedral: { name: 'Cathedral', cost: [3000,12,0,8], req: ['smith','armory'], dwell: 'paladin', txt: 'The Cathedral provides Paladins.' },
   cathedral2:{ name: 'Upg. Cathedral', cost: [3000,8,0,8], req: ['cathedral'], upg: 'cathedral', txt: 'The Upg. Cathedral provides Crusaders.' },
-  mage:      { name: 'Mage Guild', cost: [1000,5,5,0], req: [], txt: 'The Mage Guild lets you summon elementals. Defeat one to master its element.' },
+  mage:      { name: 'Mage Guild', cost: [1000,5,5,0], req: [], txt: 'The Mage Guild lets you challenge the elementals. Defeat one and it joins you.' },
   market:    { name: 'Marketplace', cost: [750,5,0,0], req: [], txt: 'The Marketplace pays 8% interest on your unspent gold each day, up to 800.' },
   farm:      { name: 'Farm', cost: [1000,0,0,0], req: ['hut'], txt: 'The Farm adds 8 Peasants to the weekly growth.' },
   statue:    { name: 'Statue', cost: [1250,0,5,0], req: [], txt: 'The Statue earns your castle 250 more gold each day.' },
@@ -180,12 +185,12 @@ const HEROES = {
   gallant:  { name: 'Sir Gallant', port: 1, skill: 'leadership', txt: 'Leadership. His stacks sometimes attack again at once.' },
   kilburn:  { name: 'Lord Kilburn', port: 0, skill: 'estates', txt: 'Estates. 100 more gold a day, and 1000 gold to start.' },
   ector:    { name: 'Ector', port: 2, skill: 'archery', txt: 'Archery. Starts with 8 Archers instead of 3.' },
-  gwenneth: { name: 'Gwenneth', port: 3, skill: 'luck', txt: 'Luck. Starts with a second summoning.' },
+  gwenneth: { name: 'Gwenneth', port: 3, skill: 'luck', txt: 'Luck. Starts with a second challenge.' },
 };
 function newGame(seed, diff, hid) {
   const G = { v: 6, diff: diff || 'normal', seed: seed >>> 0 || 1, day: 1, t: 0, timer: 70, spawns: [], delayed: [], res: [2500, 10, 10, 0], built: {}, builtToday: false, avail: {}, grow: {}, order: [], hid: 'gallant', dmgEl: {},
     hp: 100, hpMax: 100, sites: SITES.map((p, i) => ({ i, x: px(p[0]), y: py(p[1]), s: null, lvl: 0, els: [] })), enemies: [], shots: [], loot: [], ev: [], nextId: 1, kills: 0, leaks: 0,
-    el: { fire: 0, water: 0, earth: 0, air: 0 }, summons: 1, cds: {}, mp: 32, wel: [], final: false, endless: false,
+    el: { fire: 0, water: 0, earth: 0, air: 0 }, summons: 1, guards: [], cds: {}, mp: 32, wel: [], final: false, endless: false,
     hero: { x: px(5), y: py(6), tx: 5, ty: 6, path: [], dir: 4, moving: false, army: [{ u: 'peasant', n: 12 }, { u: 'archer', n: 3 }, null, null, null], a: 2, d: 2, lvl: 1, xp: 0, skills: {}, pending: null }, keepCd: 0, over: null };
   let bag = []; for (let d = 0; d < 100; d++) { if (!bag.length) bag = [...ELEMENTS]; G.wel.push(bag.splice(Math.floor(rnd(G) * bag.length), 1)[0]); }
   G.hid = HEROES[hid] ? hid : 'gallant'; G.hero.skills[HEROES[G.hid].skill] = 1; if (hid === 'kilburn') G.res[0] += 1000; if (hid === 'ector') G.hero.army[1].n = 8; if (hid === 'gwenneth') G.summons++;
@@ -291,7 +296,7 @@ const HORDES = {
 };
 const ALLHORDES = Object.keys(HORDES);
 const hordeOf = (G, d) => HORDES[d <= LAST_DAY ? G.order[Math.floor((d - 1) / 7)] : ALLHORDES[(G.wel.length + Math.floor((d - 1) / 7) * 3 + G.order.length) % 5]];
-const HP0 = 6.8, HPG = 1.155;
+const HP0 = 6.8, HPG = 1.165;
 const baseCount = d => 6 + d * 1.6, basePool = (G, d) => baseCount(d) * HP0 * Math.pow(HPG, d - 1) * DIFFS[G.diff].hp;
 function waveFor(G, d) {
   const id = hordeOf(G, d).w[(d - 1) % 7], F = FOES[id], D = DIFFS[G.diff], pool = basePool(G, d) * F.p, count = Math.max(1, Math.round(baseCount(d) * F.c));
@@ -310,6 +315,12 @@ const no = m => ({ ok: false, msg: m }), yes = m => ({ ok: true, msg: m });
 function buildStatus(G, k) {
   const b = BUILDINGS[k]; if (G.built[k]) return 'built';
   if (b.req.some(r => !G.built[r])) return 'req'; if (G.builtToday) return 'today'; if (!canPay(G, b.cost)) return 'money'; return 'ok';
+}
+const GUARD_N = 1, GUARD_G = .12; // guards for each element level: at the start, and more with each day
+const GUARD_HOME = { fire: [2, 7], water: [5, 8], earth: [3, 9.3], air: [5.3, 10.3] };
+function syncGuards(G) { // one guard stack for each mastered element. It grows with the element and with the days
+  G.guards = G.guards || []; for (const k of ELEMENTS) { if (!G.el[k]) continue; const n = Math.max(1, Math.round(G.el[k] * (GUARD_N + G.day * GUARD_G))); let q = G.guards.find(o => o.els[0] === k);
+    if (q) { q.s.n = n; continue; } q = { i: 20 + ELEMENTS.indexOf(k), x: px(GUARD_HOME[k][0]), y: py(GUARD_HOME[k][1]), lvl: 0, els: [k], guard: true }; q.s = mkStack(q, EL[k].m, n); q.s.x = px(GATE[0]); q.s.y = py(GATE[1]) - 14; q.s.born = 1.2; G.guards.push(q); }
 }
 const SUMMON_AT = 150; // elementals appear on the road well inside the map, not at its edge
 const trialPool = (G, k) => { const l = G.el[k] + 1, first = ELEMENTS.every(e => !G.el[e]); return basePool(G, Math.max(2, G.day)) * (first ? 1.5 : 1.6 + l * 1.5); };
@@ -360,7 +371,7 @@ const COMMANDS = {
     return any ? yes() : no(why);
   },
   summon(G, c) {
-    if (!G.built.mage) return no('Build the Mage Guild first.'); if (!G.summons) return no('No summoning left. You get one every 3 days.'); if (G.el[c.k] >= 3) return no('You have already mastered this element.');
+    if (!G.built.mage) return no('Build the Mage Guild first.'); if (!G.summons) return no('No challenge left. You get one every 3 days.'); if (G.el[c.k] >= 3) return no('You have already mastered this element.');
     if (G.enemies.some(e => e.trial === c.k && !e.dead)) return no('That elemental is already on the road.');
     const lvl = G.el[c.k] + 1, pool = trialPool(G, c.k); G.summons--; addFoe(G, { m: EL[c.k].m, count: Math.max(1, lvl * 2), hp: Math.round(pool / (lvl * 2)), def: 1 + Math.floor(G.day / 3), spd: 44 * DIFFS[G.diff].spd, el: c.k, boss: true, trial: c.k }, SUMMON_AT); { const e = G.enemies[G.enemies.length - 1]; e.rise = 2; G.ev.push({ e: 'summon', k: c.k, x: e.x, y: e.y }); } return yes();
   },
@@ -405,7 +416,7 @@ function hurt(G, e, dmg, quiet) { // returns true if it died
   if (e.pool <= 1e-6) {
     e.dead = true; e.deadT = 0; const g = Math.round((12 + G.day * 3) * (e.boss ? 12 : 1)); if (!e.risen) G.res[0] += g; G.kills += e.n0; G.ev.push({ e: 'die', m: e.m, x: e.x, y: e.y, g: e.risen ? 0 : g, boss: e.boss });
     if (e.raise) { addFoe(G, { m: 'skeleton', count: Math.max(1, Math.round(baseCount(G.day) * .8)), hp: Math.max(1, Math.round(e.max * .4 / (baseCount(G.day) * .8))), def: e.def, spd: e.spd * 1.1, el: e.el }, Math.min(e.d, ROAD_LEN - 1)); G.enemies[G.enemies.length - 1].risen = true; G.ev.push({ e: 'raise', x: e.x, y: e.y }); }
-    if (e.trial) { G.el[e.trial] = Math.min(3, G.el[e.trial] + 1); G.ev.push({ e: 'mastered', k: e.trial, lvl: G.el[e.trial] }); }
+    if (e.trial) { G.el[e.trial] = Math.min(3, G.el[e.trial] + 1); syncGuards(G); G.ev.push({ e: 'mastered', k: e.trial, lvl: G.el[e.trial] }); }
   }
   checkLevel(G); return e.dead;
 }
@@ -453,7 +464,7 @@ function step(G) {
   G.shields = G.enemies.some(e => e.shield && !e.dead);
   for (const e of [...G.enemies]) {
     if (e.stunR > 0) e.stunR -= dt; if (e.hitT > 0) e.hitT -= dt; if (e.dead) { e.deadT += dt; continue; } if (e.stunT > 0) { e.stunT -= dt; } else e.at += dt;
-    e.sinceHit = (e.sinceHit || 0) + dt; if (e.slowT > 0) e.slowT -= dt; if (e.vulnT > 0) e.vulnT -= dt; if (e.dotT > 0) { e.dotT -= dt; G.src = G.sites[e.dotBy]; const gone = hurt(G, e, e.dot * dt, true); G.src = null; if (gone) continue; }
+    e.sinceHit = (e.sinceHit || 0) + dt; if (e.slowT > 0) e.slowT -= dt; if (e.vulnT > 0) e.vulnT -= dt; if (e.dotT > 0) { e.dotT -= dt; G.src = G.sites[e.dotBy] || null; const gone = hurt(G, e, e.dot * dt, true); G.src = null; if (gone) continue; }
     if (e.heal && (e.healT = (e.healT || 0) + dt) > .5) { e.healT = 0; for (const q of G.enemies) if (!q.dead && q !== e && !q.boss && q.pool < q.max && Math.hypot(q.x - e.x, q.y - e.y) < 95) { q.pool = Math.min(q.max, q.pool + q.max * e.heal * .5); q.n = Math.ceil(q.pool / q.hp - 1e-6); } }
     if (e.regen && e.pool < e.max) { e.pool = Math.min(e.max, e.pool + e.max * e.regen * dt); e.n = Math.ceil(e.pool / e.hp - 1e-6); }
     if (e.rise > 0) { e.rise -= dt; continue; } if (e.stunT > 0) continue;
@@ -474,10 +485,10 @@ function step(G) {
     const kx = px(4), ky = py(3), t = live.filter(e => Math.hypot(e.x - kx, e.y - ky) < 260).sort((a, b) => b.d - a.d)[0];
     if (t) { const guns = 1 + (G.built.lturret ? 1 : 0) + (G.built.rturret ? 1 : 0); for (let i = 0; i < guns; i++) G.shots.push({ k: 'keep', x: kx + [0, -58, 58][i], y: ky - 40, t: t.id, dmg: (i ? 14 : 4) * (1 + G.day * .13) * (1 + skillV(G, 'ballistics')), tx: t.x, ty: t.y }); G.keepCd = 1.1; G.ev.push({ e: 'keepshot' }); } else G.keepCd = .2;
   }
-  const crowd = new Map(); for (const st of G.sites) if (st.s && !UNITS[st.s.u].range && st.s.target) crowd.set(st.s.target, (crowd.get(st.s.target) || 0) + 1);
+  const crowd = new Map(), posted = [...G.sites, ...(G.guards || [])]; for (const st of posted) if (st.s && !UNITS[st.s.u].range && st.s.target) crowd.set(st.s.target, (crowd.get(st.s.target) || 0) + 1);
   // stacks
-  for (const st of G.sites) {
-    const s = st.s; if (!s) continue; const u = UNITS[s.u]; s.at += dt; if (s.actT > 0) s.actT -= dt;
+  for (const st of posted) {
+    const s = st.s; if (!s) continue; const u = UNITS[s.u]; s.at += dt; if (s.born > 0) s.born -= dt; if (s.actT > 0) s.actT -= dt;
     let haste = 1; for (const o of G.sites) if (o.s && o !== st && UNITS[o.s.u].aura && Math.hypot(o.x - st.x, o.y - st.y) < 150) haste = Math.max(haste, 1 + UNITS[o.s.u].aura);
     if (s.curseT > 0) s.curseT -= dt; s.cd -= dt * haste * (s.curseT > 0 ? .6 : 1) * ATTACK_PACE * (1 + st.lvl * TRAIN_SPEED);
     if (s.queue) { s.queue.t -= dt; if (s.queue.t <= 0) { const q = s.queue; s.queue = null; strike(G, s, u, q, st); } continue; }
@@ -522,12 +533,12 @@ function launch(G) { // the timer ran out or the player called the wave: it marc
   const len = Math.max(...G.spawns.map(s => s.left * s.gap)); newDay(G); G.timer = len + DIFFS[G.diff].gap * (G.day <= 8 && G.diff !== 'hard' ? .65 : 1);
 }
 function newDay(G) {
-  G.day++; G.builtToday = false; const inc = income(G); G.res[0] += inc.castle + inc.tax + inc.estates + inc.interest; G.hp = Math.min(G.hpMax, G.hp + (G.built.fort ? 8 : 4)); G.mp = Math.min(mpMax(G), G.mp + 8); if (G.day % 3 === 0) G.summons++;
+  G.day++; syncGuards(G); G.builtToday = false; const inc = income(G); G.res[0] += inc.castle + inc.tax + inc.estates + inc.interest; G.hp = Math.min(G.hpMax, G.hp + (G.built.fort ? 8 : 4)); G.mp = Math.min(mpMax(G), G.mp + 8); if (G.day % 3 === 0) G.summons++;
   const nw = dow(G.day) === 1; if (nw) for (const k in BUILDINGS) if (BUILDINGS[k].dwell && G.built[k]) G.avail[k] = (G.avail[k] || 0) + growth(G, k);
   if (!nw) for (const k in BUILDINGS) if (BUILDINGS[k].dwell && G.built[k]) { G.grow[k] = (G.grow[k] || 0) + growth(G, k) / 5; const a = Math.floor(G.grow[k]); G.grow[k] -= a; G.avail[k] = (G.avail[k] || 0) + a; }
   spawnLoot(G); G.ev.push({ e: nw ? 'week' : 'day', inc });
 }
-if (typeof module !== 'undefined') module.exports = { newGame, command, step, buildStatus, UNITS, BUILDINGS, SITES, SKILLS, ROAD_TILES, ROAD_PTS, passable, findPath, waveFor, curUnit, growth, upgradeCost, atGate, nearSite, roadAt, ROAD_LEN, LAST_DAY, DIFFS, TRAIN, ELEMENTS, EL, POWERS, SPELLS, spellLvl, mpMax, INFUSE_COST, elFactor, FOES, HORDES, HEROES, trialOdds, launch, newDay };
+if (typeof module !== 'undefined') module.exports = { newGame, command, step, buildStatus, UNITS, BUILDINGS, SITES, SKILLS, ROAD_TILES, ROAD_PTS, passable, findPath, waveFor, syncGuards, curUnit, growth, upgradeCost, atGate, nearSite, roadAt, ROAD_LEN, LAST_DAY, DIFFS, TRAIN, ELEMENTS, EL, POWERS, SPELLS, spellLvl, mpMax, INFUSE_COST, elFactor, FOES, HORDES, HEROES, trialOdds, launch, newDay };
 
 // Which ROAD.ICN pieces make up this map's road: [tile x, tile y, sprite]
 const ROAD_SPR = [[23,3,2],[23,4,1],[22,3,28],[22,4,27],[21,3,2],[21,4,1],[20,3,28],[20,4,27],[19,3,2],[19,4,1],[18,3,28],[18,4,27],[17,3,2],[17,4,1],[16,3,28],[16,4,27],[15,3,2],[15,4,1],[14,3,28],[14,4,27],[13,3,2],[13,4,1],[12,4,18],[12,3,22],[12,5,15],[11,5,18],[11,4,22],[11,6,15],[10,6,20],[10,5,22],[10,7,8],[11,7,17],[11,6,23],[11,8,8],[12,8,17],[12,7,23],[12,9,8],[13,8,28],[13,9,27],[14,8,2],[14,9,1],[15,8,28],[15,9,27],[16,8,2],[16,9,1],[17,8,28],[17,9,27],[18,8,2],[18,9,1],[19,8,28],[19,9,27],[20,9,29],[20,8,25],[20,10,8],[21,10,12],[21,9,25],[21,11,0],[21,12,16],[21,13,15],[20,13,30],[20,12,24],[20,14,15],[19,14,30],[19,13,24],[19,15,15],[18,14,2],[18,15,1],[17,14,28],[17,15,27],[16,14,2],[16,15,1],[15,14,28],[15,15,27],[14,14,2],[14,15,1],[13,14,28],[13,15,27],[12,14,2],[12,15,1],[11,14,28],[11,15,27],[10,14,2],[10,15,1],[9,14,28],[9,15,27],[8,14,2],[8,15,1],[7,14,29],[7,13,25],[7,15,8],[6,13,29],[6,12,25],[6,14,8],[5,12,29],[5,11,25],[5,13,8],[4,11,7],[4,12,8],[4,10,0],[4,9,26],[4,8,0],[4,7,26],[4,6,0]];
@@ -648,6 +659,7 @@ function drawMap() {
   for (const st of G.sites) { if (st.s) { const s = st.s; L.push([s.y, () => { drawUnit(s.u, s.x, s.y, s.face, s.act, s.act === 'attack' ? s.at / (s.q || 1) : s.at + (s.act === 'idle' ? st.i * 1.7 : 0), s.aim); if (s.curseT > 0) spr('BLUEFIRE', Math.floor(clock * 10) % 3, s.x, s.y - 74); }]); tags.push({ x: s.x, y: s.y + 2, n: s.n, own: 1 }); }
     if (st.els.length && !G.final) { const f = nextEls.length ? nextEls.reduce((q, e) => q * elFactor(st.els, e), 1) : 1; if (f !== 1) { const X = st.x - 31, Y = st.y - 1, u = f > 1 ? 1 : -1; g.fillStyle = '#000'; g.beginPath(); g.moveTo(X, Y - 6 * u); g.lineTo(X + 6, Y + 5 * u); g.lineTo(X - 6, Y + 5 * u); g.fill(); g.fillStyle = f > 1 ? '#50e850' : '#ff5040'; g.beginPath(); g.moveTo(X, Y - 4 * u); g.lineTo(X + 4, Y + 4 * u); g.lineTo(X - 4, Y + 4 * u); g.fill(); } }
     for (let k = 0; k < st.lvl; k++) { const X = st.x + 28, Y = st.y - 8 + k * 7; g.fillStyle = '#000'; g.fillRect(X, Y, 7, 6); g.fillStyle = '#ffd840'; g.fillRect(X + 1, Y + 1, 5, 4); } }
+  for (const st of G.guards || []) { const s = st.s; L.push([s.y + (s.born > 0 ? 40 : 0), () => { g.strokeStyle = ELC[st.els[0]][0]; g.lineWidth = 2; g.globalAlpha = .7; g.beginPath(); g.ellipse(s.x, s.y - 1, 20, 8, 0, 0, 7); g.stroke(); g.lineWidth = 1; g.globalAlpha = s.born > 0 ? 1 - s.born / 1.2 : 1; drawUnit(s.u, s.x, s.y, s.face, s.act, s.act === 'attack' ? s.at / (s.q || 1) : s.at); g.globalAlpha = 1; }]); tags.push({ x: s.x, y: s.y + 2, n: s.n, own: 1, el: st.els[0] }); }
   for (const e of G.enemies) { if (e.d <= 0 && !e.dead) continue; L.push([e.y - 1 + (e.fly ? 8 : 0), () => {
       if (e.dead) { if (e.deadT > 1.6) return; g.globalAlpha = Math.max(0, Math.min(1, (1.6 - e.deadT) * 2)); drawUnit(e.m, e.x, e.y, e.face, 'die', e.deadT); g.globalAlpha = 1; return; }
       if (e.el) { g.fillStyle = ELC[e.el][0]; g.globalAlpha = .4; el(e.x, e.y - 1, e.boss ? 30 : 19, e.boss ? 11 : 7); g.globalAlpha = 1; } if (e.slowT > 0) { g.strokeStyle = '#9fd0ff'; g.beginPath(); g.ellipse(e.x, e.y - 1, e.boss ? 32 : 21, e.boss ? 12 : 8, 0, 0, 7); g.stroke(); }
@@ -685,7 +697,7 @@ function drawPanel() {
   let i = 0; for (const k in h.skills) { const s = A.sprite('SECSKILL', SKILLS[k].icon).c; g.drawImage(s, 8, 4, 58, 56, x + 5 + i * 23, 154, 20, 20); hit(x + 5 + i * 23, 154, 20, 20, null, `${LEVEL_NAME[h.skills[k]-1]} ${SKILLS[k].name}: ${SKILLS[k].txt(SKILLS[k].v[h.skills[k]-1])}`); i++; }
   // --- army
   text('Army', x + 72, 194, { c: 1, small: 1, y: 1 }); for (let j = 0; j < 5; j++) { const s = h.army[j], X = x + 4 + j * 28; g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(X, 206, 25, 46); if (s) { const q = A.sprite('MONS32', SPR[s.u][2]); g.save(); g.beginPath(); g.rect(X, 206, 25, 33); g.clip(); g.drawImage(q.c, X + 12 - q.w / 2, 239 - q.h); g.restore(); text(s.n, X + 13, 242, { c: 1, small: 1 }); hit(X, 206, 25, 46, null, `${s.n} ${s.n > 1 ? UNITS[s.u].pl : UNITS[s.u].name}. ${UNITS[s.u].role}`); } }
-  icnBtn('ADVBTNS', 4, x + 0, 262, () => goCastle(), 'Castle: build and recruit (C)'); if (!G.builtToday && CELLS.some(k0 => { const u = upgOf(k0), k = G.built[k0] && u ? u : k0; return buildStatus(G, k) === 'ok'; })) { g.fillStyle = G.timer < 15 && Math.sin(clock * 9) > 0 ? '#ff5020' : '#208c20'; el(x + 30, 268, 6, 6); text('+', x + 30, 263, { c: 1, small: 1 }); } icnBtn('ADVBTNS', 6, x + 36, 262, openMage, G.built.mage ? `Elements: summon elementals (M). ${G.summons} summoning${G.summons === 1 ? '' : 's'} left` : 'Elements (M): build the Mage Guild to summon elementals');
+  icnBtn('ADVBTNS', 4, x + 0, 262, () => goCastle(), 'Castle: build and recruit (C)'); if (!G.builtToday && CELLS.some(k0 => { const u = upgOf(k0), k = G.built[k0] && u ? u : k0; return buildStatus(G, k) === 'ok'; })) { g.fillStyle = G.timer < 15 && Math.sin(clock * 9) > 0 ? '#ff5020' : '#208c20'; el(x + 30, 268, 6, 6); text('+', x + 30, 263, { c: 1, small: 1 }); } icnBtn('ADVBTNS', 6, x + 36, 262, openMage, G.built.mage ? `Elements (M). ${G.summons} challenge${G.summons === 1 ? '' : 's'} left` : 'Elements (M): build the Mage Guild to challenge elementals');
   if (G.built.mage && G.summons > 0 && ELEMENTS.some(e => G.el[e] < 3)) { g.fillStyle = Math.sin(clock * 5) > 0 ? '#c03010' : '#801808'; el(x + 66, 268, 6, 6); text(G.summons, x + 66, 264, { c: 1, small: 1 }); }
   icnBtn('ADVBTNS', 2, x + 72, 262, () => { speed = speed % 3 + 1; }, `Game speed: ${speed}x (S)`); icnBtn('ADVBTNS', 14, x + 108, 262, () => { ui = { k: 'menu' }; }, 'Options (Esc)');
   text(`${DIFFS[G.diff].name}, speed ${speed}x`, x + 72, 301, { c: 1, small: 1 });
@@ -753,7 +765,7 @@ function drawSite() {
   const Y = y + 158; g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + 28, Y, w - 56, 84); const P = st.els.length ? POWERS[powerKey(st.els)] : null, lv = powerLvl(G, st.els);
   ELEMENTS.forEach((e, i) => { const X = x + 38 + i * 48, has = st.els.includes(e), can = G.el[e] > 0 && !has && st.els.length < 2; g.fillStyle = has ? ELC[e][0] : '#c8a040'; g.fillRect(X, Y + 8, 42, 42); g.fillStyle = has ? ELC[e][1] : '#243c44'; g.fillRect(X + (has ? 2 : 1), Y + (has ? 10 : 9), has ? 38 : 40, has ? 38 : 40); g.globalAlpha = G.el[e] ? (has || can ? 1 : .5) : .2; spellIcon(ELI[e], X + 21, Y + 29, 34); g.globalAlpha = 1; if (!G.el[e]) text('?', X + 21, Y + 22, { c: 1 }); hit(X, Y + 8, 42, 42, can ? () => act({ t: 'infuse', site: ui.i, k: e }) : null, has ? `${EL[e].name} is active here` : G.el[e] ? (st.els.length > 1 ? 'This post already holds two elements' : `Add ${EL[e].name} for ${INFUSE_COST[st.els.length]} gold. ${st.els.length ? 'Together: ' + POWERS[powerKey([...st.els, e])].name + '. ' + POWERS[powerKey([...st.els, e])].txt : POWERS[e].txt}`) : `Defeat the ${EL[e].name} Elemental to unlock this`); });
   if (P) { text(`${P.name}  level ${lv}`, x + 240, Y + 10, { y: 1 }); let yy = Y + 29; for (const l of wrap(P.txt, 200, true)) { text(l, x + 240, yy, { small: 1 }); yy += 11; } const g0 = Math.round((INFUSE_COST[0] + (st.els.length > 1 ? INFUSE_COST[1] : 0)) / 2); text('Clear', x + 414, Y + 68, { small: 1, y: 1 }); hit(x + 408, Y + 62, 40, 20, () => act({ t: 'clear', site: ui.i }), `Remove the elements and get ${g0} gold back`); }
-  else { let yy = Y + 12; for (const l of wrap(ELEMENTS.some(e => G.el[e]) ? 'Infuse this post with one element, or combine two into a new power.' : G.built.mage ? 'No elements yet. Press M, summon an elemental and defeat it to unlock its power.' : 'No elements yet. Build the Mage Guild and defeat an elemental to unlock its power.', 205, true)) { text(l, x + 240, yy, { small: 1 }); yy += 12; } }
+  else { let yy = Y + 12; for (const l of wrap(ELEMENTS.some(e => G.el[e]) ? 'Infuse this post with one element, or combine two into a new power.' : G.built.mage ? 'No elements yet. Press M, challenge an elemental and defeat it to unlock its power.' : 'No elements yet. Build the Mage Guild and defeat an elemental to unlock its power.', 205, true)) { text(l, x + 240, yy, { small: 1 }); yy += 12; } }
   text(st.els.length < 2 && ELEMENTS.some(e => G.el[e]) ? `${INFUSE_COST[st.els.length]} gold each` : '', x + 130, Y + 58, { c: 1, small: 1, y: 1 });
   text('Click a stack to post it here. Shift-click posts half. Keys 1-5 work too.', cx, y + 252, { c: 1, small: 1 });
   for (let j = 0; j < 5; j++) { const X = x + 30 + j * 85, Z = y + 268, a = G.hero.army[j]; g.fillStyle = '#c8a040'; g.fillRect(X, Z, 80, 92); g.fillStyle = '#5a3a1c'; g.fillRect(X + 1, Z + 1, 78, 90); if (a) { g.drawImage(A.sprite('STRIP', 6).c, 0, 0, 78, 78, X + 1, Z + 1, 78, 78); const q = A.sprite(monPic(a.u), 0), sc = Math.min(1, 74 / q.h); g.drawImage(q.c, X + 40 - q.w * sc / 2, Z + 78 - q.h * sc, q.w * sc, q.h * sc); text(a.n, X + 40, Z + 81, { c: 1, small: 1 }); hit(X, Z, 80, 92, ev => act({ t: 'place', site: ui.i, slot: j, n: ev && ev.shiftKey ? Math.ceil(a.n / 2) : a.n }), `${s && s.u !== a.u ? 'Swap in' : 'Post'} ${a.n} ${UNITS[a.u].pl}. ${UNITS[a.u].role}`); } }
@@ -762,9 +774,9 @@ function drawSite() {
 function openMage() { ui = { k: 'mage' }; }
 function drawMage() {
   const x = 60, y = 40, w = 680, h = 510; panel(x, y, w, h); text('The Four Elements', 400, y + 30, { c: 1, y: 1 });
-  let yy = y + 50; for (const l of wrap(G.built.mage ? `Summon an elemental: it appears on the road as an enemy. Defeat it, then click a post to give that post its power. Summonings left: ${G.summons}. ${G.summons ? 'You get another every 3 days.' : `Next one in ${3 - G.day % 3} day${3 - G.day % 3 > 1 ? 's' : ''}.`}` : 'You need the Mage Guild first. Build it at your castle for 1000 gold, 5 wood and 5 ore, then come back here to summon.', 600, true)) { text(l, 400, yy, { c: 1, small: 1 }); yy += 12; }
+  let yy = y + 50; for (const l of wrap(G.built.mage ? `Challenge an elemental and defeat it on the road. It then guards your castle, and you can add its power to your posts. Challenges left: ${G.summons}. ${G.summons ? 'You get another every 3 days.' : `Next one in ${3 - G.day % 3} day${3 - G.day % 3 > 1 ? 's' : ''}.`}` : 'You need the Mage Guild first. Build it at your castle for 1000 gold, 5 wood and 5 ore, then come back here.', 600, true)) { text(l, 400, yy, { c: 1, small: 1 }); yy += 12; }
   ELEMENTS.forEach((e, i) => { const X = x + 34 + i * 156, Y = y + 84, l = G.el[e]; g.fillStyle = ELC[e][0]; g.fillRect(X, Y, 146, 214); g.fillStyle = '#2a1a0e'; g.fillRect(X + 2, Y + 2, 142, 210); g.fillStyle = ELC[e][1]; g.globalAlpha = .6; g.fillRect(X + 2, Y + 2, 142, 98); g.globalAlpha = 1; drawUnit(EL[e].m, X + 72, Y + 96, 1, 'idle', clock + i); text(EL[e].name, X + 73, Y + 106, { c: 1, y: 1 }); for (let k = 0; k < 3; k++) { g.globalAlpha = k < l ? 1 : .2; gem(e, X + 55 + k * 18, Y + 131, 6); g.globalAlpha = 1; } let q = Y + 143; const sp = Object.values(SPELLS).find(s => s.el === e); for (const t of wrap(`Beats ${EL[EL[e].beats].name}. Teaches ${sp.name}.`, 134, true)) { text(t, X + 73, q, { c: 1, small: 1 }); q += 11; }
-    if (l < 3 && G.built.mage) { const o = trialOdds(G, e); text(`Trial ${l + 1}: ${o.toLowerCase()} right now`, X + 73, Y + 168, { c: 1, small: 1, y: o !== 'Risky' }); } const run = G.enemies.some(q => q.trial === e && !q.dead), off = !G.built.mage || !G.summons || l >= 3 || run; button(l >= 3 ? 'Mastered' : run ? 'Fighting' : !G.built.mage ? 'No guild' : !G.summons ? 'None left' : 'Summon', X + 25, Y + 180, () => { if (act({ t: 'summon', k: e })) closeUi(); }, `Summon a level ${l + 1} ${EL[e].name} Elemental. It appears on the road right away`, off); if (off) hit(X + 25, Y + 180, 96, 25, () => { status = { s: l >= 3 ? 'You have mastered this element.' : run ? 'It is on the road now. Defeat it!' : !G.built.mage ? 'Build the Mage Guild at your castle first.' : `No summonings left. Next one in ${3 - G.day % 3} day${3 - G.day % 3 > 1 ? 's' : ''}.`, t: clock }; audio.play('PICKUP03', .4); }); });
+    if (l < 3 && G.built.mage) { const o = trialOdds(G, e); text(`Trial ${l + 1}: ${o.toLowerCase()} right now`, X + 73, Y + 168, { c: 1, small: 1, y: o !== 'Risky' }); } const run = G.enemies.some(q => q.trial === e && !q.dead), off = !G.built.mage || !G.summons || l >= 3 || run; button(l >= 3 ? 'Mastered' : run ? 'Fighting' : !G.built.mage ? 'No guild' : !G.summons ? 'None left' : 'Challenge', X + 25, Y + 180, () => { if (act({ t: 'summon', k: e })) closeUi(); }, `Fight a level ${l + 1} ${EL[e].name} Elemental. It appears on the road right away`, off); if (off) hit(X + 25, Y + 180, 96, 25, () => { status = { s: l >= 3 ? 'You have mastered this element.' : run ? 'It is on the road now. Defeat it!' : !G.built.mage ? 'Build the Mage Guild at your castle first.' : `No challenges left. Next one in ${3 - G.day % 3} day${3 - G.day % 3 > 1 ? 's' : ''}.`, t: clock }; audio.play('PICKUP03', .4); }); });
   text('Combinations: infuse one post with two elements', 400, y + 308, { c: 1, y: 1 });
   const combos = Object.keys(POWERS).filter(k => k.includes('+')); combos.forEach((k, i) => { const X = x + 34 + (i % 3) * 208, Y = y + 330 + Math.floor(i / 3) * 58, es = k.split('+'), ok = es.every(e => G.el[e]); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(X, Y, 202, 54); g.globalAlpha = ok ? 1 : .55; gem(es[0], X + 12, Y + 11, 5); gem(es[1], X + 25, Y + 11, 5); text(POWERS[k].name, X + 38, Y + 6, { small: 1, y: 1 }); let q = Y + 20; for (const t of wrap(POWERS[k].txt, 192, true).slice(0, 3)) { text(t, X + 6, q, { small: 1 }); q += 11; } g.globalAlpha = 1; });
   button('Exit', 352, y + h - 52, closeUi, 'Back to the map (Esc)');
@@ -822,7 +834,7 @@ function goCastle() { goTo('castle'); openCastle(); }
 function openSite(i) { goTo(i); ui = { k: 'site', i }; }
 function openCastle() { ui = { k: 'castle' }; audio.music(8); }
 function callWave() { if (!G.final) act({ t: 'callWave' }); }
-function help() { say('Hold the castle for three weeks against three hordes. A new wave marches whenever the clock runs out.\n \nYour hero does the work. Click the castle to build and recruit, or a stone post to station a stack. Give orders right away: they happen when he arrives. Space pauses.\n \nGet archers first, then the Mage Guild. Summon an elemental, defeat it, and infuse your posts with its power. Each element beats one other, and two on one post make something new.'); }
+function help() { say('Hold the castle for three weeks against three hordes. A new wave marches whenever the clock runs out.\n \nYour hero does the work. Click the castle to build and recruit, or a stone post to station a stack. Give orders right away: they happen when he arrives. Space pauses.\n \nGet archers first, then the Mage Guild. Challenge an elemental: defeat it and it guards your castle, and you can add its power to your posts. Each element beats one other, and two on one post make something new.'); }
 function start() { setup(diff); ui = { k: 'diff' }; }
 function setup(d) { diff = d; try { localStorage.setItem('h2td-diff', d); } catch (e) {} G = newGame((Math.random() * 1e9) | 0, d, heroPick); reset(); }
 function reset() { fx = []; orders = []; ui = null; paused = false; aim = null; banner = null; lvSeen = lvHide = 0; acc = 0; shake = flash = 0; audio.music(18); }
@@ -835,7 +847,7 @@ function drawDiff() {
   Object.keys(HEROES).forEach((k, i) => { const H0 = HEROES[k], X = x + 38 + i * 126, Y = y + 54, on = k === heroPick; g.fillStyle = on ? '#fff0a0' : '#8a6a30'; g.fillRect(X - 2, Y - 2, 105, 97); raw('PORT000' + H0.port, 0, X, Y); if (!on) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(X, Y, 101, 93); } text(H0.name, X + 50, Y + 100, { c: 1, small: 1, y: on }); let yy = Y + 114; for (const l of wrap(H0.txt, 112, true)) { text(l, X + 50, yy, { c: 1, small: 1 }); yy += 11; } hit(X - 2, Y - 2, 105, 97, () => { heroPick = k; try { localStorage.setItem('h2td-hero', k); } catch (e) {} audio.play('PICKUP01', .5); }); });
   text('Choose a difficulty to begin', 400, y + 226, { c: 1, y: 1 }); const D = { easy: 'Weaker, slower waves, and the clock stops while a window is open.', normal: 'The clock never waits. You will need elements by week 2.', hard: 'Tougher and faster, with less time between waves.' };
   Object.keys(D).forEach((k, i) => { const Y = y + 254 + i * 48; button(DIFFS[k].name, x + 70, Y, () => { const go = () => { dropSave(); setup(k); help(); }; if (sv) ui.ask = { s: 'Start a new game? Your saved game will be lost.', fn: go }; else go(); }); let yy = Y + 2; for (const l of wrap(D[k], 300, true)) { text(l, x + 184, yy, { small: 1, y: k === diff }); yy += 12; } });
-  if (sv) { button('Continue', x + 70, y + 402, () => { G = sv; G.ev = []; diff = G.diff; reset(); orders = G.orders || []; speed = G.speed || 1; if (orders.length && !G.hero.moving) rideTo(orderPlace(orders[0])); shout(`Week ${week(G.day)}, Day ${dow(G.day)}`, 'Welcome back'); }); text(`${HEROES[sv.hid].name}, ${DIFFS[sv.diff].name}: week ${week(sv.day)}, day ${dow(sv.day)}`, x + 184, y + 408, { small: 1, y: 1 }); }
+  if (sv) { button('Continue', x + 70, y + 402, () => { G = sv; G.ev = []; diff = G.diff; reset(); orders = G.orders || []; syncGuards(G); speed = G.speed || 1; if (orders.length && !G.hero.moving) rideTo(orderPlace(orders[0])); shout(`Week ${week(G.day)}, Day ${dow(G.day)}`, 'Welcome back'); }); text(`${HEROES[sv.hid].name}, ${DIFFS[sv.diff].name}: week ${week(sv.day)}, day ${dow(sv.day)}`, x + 184, y + 408, { small: 1, y: 1 }); }
 }
 function dmgText(e) { // merge hits on the same enemy into one rising number
   const o = fx.find(f => f.k === 'txt' && f.id === e.id && f.t < .45); if (o) { o.n += e.lost; o.s = '-' + o.n; o.t = Math.min(o.t, .12); o.x = e.x; return; } fx.push({ k: 'txt', id: e.id, n: e.lost, s: '-' + e.lost, x: e.x + (e.id % 3 - 1) * 9, y: e.y - 26, t: 0, d: .9 }); }
@@ -848,15 +860,15 @@ function drain() {
     case 'siege': audio.play(SND[e.m] + 'ATTK', .9); shake = Math.max(shake, .15); once('leak', 'Enemies are at the gate! Posts near the castle can still stop them.'); break;
     case 'morale': audio.play('GOODMRLE', .5); fx.push({ k: 'mor', x: e.x, y: e.y, t: 0, d: .85 }); break; case 'luck': audio.play('GOODLUCK', .4); fx.push({ k: 'luck', x: e.x, y: e.y, t: 0, d: .8 }); break;
     case 'loot': audio.play('PICKUP0' + (1 + (Math.random() * 7 | 0))); fx.push({ k: 'txt', s: `+${e.n} ${RESN[e.k].toLowerCase()}`, x: px(e.x), y: py(e.y), t: 0, d: 1.6, y2: 1 }); break;
-    case 'trained': audio.play('GOODMRLE', .7); break; case 'built': case 'upgraded': audio.play('BUILDTWN'); if (e.k === 'mage') once('mage', 'The Mage Guild is ready. Press M to summon your first elemental.'); break; case 'recruit': audio.play(SND[e.u] + 'MOVE'); break; case 'place': audio.play(SND[e.u] + 'ATTK', .7); break;
+    case 'trained': audio.play('GOODMRLE', .7); break; case 'built': case 'upgraded': audio.play('BUILDTWN'); if (e.k === 'mage') once('mage', 'The Mage Guild is ready. Press M to challenge your first elemental.'); break; case 'recruit': audio.play(SND[e.u] + 'MOVE'); break; case 'place': audio.play(SND[e.u] + 'ATTK', .7); break;
     case 'level': audio.play('NWHEROLV'); break;
     case 'wave': audio.play('PREBATTL'); tune(); shout(`${e.w.pl} attack!`, [e.w.el ? EL[e.w.el].name + (e.w.el2 ? ' and ' + EL[e.w.el2].name : ' element') : '', e.w.trait || ''].filter(Boolean).join('.  ')); break;
     case 'early': fx.push({ k: 'txt', s: `+${e.g} gold`, x: 700, y: 400, t: 0, d: 1.6, y2: 1 }); status = { s: `Wave called early. +${e.g} gold.`, t: clock }; break;
     case 'day': tune(); saveGame(); break;
     case 'week': saveGame(); if (G.day <= LAST_DAY) { if (!audio.files[20]) tune(); else audio.music(20, true, 18); shout(`Week ${week(G.day)}: the ${HORDES[G.order[week(G.day) - 1]].name}`, 'Your dwellings have new creatures to recruit'); } break;
-    case 'summon': status = null; audio.play('SUMNELM'); shake = .5; flash = .25; for (let i = 0; i < 3; i++) fx.push({ k: 'anim', n: 'MAGIC01', x: e.x, y: e.y - 30, t: -i * .35, d: .8, sc: 1.3 }); fx.push({ k: 'halo', c: ELC[e.k][0], x: e.x, y: e.y - 2, t: 0, d: 2 }); shout(`The ${EL[e.k].name} Elemental is on the road!`, `It is an enemy. Defeat it before it reaches the castle to unlock ${EL[e.k].name}`, 5); break;
-    case 'mastered': audio.play('EXPERNCE'); flash = .35; shout(`${EL[e.k].name} mastered: level ${e.lvl}`, `Click a post to add ${EL[e.k].name} to it. ${Object.values(SPELLS).find(s => s.el === e.k).name} is ${e.lvl > 1 ? 'stronger' : 'ready'}`, 5); break;
-    case 'trialLost': audio.play('KILLFADE'); shake = .5; shout('The elemental broke through!', 'The castle lost 20 hit points. You can summon it again', 5); break;
+    case 'summon': status = null; audio.play('SUMNELM'); shake = .5; flash = .25; for (let i = 0; i < 3; i++) fx.push({ k: 'anim', n: 'MAGIC01', x: e.x, y: e.y - 30, t: -i * .35, d: .8, sc: 1.3 }); fx.push({ k: 'halo', c: ELC[e.k][0], x: e.x, y: e.y - 2, t: 0, d: 2 }); shout(`The ${EL[e.k].name} Elemental accepts your challenge!`, 'Defeat it before it reaches the castle, and it will join you', 5); break;
+    case 'mastered': audio.play('EXPERNCE'); flash = .35; fx.push({ k: 'halo', c: ELC[e.k][0], x: px(4), y: py(5), t: 0, d: 2 }); shout(e.lvl > 1 ? `${EL[e.k].name} is now level ${e.lvl}!` : `The ${EL[e.k].name} Elemental joins you!`, `${e.lvl > 1 ? 'Your guard grows.' : 'It guards your castle.'} Click a post to add ${EL[e.k].name} to it. ${Object.values(SPELLS).find(s => s.el === e.k).name} is ${e.lvl > 1 ? 'stronger' : 'ready'}`, 5); break;
+    case 'trialLost': audio.play('KILLFADE'); shake = .5; shout('The elemental broke through!', 'The castle lost 20 hit points. You can challenge it again', 5); break;
     case 'infuse': audio.play('BLESS'); fx.push({ k: 'anim', n: 'MAGIC01', x: e.x, y: e.y - 20, t: 0, d: .8 }); break; case 'raise': audio.play('RESURTRU', .4); fx.push({ k: 'anim', n: 'BLUEFIRE', x: e.x, y: e.y - 20, t: 0, d: .7 }); break;
     case 'elhit': { const q = ELHIT[e.k]; if (q && fx.length < 90) fx.push({ k: 'anim', n: q[0], x: e.x, y: e.y - (q[2] || 26), t: 0, d: q[1], sc: q[3], mud: q[5] }); if (q && q[4]) audio.play(q[4], .22); break; }
     case 'chain': fx.push({ k: 'bolt', pts: e.pts.map(p => [p[0], p[1]]), t: 0, d: e.spell ? .45 : .22, seed: Math.random() * 99, big: e.spell }); audio.play(e.spell ? 'CHAINLTE' : 'LIGHTBLT', e.spell ? .9 : .18); if (e.spell) flash = .12; break;
@@ -902,7 +914,7 @@ function draw() {
   if (paused && ui && !G.over) { g.fillStyle = 'rgba(20,8,0,.85)'; g.fillRect(330, 566, 140, 22); text('PAUSED', 400, 569, { c: 1, y: 1 }); }
   // tooltip
   const t = [...hits].reverse().find(q => mouse.x >= q.x && mouse.y >= q.y && mouse.x < q.x + q.w && mouse.y < q.y + q.h && (!q.icn || opaque(q))); let tip = t && t.tip, onMap = !ui && !G.over && !t && !aim && mouse.x >= MX && mouse.x < MX + MW * TILE && mouse.y >= MY && mouse.y < MY + MH * TILE; hover = onMap ? mapAt(mouse.x - MX, mouse.y - MY) : null;
-  if (hover) tip = hover.site !== undefined ? (G.sites[hover.site].s ? `${G.sites[hover.site].s.n} ${UNITS[G.sites[hover.site].s.u].pl}: click to visit` : 'Empty post: click to ride here') : hover.castle ? `Castle, ${Math.ceil(G.hp)}/${G.hpMax} hit points: click to enter` : hover.loot ? `${hover.loot.n} ${RESN[hover.loot.k].toLowerCase()}: click to collect` : hover.enemy ? `${hover.enemy.n} ${hover.enemy.n > 1 ? FOES[hover.enemy.m].pl : FOES[hover.enemy.m].name}, ${hover.enemy.hp} hp each.${hover.enemy.el ? ' ' + EL[hover.enemy.el].name + '.' : ''}${FOES[hover.enemy.m].trait ? ' ' + FOES[hover.enemy.m].trait + '.' : ''}` : null;
+  if (hover) tip = hover.site !== undefined ? (G.sites[hover.site].s ? `${G.sites[hover.site].s.n} ${UNITS[G.sites[hover.site].s.u].pl}: click to visit` : 'Empty post: click to ride here') : hover.castle ? `Castle, ${Math.ceil(G.hp)}/${G.hpMax} hit points: click to enter` : hover.loot ? `${hover.loot.n} ${RESN[hover.loot.k].toLowerCase()}: click to collect` : hover.guard ? `${hover.guard.s.n} ${UNITS[hover.guard.s.u].pl}, on your side. They guard the castle and grow every few days` : hover.enemy ? `${hover.enemy.n} ${hover.enemy.n > 1 ? FOES[hover.enemy.m].pl : FOES[hover.enemy.m].name}, ${hover.enemy.hp} hp each.${hover.enemy.el ? ' ' + EL[hover.enemy.el].name + '.' : ''}${FOES[hover.enemy.m].trait ? ' ' + FOES[hover.enemy.m].trait + '.' : ''}` : null;
   if (tip) { const L = wrap(tip, 230, true), w = Math.max(...L.map(l => textW(l, true))) + 12, h = L.length * 11 + 8, x = Math.max(4, Math.min(W - w - 4, mouse.x + 14)), y = t ? (t.y - h - 5 > 4 ? t.y - h - 5 : t.y + t.h + 5) : mouse.y + 20 + h > H ? mouse.y - h - 6 : mouse.y + 20; g.fillStyle = '#c8a040'; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = '#2a1608'; g.fillRect(x, y, w, h); L.forEach((l, i) => text(l, x + 6, y + 5 + i * 11, { small: 1 })); }
   const cur = t && t.fn ? 0 : hover ? (hover.castle ? 3 : hover.loot || hover.site !== undefined ? 9 : hover.x !== undefined ? 4 : 0) : 0; setCursor(cur);
 }
@@ -910,8 +922,9 @@ const curs = {}; let curNow = -1; function setCursor(i) { if (i === curNow) retu
 function opaque(q) { const s = A.sprite(q.icn, 0), x = Math.floor(mouse.x - q.x), y = Math.floor(mouse.y - q.y); try { return s.c.getContext('2d').getImageData(x, y, 1, 1).data[3] > 0; } catch (e) { return true; } }
 function mapAt(x, y) {
   const s = G.sites.findIndex(s => Math.abs(x - s.x) < 20 && y > s.y - (s.s ? 62 : 16) && y < s.y + 14), tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
+  const gd = (G.guards || []).find(q => Math.abs(x - q.s.x) < 16 && y > q.s.y - 70 && y < q.s.y + 12);
   const loot = G.loot.find(l => l.x === tx && l.y === ty); if (loot) return { loot, x: tx, y: ty }; if (s >= 0) return { site: s }; if (tx >= 2 && tx <= 6 && ty >= 1 && ty <= 5) return { castle: true };
-  const e = G.enemies.find(e => !e.dead && Math.abs(x - e.x) < 16 && y > e.y - 60 && y < e.y + 14); if (e) return { enemy: e, x: tx, y: ty }; return passable(tx, ty) ? { x: tx, y: ty } : {};
+  const e = G.enemies.find(e => !e.dead && Math.abs(x - e.x) < 16 && y > e.y - 60 && y < e.y + 14); if (e) return { enemy: e, x: tx, y: ty }; if (gd) return { guard: gd, x: tx, y: ty }; return passable(tx, ty) ? { x: tx, y: ty } : {};
 }
 function click(ev) {
   const q = [...hits].reverse().find(q => q.fn && mouse.x >= q.x && mouse.y >= q.y && mouse.x < q.x + q.w && mouse.y < q.y + q.h && (!q.icn || opaque(q))); if (q) { hits = []; return q.fn(ev); } // the buttons are gone until the next frame is drawn
