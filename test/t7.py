@@ -1,9 +1,9 @@
-import sys,json; sys.path.insert(0,'/home/claude/game/test')
+import sys,json; import os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from ui import *
 from PIL import Image
-M=json.load(open('/tmp/moments.json')); ds=list(M)[:8]
+M=json.load(open('test/moments.json')); ds=list(M)[:8]
 with sync_playwright() as p:
-    b,pg,errs=open_game(p,960,608); pg.set_input_files('#one','/home/claude/game/test/HEROES2.AGG'); pg.wait_for_timeout(1500)
+    b,pg,errs=open_game(p,960,608); pg.set_input_files('#one',AGG); pg.wait_for_timeout(1500)
     for d in ds:
         pg.evaluate("s=>{G=JSON.parse(s);G.ev=[];reset();}",M[d]); pg.wait_for_timeout(1500); pg.screenshot(path=f'shots/m{d}.png')
     print(errs[:3]); b.close()

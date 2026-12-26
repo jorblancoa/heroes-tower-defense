@@ -1,8 +1,8 @@
-import sys; sys.path.insert(0,'/home/claude/game/test')
+import sys; import os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from ui import *
 from PIL import Image
 with sync_playwright() as p:
-    b,pg,errs=open_game(p,960,608); pg.set_input_files('#one','/home/claude/game/test/HEROES2.AGG'); pg.wait_for_timeout(1500); clk(pg,238,44+254+48+12); pg.keyboard.press('Enter')
+    b,pg,errs=open_game(p,960,608); pg.set_input_files('#one',AGG); pg.wait_for_timeout(1500); clk(pg,238,44+254+48+12); pg.keyboard.press('Enter')
     pg.evaluate("G.built.mage=true;[1,2].forEach(i=>G.sites[i].s=mkStack(G.sites[i],'archer',14))"); pg.keyboard.press('m'); pg.wait_for_timeout(200); pg.screenshot(path='shots/g1.png'); clk(pg,167+156,316)
     for i in range(60):
         pg.wait_for_timeout(200)

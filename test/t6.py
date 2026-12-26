@@ -1,11 +1,11 @@
-import sys; sys.path.insert(0,'/home/claude/game/test')
+import sys; import os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from ui import *
 from PIL import Image
 with sync_playwright() as p:
     b,pg,errs=open_game(p,960,608); n=[0]
     def shot():
         n[0]+=1; pg.screenshot(path=f'shots/k{n[0]}.png')
-    pg.set_input_files('#one','/home/claude/game/test/HEROES2.AGG'); pg.wait_for_timeout(1800); clk(pg,238,44+254+48+12); pg.keyboard.press('Enter')
+    pg.set_input_files('#one',AGG); pg.wait_for_timeout(1800); clk(pg,238,44+254+48+12); pg.keyboard.press('Enter')
     pg.evaluate("G.res=[20000,40,40,40];G.built.mage=true"); pg.keyboard.press('m'); pg.wait_for_timeout(200); shot()
     pg.keyboard.press('Escape')
     pg.evaluate("""()=>{for(const k in BUILDINGS)G.built[k]=true;G.el={fire:2,water:2,earth:1,air:2};G.summons=2;for(const k of DW)G.avail[k]=5;G.day=10;G.timer=30;

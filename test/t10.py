@@ -1,8 +1,8 @@
 # queue, save/continue, monkey, armageddon targeting, mixed waves
-import sys,random; sys.path.insert(0,'/home/claude/game/test')
+import sys,random; import os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from ui import *
 with sync_playwright() as p:
-    b,pg,errs=open_game(p,960,608); AGG='/home/claude/game/test/HEROES2.AGG'
+    b,pg,errs=open_game(p,960,608); AGG=AGG
     pg.set_input_files('#one',AGG); pg.wait_for_timeout(1500); clk(pg,238,44+254+48+12); pg.keyboard.press('Enter')
     site=lambda i:pg.evaluate(f"[G.sites[{i}].x+16,G.sites[{i}].y+16]")
     clk(pg,*site(6)); pg.keyboard.press('2'); pg.keyboard.press('Escape'); clk(pg,*site(11)); pg.keyboard.press('1'); pg.keyboard.press('Escape'); pg.wait_for_timeout(200)

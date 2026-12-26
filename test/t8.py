@@ -1,11 +1,11 @@
-import sys; sys.path.insert(0,'/home/claude/game/test')
+import sys; import os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from ui import *
 from PIL import Image
 ns=[]
 with sync_playwright() as p:
     b,pg,errs=open_game(p,960,608)
     def shot(n): ns.append(n); pg.screenshot(path=f'shots/{n}.png')
-    pg.set_input_files('#one','/home/claude/game/test/HEROES2.AGG'); pg.wait_for_timeout(1500); shot('w1'); clk(pg,470,130); clk(pg,238,44+254+48+12); print(pg.evaluate("[G.hid,G.diff,G.hero.army[1].n]")); pg.keyboard.press('Enter')
+    pg.set_input_files('#one',AGG); pg.wait_for_timeout(1500); shot('w1'); clk(pg,470,130); clk(pg,238,44+254+48+12); print(pg.evaluate("[G.hid,G.diff,G.hero.army[1].n]")); pg.keyboard.press('Enter')
     # order from far away: click a post, then the castle and queue a build
     s=pg.evaluate("[G.sites[6].x+16,G.sites[6].y+16]"); clk(pg,*s); pg.keyboard.press('2'); shot('w2'); pg.wait_for_timeout(3500); print('post', pg.evaluate("[JSON.stringify(G.sites[6].s&&[G.sites[6].s.u,G.sites[6].s.n]),orders.length]")); pg.keyboard.press('Escape')
     pg.keyboard.press('c'); pg.wait_for_timeout(100); pg.keyboard.press('b'); pg.wait_for_timeout(100); clk(pg,80+22+60,56+32+30); pg.wait_for_timeout(100); clk(pg,270,428); shot('w3'); pg.wait_for_timeout(3500); print('built',pg.evaluate("[Object.keys(G.built),orders.length]")); shot('w4')

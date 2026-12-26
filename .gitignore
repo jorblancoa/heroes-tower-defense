@@ -6,3 +6,4 @@ test/inst/
 test/MUSIC/
 shots/
 __pycache__/
+test/moments.json

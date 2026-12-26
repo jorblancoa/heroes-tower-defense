@@ -1,1 +1,0 @@
-const {play}=require('./bot.js');for(const df of (process.argv[2]||'normal').split(','))for(const n of ['mixed','sloppy','archer','peasant']){const R=[1,2,3,4,5].map(s=>play(n,s,false,df));console.log(df,n.padEnd(8),R.map(x=>x.over==='win'?'WIN'+x.hp:'d'+x.day).join(' '),n==='mixed'?'\n   '+R[0].reach.join(' ')+'\n   '+R[1].reach.join(' '):'')}

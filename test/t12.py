@@ -1,8 +1,8 @@
-import sys; sys.path.insert(0,'/home/claude/game/test')
+import sys; import os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from ui import *
 from PIL import Image
 with sync_playwright() as p:
-    b,pg,errs=open_game(p,960,608); pg.set_input_files('#one','/home/claude/game/test/HEROES2.AGG'); pg.wait_for_timeout(1500); clk(pg,238,44+254+48+12); pg.keyboard.press('Enter')
+    b,pg,errs=open_game(p,960,608); pg.set_input_files('#one',AGG); pg.wait_for_timeout(1500); clk(pg,238,44+254+48+12); pg.keyboard.press('Enter')
     pg.keyboard.press('m'); pg.wait_for_timeout(150); clk(pg,167,316); pg.wait_for_timeout(100); pg.screenshot(path='shots/f1.png'); pg.keyboard.press('Escape')
     pg.evaluate("G.built.mage=true;G.sites[1].s=mkStack(G.sites[1],'archer',14);G.sites[2].s=mkStack(G.sites[2],'archer',14)"); pg.keyboard.press('m'); pg.wait_for_timeout(150); clk(pg,167+156,316); pg.wait_for_timeout(1100); pg.screenshot(path='shots/f2.png')
     pg.wait_for_timeout(9000); print('after',pg.evaluate("[JSON.stringify(G.el),G.enemies.filter(e=>!e.dead).length]")); pg.screenshot(path='shots/f3.png')

@@ -32,6 +32,8 @@ The browser tests need your own `HEROES2.AGG` in `test/`. Git ignores it: never 
 
 Versions are listed in [CHANGELOG.md](CHANGELOG.md).
 
+Working on it with Claude Code? `CLAUDE.md` has the project notes.
+
 ## Credits and license
 File formats, original unit stats and the road tile rules come from the [fheroes2](https://github.com/ihhub/fheroes2) project, which is GPL-2.0, so this code is released under GPL-2.0 too. See `LICENSE`.
 
