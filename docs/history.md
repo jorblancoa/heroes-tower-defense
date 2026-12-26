@@ -16,6 +16,7 @@
 - Two clicks in one frame crashed, because the clickable areas had already changed.
 - Broken saved data in browser storage stopped the game from starting.
 - Tall sprites such as dragons were cut off at the top of the map.
+- A paused game looked frozen: it pauses by itself when the browser tab is hidden, orders were still accepted, and only small text said so. Now there is a large message.
 - Guards first made Normal a sure win. They were weakened and `HPG` went up.
 
 ## Choices and why
