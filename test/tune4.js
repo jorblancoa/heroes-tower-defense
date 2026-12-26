@@ -1,0 +1,3 @@
+// win rate over many random games, with the horde order, to spot unfair orders
+const {play}=require('./bot3.js');const [,,dfs,ps,n]=process.argv;for(const df of dfs.split(','))for(const p of ps.split(',')){const R=[];for(let s=1;s<=(+n||8);s++)R.push(play(p,s,df));const w=R.filter(r=>r.over==='win');const at=[];for(let d=0;d<20;d++)at.push(Math.round(R.map(r=>r.log[d]?r.log[d].far:100).reduce((a,b)=>a+b)/R.length));
+console.log(df.padEnd(6),p.padEnd(8),`${w.length}/${R.length} wins, hp`,w.map(r=>r.hp).join(' '),'| lost',R.filter(r=>r.over!=='win').map(r=>'d'+r.day+(r.day>20?'('+r.G.order[2][0]+')':'')).join(' '),p==='full'?'\n   avg reach '+at.join(' ')+' | '+R[0].min+'min':'');}

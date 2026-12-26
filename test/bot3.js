@@ -1,7 +1,7 @@
 // A real-time player: rides, builds, recruits, infuses, summons and casts while the clock runs.
 const S=require(process.env.SIM||'../src/sim.js');
 const ORDER=[2,8,5,3,9,6,11,10,1,4,7,13,0,12];
-const FULL=['hut','archery','mage','well','market','tavern','smith','archery2','statue','armory','smith2','joust','lturret','fort','cathedral','rturret','armory2','joust2','cathedral2','moat','farm'];
+const FULL=['hut','archery','mage','well','market','tavern','smith','archery2','statue','armory','lturret','joust','fort','rturret','cathedral','smith2','rturret','armory2','joust2','cathedral2','moat','farm'];
 const PLANS={
  full:{b:FULL,el:true,spell:true,train:true},
  noelem:{b:FULL.filter(x=>x!=='mage'),train:true},
@@ -19,8 +19,8 @@ function play(name,seed,diff,opt={}){const P=PLANS[name],G=S.newGame(seed,diff),
   if(G.day!==day){log.push({day,hp:Math.ceil(G.hp),far:Math.round(Math.min(1,far)*100),gold:G.res[0]|0,t:G.t|0,lvl:G.hero.lvl,posts:G.sites.filter(s=>s.s).length,el:Object.values(G.el).join('')});day=G.day;far=0;}
   G.ev.length=0;if(P.idle)continue;if((think-=1/30)>0)continue;think=P.slow?P.slow*.5:.5;
   if(G.hero.pending)C({t:'learn',k:G.hero.pending.opts.find(k=>['leadership','luck','archery'].includes(k))||G.hero.pending.opts[0]});
-  if(P.spell)for(const k in S.SPELLS){if(S.spellLvl(G,k)<1||G.cds[k]>0)continue;const L=G.enemies.filter(e=>!e.dead&&e.d>40);if(!L.length)continue;if(k==='arma'){if(L.length>9||L.some(e=>e.d>S.ROAD_LEN*.8)&&L.length>3){C({t:'cast',k});stat.cast++;}continue;}
-   const R=S.SPELLS[k].r||60;let b=null,bv=0;for(const e of L){const v=L.filter(q=>Math.hypot(q.x-e.x,q.y-e.y)<R).length*(e.d/S.ROAD_LEN+.3);if(v>bv){bv=v;b=e}}if(b&&(bv>1.1||b.boss))if(C({t:'cast',k,x:b.x,y:b.y-(k==='chain'?25:0)}).ok)stat.cast++;}
+  if(P.spell)for(const k in S.SPELLS){if(S.spellLvl(G,k)<1||G.cds[k]>0||G.mp<S.SPELLS[k].mp)continue;const L=G.enemies.filter(e=>!e.dead&&e.d>40);if(!L.length)continue;if(k==='arma'){if(L.length>9||L.some(e=>e.d>S.ROAD_LEN*.8)&&L.length>3){C({t:'cast',k});stat.cast++;}continue;}
+   const R=S.SPELLS[k].r||60;let b=null,bv=0;for(const e of L){const v=L.filter(q=>Math.hypot(q.x-e.x,q.y-e.y)<R).length*(e.d/S.ROAD_LEN+.3);if(v>bv){bv=v;b=e}}if(b&&(bv>1.6||b.d>S.ROAD_LEN*.6||G.mp>S.mpMax(G)*.9))if(C({t:'cast',k,x:b.x,y:b.y-(k==='chain'?25:0)}).ok)stat.cast++;}
   if(P.el&&G.built.mage&&G.summons&&!G.enemies.some(e=>e.trial&&!e.dead)&&G.timer>8){const k=elPref.slice().sort((a,b)=>G.el[a]-G.el[b])[0];const strong=G.sites.filter(s=>s.s).length>=Math.min(8,1+G.day*.6);if(G.el[k]<3&&strong&&G.enemies.filter(e=>!e.dead).length<8)C({t:'summon',k});}
   if(P.rush&&!G.enemies.some(e=>!e.dead)&&!G.spawns.length&&!G.final){C({t:'callWave'});stat.early++;}
   if(G.hero.moving)continue;const h=G.hero,near=i=>S.nearSite(G,i);
