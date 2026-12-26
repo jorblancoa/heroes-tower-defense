@@ -1,0 +1,57 @@
+# Checks that need no game data. The browser tests need HEROES2.AGG, so they run
+# only on our own computers.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # Looks at every commit, because a file deleted later is still in the history.
+      - name: No game data
+        run: |
+          files=$(git -c core.quotepath=off log -m --name-only --format= HEAD | sort -u)
+          bad=$(grep -iE '\.(agg|agx|icn|til|82m|pal|ogg|mp3|wav|mid|xmi|smk|png|jpe?g|gif|webp|bmp)$|(^|/)shots/' <<< "$files" || true)
+          if [ -n "$bad" ]; then
+            echo "::error::Game data or images were committed. Remove them from the branch history too."
+            echo "$bad"
+            exit 1
+          fi
+
+      - name: dist/ matches src/
+        if: ${{ !cancelled() }}
+        run: |
+          bash build.sh
+          git diff --exit-code --stat -- dist || { echo "::error::dist/ is out of date. Run: bash build.sh"; exit 1; }
+
+      - name: docs/numbers.md matches src/sim.js
+        if: ${{ !cancelled() }}
+        run: |
+          node test/gen_numbers.js
+          git diff --exit-code -- docs/numbers.md || { echo "::error::docs/numbers.md is out of date. Run: node test/gen_numbers.js"; exit 1; }
+
+      # Fails only if a game crashes. Win rates are printed for people to judge.
+      - name: Bot plays full games
+        if: ${{ !cancelled() }}
+        run: node test/tune4.js easy,normal,hard full,archer,noelem 3
