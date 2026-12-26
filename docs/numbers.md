@@ -8,20 +8,20 @@ Generated from `src/sim.js` by `node test/gen_numbers.js`. Do not edit by hand.
 | id | attack | defense | damage | gold | weekly growth | dwelling | reach | most per post | speed | cd | special |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | peasant | 1 | 1 | 1-1 | 20 | 12 | hut | 62 | 30 | 80 | 1.1 | mul 1.4, tax 2 |
-| archer | 5 | 3 | 2-3 | 150 | 8 | archery | 175 (arrows) | 12 |  | 2.4 | mul 2.2, ap true |
-| ranger | 5 | 3 | 2-3 | 200 | 8 | archery | 135 (arrows) | 12 |  | 1.4 | mul 0.75, air 2, shots 2 |
-| pikeman | 5 | 9 | 3-4 | 200 | 5 | smith | 80 | 10 | 95 | 1.2 | mul 2.03, pierce 3, slow 0.5 |
-| vpikeman | 5 | 9 | 3-4 | 250 | 5 | smith | 86 | 10 | 115 | 1 | mul 2.03, pierce 4, slow 0.6 |
-| swordsman | 7 | 9 | 4-6 | 250 | 4 | armory | 62 | 8 | 95 | 1.1 | mul 5, block 2, hold 2.5 |
-| mswordsman | 7 | 9 | 4-6 | 300 | 4 | armory | 66 | 8 | 115 | 0.9 | mul 5, block 3, hold 3 |
-| cavalry | 10 | 9 | 5-10 | 300 | 3 | joust | 92 | 7 | 190 | 1.4 | mul 5.27, charge 0.8 |
-| champion | 10 | 9 | 5-10 | 375 | 3 | joust | 104 | 7 | 230 | 1.15 | mul 5.27, charge 1 |
-| paladin | 11 | 12 | 10-20 | 600 | 2 | cathedral | 72 | 5 | 110 | 1.3 | mul 3.78, shots 2, aura 0.15 |
+| archer | 5 | 3 | 2-3 | 150 | 8 | archery | 175 (arrows) | 12 |  | 2.4 | mul 2.4, ap true |
+| ranger | 5 | 3 | 2-3 | 200 | 8 | archery | 135 (arrows) | 12 |  | 1.4 | mul 0.82, air 2, shots 2 |
+| pikeman | 5 | 9 | 3-4 | 200 | 5 | smith | 80 | 10 | 95 | 1.2 | mul 1.73, pierce 3, slow 0.5 |
+| vpikeman | 5 | 9 | 3-4 | 250 | 5 | smith | 86 | 10 | 115 | 1 | mul 1.73, pierce 4, slow 0.6 |
+| swordsman | 7 | 9 | 4-6 | 250 | 4 | armory | 62 | 8 | 95 | 1.1 | mul 4.25, block 2, hold 2.5 |
+| mswordsman | 7 | 9 | 4-6 | 300 | 4 | armory | 66 | 8 | 115 | 0.9 | mul 4.25, block 3, hold 3 |
+| cavalry | 10 | 9 | 5-10 | 300 | 3 | joust | 92 | 7 | 190 | 1.4 | mul 4.48, charge 0.8 |
+| champion | 10 | 9 | 5-10 | 375 | 3 | joust | 104 | 7 | 230 | 1.15 | mul 4.48, charge 1 |
+| paladin | 11 | 12 | 10-20 | 600 | 2 | cathedral | 72 | 5 | 110 | 1.3 | mul 3.48, shots 2, aura 0.15 |
 | felem | 8 | 6 | 4-6 | 0 | 0 |  | 140 |  | 85 | 1.1 | mul 1.5 |
 | welem | 6 | 8 | 3-7 | 0 | 0 |  | 140 |  | 85 | 1.1 | mul 1.5 |
 | eelem | 8 | 8 | 4-5 | 0 | 0 |  | 140 |  | 75 | 1.1 | mul 1.5 |
 | aelem | 7 | 7 | 2-8 | 0 | 0 |  | 140 |  | 110 | 1 | mul 1.5 |
-| crusader | 11 | 12 | 10-20 | 1000 | 2 | cathedral | 78 | 5 | 130 | 1.05 | mul 4.19, shots 2, aura 0.25 |
+| crusader | 11 | 12 | 10-20 | 1000 | 2 | cathedral | 78 | 5 | 130 | 1.05 | mul 3.85, shots 2, aura 0.25 |
 
 ## Buildings
 Cost is gold/wood/ore/crystal.
@@ -98,52 +98,69 @@ Values at Basic, Advanced, Expert.
 | estates | 100 / 250 / 500 |
 
 ## Enemies
-`n` stacks, `c` creatures per stack, `p` total toughness, all relative to the day.
+`n` stacks, `c` creatures per stack, `p` total toughness, all relative to the day. `p` follows from the traits (`toughOf`), except for bosses.
 
 | id | n | c | p | speed | boss | trait |
 |---|---|---|---|---|---|---|
-| goblin | 1 | 1.2 | 0.9 | 1 |  |  |
-| orc | 1 | 1 | 1.05 | 0.95 |  |  |
-| wolf | 1.1 | 0.6 | 0.7 | 1.65 |  | Very fast |
-| goblins | 1.9 | 0.8 | 0.55 | 1.12 |  | A swarm of small stacks |
-| ogre | 0.7 | 0.5 | 1.9 | 0.85 |  | Slow and very tough. Rangers do half damage |
-| troll | 0.9 | 0.5 | 1.05 | 1 |  | Regenerates. Rangers do half damage |
+| goblin | 1 | 1.2 | 1.1 | 1 |  |  |
+| orc | 1 | 1 | 1.13 | 0.95 |  |  |
+| wolf | 1.1 | 0.6 | 0.74 | 1.65 |  | Very fast |
+| goblins | 1.9 | 0.8 | 0.54 | 1.12 |  | A swarm of small stacks |
+| ogre | 0.7 | 0.5 | 1.73 | 0.85 |  | Slow and very tough. Rangers do half damage |
+| troll | 0.9 | 0.5 | 0.92 | 1 |  | Regenerates. Rangers do half damage |
 | cyclops |  | 0.15 | 7.5 | 0.72 | 1 | Boss |
-| skeleton | 1.8 | 1 | 0.6 | 1.1 |  | A swarm of small stacks. Rangers do half damage |
-| zombie | 0.75 | 0.8 | 1.95 | 0.75 |  | Slow and very tough. Rangers do half damage |
-| ghost | 1.1 | 0.5 | 0.75 | 1.45 |  | Flies fast and cannot be slowed |
-| mummy | 1 | 0.6 | 1.15 | 0.95 |  | Curses stacks that strike it: they attack slower |
-| vampire | 0.95 | 0.4 | 0.95 | 1.12 |  | Flies and drains life back |
-| lich | 0.85 | 0.35 | 1.05 | 0.95 |  | When it dies, skeletons rise in its place |
+| skeleton | 1.8 | 1 | 0.58 | 1.1 |  | A swarm of small stacks. Rangers do half damage |
+| zombie | 0.75 | 0.8 | 1.74 | 0.75 |  | Slow and very tough. Rangers do half damage |
+| ghost | 1.1 | 0.5 | 0.44 | 1.45 |  | Flies fast and cannot be slowed |
+| mummy | 1 | 0.6 | 1.13 | 0.95 |  | Curses stacks that strike it: they attack slower |
+| vampire | 0.95 | 0.4 | 0.47 | 1.12 |  | Flies and drains life back |
+| lich | 0.85 | 0.35 | 0.87 | 0.95 |  | When it dies, skeletons rise in its place |
 | bonedragon |  | 0.1 | 8 | 0.8 | 1 | Boss. Flies |
-| centaur | 1.7 | 1 | 0.65 | 1.25 |  | A fast swarm |
-| gargoyle | 1.1 | 0.7 | 0.85 | 1.5 |  | Flies fast |
-| griffin | 1 | 0.5 | 1.15 | 1.1 |  | Flies |
-| minotaur | 0.8 | 0.5 | 1.85 | 0.95 |  | Very tough. Rangers do half damage |
-| hydra | 0.7 | 0.25 | 1.8 | 0.8 |  | Tough, and regenerates quickly. Rangers do half damage |
-| reddragon | 0.5 | 0.12 | 2.6 | 1.05 |  | Flies. Few, but huge |
-| blackdragon |  | 0.1 | 1.8 | 0.85 | 2 | Two bosses. They fly, and your hero's spells do nothing |
-| sprite | 1.1 | 1.2 | 0.85 | 1.1 |  | Flies |
-| dwarf | 0.95 | 0.9 | 1.2 | 0.85 |  | Stubborn: cannot be slowed. Rangers do half damage |
-| elf | 1.1 | 0.7 | 0.7 | 1.6 |  | Very fast |
+| centaur | 1.7 | 1 | 0.57 | 1.25 |  | A fast swarm |
+| gargoyle | 1.1 | 0.7 | 0.43 | 1.5 |  | Flies fast |
+| griffin | 1 | 0.5 | 0.57 | 1.1 |  | Flies |
+| minotaur | 0.8 | 0.5 | 1.42 | 0.95 |  | Very tough. Rangers do half damage |
+| hydra | 0.7 | 0.25 | 1.23 | 0.8 |  | Tough, and regenerates quickly. Rangers do half damage |
+| reddragon | 0.5 | 0.12 | 1 | 1.05 |  | Flies. Few, but huge |
+| blackdragon |  | 0.1 | 2.15 | 0.85 | 2 | Two bosses. They fly, and your hero's spells do nothing |
+| sprite | 1.1 | 1.2 | 0.52 | 1.1 |  | Flies |
+| dwarf | 0.95 | 0.9 | 1.28 | 0.85 |  | Stubborn: cannot be slowed. Rangers do half damage |
+| elf | 1.1 | 0.7 | 0.75 | 1.6 |  | Very fast |
 | sprites | 1.8 | 0.9 | 0.55 | 1.2 |  | A flying swarm |
-| druid | 0.95 | 0.5 | 1.05 | 1 |  | Heals enemies around it |
-| unicorn | 0.75 | 0.4 | 1.8 | 1 |  | Very tough. Rangers do half damage |
+| druid | 0.95 | 0.5 | 0.81 | 1 |  | Heals enemies around it |
+| unicorn | 0.75 | 0.4 | 1.47 | 1 |  | Very tough. Rangers do half damage |
 | phoenix |  | 0.1 | 4.3 | 0.92 | 1 | Boss. Flies fast and heals itself |
-| halfling | 1.1 | 1.2 | 0.85 | 1.05 |  |  |
-| boar | 1.1 | 0.7 | 0.72 | 1.65 |  | Very fast |
-| halflings | 1.9 | 0.9 | 0.56 | 1.15 |  | A swarm of small stacks |
-| golem | 0.75 | 0.6 | 1.95 | 0.75 |  | Slow, very tough, cannot be slowed further. Rangers do half damage |
-| roc | 1 | 0.5 | 1.1 | 1.2 |  | Flies |
-| mage | 0.85 | 0.4 | 1 | 0.95 |  | Shields enemies around it: they take 30% less damage |
-| titan |  | 0.08 | 8.5 | 0.72 | 1 | Boss. Enormous |
+| halfling | 1.1 | 1.2 | 0.97 | 1.05 |  |  |
+| boar | 1.1 | 0.7 | 0.74 | 1.65 |  | Very fast |
+| halflings | 1.9 | 0.9 | 0.53 | 1.15 |  | A swarm of small stacks |
+| golem | 0.75 | 0.6 | 1.74 | 0.75 |  | Slow, very tough, cannot be slowed further. Rangers do half damage |
+| roc | 1 | 0.5 | 0.54 | 1.2 |  | Flies |
+| mage | 0.85 | 0.4 | 1.07 | 0.95 |  | Shields enemies around it: they take 30% less damage |
+| titan |  | 0.08 | 10 | 0.72 | 1 | Boss. Enormous |
 
-## Hordes
+## Waves
+One of these each day, never the same twice in a game.
 
-| horde | days 1 to 7 |
+| day | one of |
 |---|---|
-| Barbarian horde | goblin, orc, wolf, goblins, ogre, troll, cyclops |
-| Sorceress horde | sprite, dwarf, elf, sprites, unicorn, druid, phoenix |
-| Wizard horde | halfling, golem, boar, halflings, roc, mage, titan |
-| Necromancer horde | skeleton, zombie, ghost, mummy, vampire, lich, bonedragon |
-| Warlock horde (never first) | centaur, gargoyle, griffin, minotaur, hydra, reddragon, blackdragon |
+| 1 | goblin, halfling |
+| 2 | skeleton, centaur |
+| 3 | goblins, halflings |
+| 4 | orc, boar |
+| 5 | sprite, gargoyle |
+| 6 | dwarf, zombie |
+| 7 | cyclops |
+| 8 | wolf, elf |
+| 9 | mummy, golem |
+| 10 | griffin, ghost |
+| 11 | druid, ogre |
+| 12 | vampire, roc |
+| 13 | minotaur, ogre |
+| 14 | phoenix, bonedragon |
+| 15 | troll, lich, mage, unicorn, hydra |
+| 16 | troll, lich, mage, unicorn, hydra |
+| 17 | troll, lich, mage, unicorn, hydra |
+| 18 | troll, lich, mage, unicorn, hydra |
+| 19 | troll, lich, mage, unicorn, hydra |
+| 20 | reddragon |
+| 21 | titan, blackdragon |

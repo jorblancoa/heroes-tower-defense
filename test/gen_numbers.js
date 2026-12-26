@@ -9,6 +9,6 @@ o.push('## Element powers', 'At element level 1.', ''); table(['elements', 'name
 o.push('## Hero spells', ''); table(['name', 'element', 'points', 'cooldown', 'radius', 'damage factor', 'hits'], Object.values(S.SPELLS).map(s => [s.name, s.el || 'all four', s.mp, s.cd, s.r, s.f, s.hits || 1]));
 o.push('## Heroes', ''); table(['name', 'start'], Object.values(S.HEROES).map(h => [h.name, h.txt]));
 o.push('## Hero skills', 'Values at Basic, Advanced, Expert.', ''); table(['skill', 'values'], Object.entries(S.SKILLS).map(([k, s]) => [k, s.v.join(' / ')]));
-o.push('## Enemies', '`n` stacks, `c` creatures per stack, `p` total toughness, all relative to the day.', ''); table(['id', 'n', 'c', 'p', 'speed', 'boss', 'trait'], Object.entries(S.FOES).filter(([, f]) => f.p).map(([k, f]) => [k, f.n, f.c, f.p, f.spd, f.boss, f.trait]));
-o.push('## Hordes', ''); table(['horde', 'days 1 to 7'], Object.values(S.HORDES).map(h => [h.name + (h.late ? ' (never first)' : ''), h.w.join(', ')]));
+o.push('## Enemies', '`n` stacks, `c` creatures per stack, `p` total toughness, all relative to the day. `p` follows from the traits (`toughOf`), except for bosses.', ''); table(['id', 'n', 'c', 'p', 'speed', 'boss', 'trait'], Object.entries(S.FOES).filter(([, f]) => f.c).map(([k, f]) => [k, f.n, f.c, S.toughOf(f), f.spd, f.boss, f.trait]));
+o.push('## Waves', 'One of these each day, never the same twice in a game.', ''); table(['day', 'one of'], S.SCHEDULE.map((w, i) => [i + 1, w.join(', ')]));
 fs.writeFileSync(path.join(__dirname, '..', 'docs', 'numbers.md'), o.join('\n').trimEnd() + '\n');

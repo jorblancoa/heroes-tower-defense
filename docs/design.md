@@ -3,7 +3,7 @@
 Exact values are in `docs/numbers.md`. All of this lives in `src/sim.js`.
 
 ## The run
-- 21 days, one wave a day, three hordes (one a week). The seventh day of each horde is its boss. The first horde is never the Warlock.
+- 21 days, one wave a day. The creatures follow the levels of HoMM2 (`SCHEDULE`): level 1 on days 1 to 3, up to level 5 and dragons in week 3. Every seventh day is a boss. Each day picks from two creatures, so games differ. Before, every week was one castle and started again with weak creatures, so a Goblin on day 15 was tougher than a Vampire in week 1.
 - The clock never waits: `launch()` sends the wave of the day and calls `newDay()` at once. The first timer is 70 s. After that it is the time the wave needs to march out plus the difficulty gap (45 Easy, 32 Normal, 24 Hard), and the gap is cut to 65% up to day 8 except on Hard.
 - Calling a wave early pays 8 gold and 0.3 spell points for each second left. It is refused while more than two groups are still marching out.
 - Winning: the last wave is dead. Then "Fight on" starts the endless siege. Losing: castle health 0.
@@ -41,7 +41,7 @@ Exact values are in `docs/numbers.md`. All of this lives in `src/sim.js`.
 - Compare armies over 40 games or more: with 20, a gap of 5 wins can be luck. The Cathedral costs less than its rank suggests, because saving for it leaves you weak in week 2.
 
 ## Foes
-- Health of a wave: `(6 + 1.6 x day) x HP0 x HPG^(day-1) x difficulty x p`.
+- Health of a wave: `(6 + 1.6 x day) x HP0 x HPG^(day-1) x difficulty x p`. `p` comes from `toughOf`: flyers, fast creatures and those that heal get less health, so no wave is harder than its day.
 - Bosses are slowed half as much, stunned about a third as long, and take half damage from hero spells. Black Dragons ignore hero spells.
 - After a freeze a foe cannot be frozen for 4 seconds, or Blizzard locks everything.
 - At the gate an enemy hits every 1.4 s, for less as it loses creatures.
