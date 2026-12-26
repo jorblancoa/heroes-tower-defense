@@ -102,22 +102,22 @@ const FOOT = { bigA: [[0,0],[-1,0],[0,1],[1,1],[-1,-1],[0,-1],[1,0]], bigB: [[0,
 
 // Original HoMM2 values: attack, defense, damage, hp, cost, weekly growth. The rest is tower behaviour.
 const UNITS = {
-  peasant:   { name: 'Peasant', pl: 'Peasants', a: 1, d: 1, lo: 1, hi: 1, hp: 1, cost: 20, grow: 12, dw: 'hut', reach: 62, spd: 80, cd: 1.1, mul: 1.5, tax: 2, role: 'Cheap. Each one pays 2 gold a day.' },
-  archer:    { name: 'Archer', pl: 'Archers', a: 5, d: 3, lo: 2, hi: 3, hp: 10, cost: 150, grow: 8, dw: 'archery', range: 175, cd: 2.4, mul: 1.6, alt: 'ranger', role: 'Slow, strong shots, very long range. Hits flyers.' },
-  ranger:    { name: 'Ranger', pl: 'Rangers', a: 5, d: 3, lo: 2, hi: 3, hp: 10, cost: 200, grow: 8, dw: 'archery', range: 135, cd: 1.4, shots: 2, air: 1.6, role: 'Quick double shots. Aims at flyers first, with 60% more damage.' },
-  pikeman:   { name: 'Pikeman', pl: 'Pikemen', a: 5, d: 9, lo: 3, hi: 4, hp: 15, cost: 200, grow: 5, dw: 'smith', reach: 80, spd: 95, cd: 1.2, mul: 1.6, pierce: 3, slow: .5, up: 'vpikeman', role: 'Hits up to 3 stacks and slows them.' },
-  vpikeman:  { name: 'Veteran Pikeman', pl: 'Veteran Pikemen', a: 5, d: 9, lo: 3, hi: 4, hp: 20, cost: 250, grow: 5, dw: 'smith', reach: 86, spd: 115, cd: 1, mul: 1.6, pierce: 4, slow: .6, role: 'Hits up to 4 stacks and slows them.' },
-  swordsman: { name: 'Swordsman', pl: 'Swordsmen', a: 7, d: 9, lo: 4, hi: 6, hp: 25, cost: 250, grow: 4, dw: 'armory', reach: 62, spd: 95, cd: 1.1, mul: 2, block: 2, hold: 2.5, up: 'mswordsman', role: 'Heavy damage. Holds 2 stacks on the road for a moment.' },
-  mswordsman:{ name: 'Master Swordsman', pl: 'Master Swordsmen', a: 7, d: 9, lo: 4, hi: 6, hp: 30, cost: 300, grow: 4, dw: 'armory', reach: 66, spd: 115, cd: .9, mul: 2.1, block: 3, hold: 3, role: 'Very heavy damage. Holds 3 stacks on the road.' },
-  cavalry:   { name: 'Cavalry', pl: 'Cavalry', a: 10, d: 9, lo: 5, hi: 10, hp: 30, cost: 300, grow: 3, dw: 'joust', reach: 92, spd: 190, cd: 1.4, mul: 1.6, charge: .8, up: 'champion', role: 'Long reach. First hit on each stack: 80% more damage.' },
-  champion:  { name: 'Champion', pl: 'Champions', a: 10, d: 9, lo: 5, hi: 10, hp: 40, cost: 375, grow: 3, dw: 'joust', reach: 104, spd: 230, cd: 1.15, mul: 1.7, charge: 1, role: 'Longest reach. First hit on each stack is doubled.' },
-  paladin:   { name: 'Paladin', pl: 'Paladins', a: 11, d: 12, lo: 10, hi: 20, hp: 50, cost: 600, grow: 2, dw: 'cathedral', reach: 72, spd: 110, cd: 1.3, mul: 1.5, aura: .15, up: 'crusader', role: 'Strikes twice. Nearby stacks attack faster. Cannot be cursed.', shots: 2 },
+  peasant:   { name: 'Peasant', pl: 'Peasants', cap: 30, a: 1, d: 1, lo: 1, hi: 1, hp: 1, cost: 20, grow: 12, dw: 'hut', reach: 62, spd: 80, cd: 1.1, mul: 1.8, tax: 2, role: 'Cheap. Each one pays 2 gold a day.' },
+  archer:    { name: 'Archer', pl: 'Archers', cap: 12, a: 5, d: 3, lo: 2, hi: 3, hp: 10, cost: 150, grow: 8, dw: 'archery', range: 175, cd: 2.4, mul: 1.8, ap: true, alt: 'ranger', role: 'Slow, heavy arrows, very long range. They go through armor.' },
+  ranger:    { name: 'Ranger', pl: 'Rangers', cap: 12, a: 5, d: 3, lo: 2, hi: 3, hp: 10, cost: 200, grow: 8, dw: 'archery', range: 135, cd: 1.4, shots: 2, mul: .65, air: 2, role: 'Quick double shots. Double damage to flyers, half to armor.' },
+  pikeman:   { name: 'Pikeman', pl: 'Pikemen', cap: 10, a: 5, d: 9, lo: 3, hi: 4, hp: 15, cost: 200, grow: 5, dw: 'smith', reach: 80, spd: 95, cd: 1.2, mul: 1.92, pierce: 3, slow: .5, up: 'vpikeman', role: 'Hits up to 3 stacks and slows them.' },
+  vpikeman:  { name: 'Veteran Pikeman', pl: 'Veteran Pikemen', cap: 10, a: 5, d: 9, lo: 3, hi: 4, hp: 20, cost: 250, grow: 5, dw: 'smith', reach: 86, spd: 115, cd: 1, mul: 1.92, pierce: 4, slow: .6, role: 'Hits up to 4 stacks and slows them.' },
+  swordsman: { name: 'Swordsman', pl: 'Swordsmen', cap: 8, a: 7, d: 9, lo: 4, hi: 6, hp: 25, cost: 250, grow: 4, dw: 'armory', reach: 62, spd: 95, cd: 1.1, mul: 2.4, block: 2, hold: 2.5, up: 'mswordsman', role: 'Heavy damage. Holds 2 stacks on the road for a moment.' },
+  mswordsman:{ name: 'Master Swordsman', pl: 'Master Swordsmen', cap: 8, a: 7, d: 9, lo: 4, hi: 6, hp: 30, cost: 300, grow: 4, dw: 'armory', reach: 66, spd: 115, cd: .9, mul: 2.52, block: 3, hold: 3, role: 'Very heavy damage. Holds 3 stacks on the road.' },
+  cavalry:   { name: 'Cavalry', pl: 'Cavalry', cap: 7, a: 10, d: 9, lo: 5, hi: 10, hp: 30, cost: 300, grow: 3, dw: 'joust', reach: 92, spd: 190, cd: 1.4, mul: 1.92, charge: .8, up: 'champion', role: 'Long reach. First hit on each stack: 80% more damage.' },
+  champion:  { name: 'Champion', pl: 'Champions', cap: 7, a: 10, d: 9, lo: 5, hi: 10, hp: 40, cost: 375, grow: 3, dw: 'joust', reach: 104, spd: 230, cd: 1.15, mul: 2.04, charge: 1, role: 'Longest reach. First hit on each stack is doubled.' },
+  paladin:   { name: 'Paladin', pl: 'Paladins', cap: 5, a: 11, d: 12, lo: 10, hi: 20, hp: 50, cost: 600, grow: 2, dw: 'cathedral', reach: 72, spd: 110, cd: 1.3, mul: 1.8, aura: .15, up: 'crusader', role: 'Strikes twice. Nearby stacks attack faster. Cannot be cursed.', shots: 2 },
   // elementals you have beaten: they guard the gate and hold no post
   felem: { name: 'Fire Elemental', pl: 'Fire Elementals', a: 8, d: 6, lo: 4, hi: 6, hp: 40, cost: 0, grow: 0, leash: 140, spd: 85, cd: 1.1, role: 'Guards your castle.' },
   welem: { name: 'Water Elemental', pl: 'Water Elementals', a: 6, d: 8, lo: 3, hi: 7, hp: 45, cost: 0, grow: 0, leash: 140, spd: 85, cd: 1.1, role: 'Guards your castle.' },
   eelem: { name: 'Earth Elemental', pl: 'Earth Elementals', a: 8, d: 8, lo: 4, hi: 5, hp: 50, cost: 0, grow: 0, leash: 140, spd: 75, cd: 1.1, role: 'Guards your castle.' },
   aelem: { name: 'Air Elemental', pl: 'Air Elementals', a: 7, d: 7, lo: 2, hi: 8, hp: 35, cost: 0, grow: 0, leash: 140, spd: 110, cd: 1, role: 'Guards your castle.' },
-  crusader:  { name: 'Crusader', pl: 'Crusaders', a: 11, d: 12, lo: 10, hi: 20, hp: 65, cost: 1000, grow: 2, dw: 'cathedral', reach: 78, spd: 130, cd: 1.05, mul: 1.5, aura: .25, shots: 2, role: 'Strikes twice. Stronger bonus to nearby stacks.' },
+  crusader:  { name: 'Crusader', pl: 'Crusaders', cap: 5, a: 11, d: 12, lo: 10, hi: 20, hp: 65, cost: 1000, grow: 2, dw: 'cathedral', reach: 78, spd: 130, cd: 1.05, mul: 1.8, aura: .25, shots: 2, role: 'Strikes twice. Stronger bonus to nearby stacks.' },
 };
 // cost: gold, wood, ore, crystal
 const BUILDINGS = {
@@ -164,6 +164,7 @@ function roadAt(d) { let s = SEG[SEG.length-1]; for (const q of SEG) if (d < q[3
 const SPOT_D = [160, 320, 460, 530, 864, 676, 784, 988, 1240, 1400, 610, 1564, 1632, 1728];
 const SPOTS = SITES.map((p, i) => { const q = roadAt(SPOT_D[i]), dx = px(p[0]) - q[0], dy = py(p[1]) - q[1], l = Math.hypot(dx, dy); return [q[0] + dx / l * 10, q[1] + dy / l * 10]; });
 const reachOf = (st, u) => (UNITS[u].range || UNITS[u].reach || UNITS[u].leash) * (1 + st.lvl * TRAIN_RANGE); // pixels, with the post's training
+const TRAIN_ROOM = .5, capOf = (st, u) => Math.round(UNITS[u].cap * (1 + st.lvl * TRAIN_ROOM)); // the most creatures a post can hold; training makes room
 const baseOf = (st, u) => st.guard || UNITS[u].range ? [st.x, st.y] : SPOTS[st.i]; // the middle of that circle
 const hitsAir = st => !!st && !!st.s && (!!st.guard || !!UNITS[st.s.u].range); // only arrows, elemental guards, spells and the castle reach flyers
 const ROAD_TILES = new Set(); for (let i = 1; i < ROAD_PTS.length; i++) { let [x,y] = ROAD_PTS[i-1]; const [X,Y] = ROAD_PTS[i]; ROAD_TILES.add(x+','+y); while (x !== X || y !== Y) { x += Math.sign(X-x); y += Math.sign(Y-y); ROAD_TILES.add(x+','+y); } }
@@ -261,11 +262,11 @@ const FOES = {
   orc: { name: 'Orc', pl: 'Orcs', n: 1, c: 1, p: 1.05, spd: .95, gap: 1 },
   wolf: { name: 'Wolf', pl: 'Wolves', n: 1.1, c: .6, p: .7, spd: 1.65, gap: .9, trait: 'Very fast' },
   goblins: { m: 'goblin', name: 'Goblin', pl: 'Goblins', n: 1.9, c: .8, p: .55, spd: 1.12, gap: .5, trait: 'A swarm of small stacks' },
-  ogre: { name: 'Ogre', pl: 'Ogres', n: .7, c: .5, p: 1.9, spd: .85, gap: 1.2, armor: true, trait: 'Slow and very tough. Arrows do half damage' },
-  troll: { name: 'Troll', pl: 'Trolls', n: .9, c: .5, p: 1.05, spd: 1, gap: 1, regen: .035, armor: true, trait: 'Regenerates. Arrows do half damage' },
+  ogre: { name: 'Ogre', pl: 'Ogres', n: .7, c: .5, p: 1.9, spd: .85, gap: 1.2, armor: true, trait: 'Slow and very tough. Rangers do half damage' },
+  troll: { name: 'Troll', pl: 'Trolls', n: .9, c: .5, p: 1.05, spd: 1, gap: 1, regen: .035, armor: true, trait: 'Regenerates. Rangers do half damage' },
   cyclops: { name: 'Cyclops', pl: 'Cyclopes', boss: 1, c: .15, p: 7.5, spd: .72, escort: 'orc', trait: 'Boss' },
-  skeleton: { name: 'Skeleton', pl: 'Skeletons', n: 1.8, c: 1, p: .6, spd: 1.1, gap: .5, armor: true, trait: 'A swarm of small stacks. Arrows do half damage' },
-  zombie: { name: 'Zombie', pl: 'Zombies', n: .75, c: .8, p: 1.95, spd: .75, gap: 1.2, armor: true, trait: 'Slow and very tough. Arrows do half damage' },
+  skeleton: { name: 'Skeleton', pl: 'Skeletons', n: 1.8, c: 1, p: .6, spd: 1.1, gap: .5, armor: true, trait: 'A swarm of small stacks. Rangers do half damage' },
+  zombie: { name: 'Zombie', pl: 'Zombies', n: .75, c: .8, p: 1.95, spd: .75, gap: 1.2, armor: true, trait: 'Slow and very tough. Rangers do half damage' },
   ghost: { name: 'Ghost', pl: 'Ghosts', n: 1.1, c: .5, p: .75, spd: 1.45, gap: .9, fly: true, noslow: true, trait: 'Flies fast and cannot be slowed' },
   mummy: { name: 'Mummy', pl: 'Mummies', n: 1, c: .6, p: 1.15, spd: .95, gap: 1, curse: true, trait: 'Curses stacks that strike it: they attack slower' },
   vampire: { name: 'Vampire', pl: 'Vampires', n: .95, c: .4, p: .95, spd: 1.12, gap: 1, fly: true, regen: .03, trait: 'Flies and drains life back' },
@@ -274,21 +275,21 @@ const FOES = {
   centaur: { name: 'Centaur', pl: 'Centaurs', n: 1.7, c: 1, p: .65, spd: 1.25, gap: .5, trait: 'A fast swarm' },
   gargoyle: { name: 'Gargoyle', pl: 'Gargoyles', n: 1.1, c: .7, p: .85, spd: 1.5, gap: .8, fly: true, trait: 'Flies fast' },
   griffin: { name: 'Griffin', pl: 'Griffins', n: 1, c: .5, p: 1.15, spd: 1.1, gap: .9, fly: true, trait: 'Flies' },
-  minotaur: { name: 'Minotaur King', pl: 'Minotaur Kings', n: .8, c: .5, p: 1.85, spd: .95, gap: 1.1, armor: true, trait: 'Very tough. Arrows do half damage' },
-  hydra: { name: 'Hydra', pl: 'Hydras', n: .7, c: .25, p: 1.8, spd: .8, gap: 1.2, regen: .045, armor: true, trait: 'Tough, and regenerates quickly. Arrows do half damage' },
+  minotaur: { name: 'Minotaur King', pl: 'Minotaur Kings', n: .8, c: .5, p: 1.85, spd: .95, gap: 1.1, armor: true, trait: 'Very tough. Rangers do half damage' },
+  hydra: { name: 'Hydra', pl: 'Hydras', n: .7, c: .25, p: 1.8, spd: .8, gap: 1.2, regen: .045, armor: true, trait: 'Tough, and regenerates quickly. Rangers do half damage' },
   reddragon: { name: 'Red Dragon', pl: 'Red Dragons', n: .5, c: .12, p: 2.6, spd: 1.05, gap: 1.5, fly: true, trait: 'Flies. Few, but huge' },
   blackdragon: { name: 'Black Dragon', pl: 'Black Dragons', boss: 2, c: .1, p: 1.8, spd: .85, fly: true, immune: true, escort: 'gargoyle', trait: 'Two bosses. They fly, and your hero\'s spells do nothing' },
   sprite: { name: 'Sprite', pl: 'Sprites', n: 1.1, c: 1.2, p: .85, spd: 1.1, gap: .9, fly: true, trait: 'Flies' },
-  dwarf: { name: 'Dwarf', pl: 'Dwarves', n: .95, c: .9, p: 1.2, spd: .85, gap: 1, noslow: true, armor: true, trait: 'Stubborn: cannot be slowed. Arrows do half damage' },
+  dwarf: { name: 'Dwarf', pl: 'Dwarves', n: .95, c: .9, p: 1.2, spd: .85, gap: 1, noslow: true, armor: true, trait: 'Stubborn: cannot be slowed. Rangers do half damage' },
   elf: { name: 'Grand Elf', pl: 'Grand Elves', n: 1.1, c: .7, p: .7, spd: 1.6, gap: .9, trait: 'Very fast' },
   sprites: { m: 'sprite', name: 'Sprite', pl: 'Sprites', n: 1.8, c: .9, p: .55, spd: 1.2, gap: .5, trait: 'A flying swarm' },
   druid: { name: 'Druid', pl: 'Druids', n: .95, c: .5, p: 1.05, spd: 1, gap: 1, heal: .022, trait: 'Heals enemies around it' },
-  unicorn: { name: 'Unicorn', pl: 'Unicorns', n: .75, c: .4, p: 1.8, spd: 1, gap: 1.2, armor: true, trait: 'Very tough. Arrows do half damage' },
+  unicorn: { name: 'Unicorn', pl: 'Unicorns', n: .75, c: .4, p: 1.8, spd: 1, gap: 1.2, armor: true, trait: 'Very tough. Rangers do half damage' },
   phoenix: { name: 'Phoenix', pl: 'Phoenixes', boss: 1, c: .1, p: 4.3, spd: .92, fly: true, regen: .006, escort: 'elf', trait: 'Boss. Flies fast and heals itself' },
   halfling: { name: 'Halfling', pl: 'Halflings', n: 1.1, c: 1.2, p: .85, spd: 1.05, gap: .9 },
   boar: { name: 'Boar', pl: 'Boars', n: 1.1, c: .7, p: .72, spd: 1.65, gap: .9, trait: 'Very fast' },
   halflings: { m: 'halfling', name: 'Halfling', pl: 'Halflings', n: 1.9, c: .9, p: .56, spd: 1.15, gap: .5, trait: 'A swarm of small stacks' },
-  golem: { name: 'Steel Golem', pl: 'Steel Golems', n: .75, c: .6, p: 1.95, spd: .75, gap: 1.2, noslow: true, armor: true, trait: 'Slow, very tough, cannot be slowed further. Arrows do half damage' },
+  golem: { name: 'Steel Golem', pl: 'Steel Golems', n: .75, c: .6, p: 1.95, spd: .75, gap: 1.2, noslow: true, armor: true, trait: 'Slow, very tough, cannot be slowed further. Rangers do half damage' },
   roc: { name: 'Roc', pl: 'Rocs', n: 1, c: .5, p: 1.1, spd: 1.2, gap: 1, fly: true, trait: 'Flies' },
   mage: { name: 'Archmage', pl: 'Archmagi', n: .85, c: .4, p: 1, spd: .95, gap: 1.1, shield: .3, trait: 'Shields enemies around it: they take 30% less damage' },
   titan: { name: 'Titan', pl: 'Titans', boss: 1, c: .08, p: 8.5, spd: .72, escort: 'boar', trait: 'Boss. Enormous' },
@@ -359,10 +360,11 @@ const COMMANDS = {
   },
   place(G, c) {
     const st = G.sites[c.site], a = G.hero.army, s = a[c.slot]; if (!nearSite(G, c.site)) return no('The hero must ride to this post first.'); if (!s) return no('That slot is empty.');
-    const n = Math.max(1, Math.min(c.n || s.n, s.n));
-    if (st.s && st.s.u !== s.u) { if (n < s.n) return no('Swap the whole stack, or empty the post first.'); const old = st.s; a[c.slot] = null; addTo(a, old.u, old.n); st.s = mkStack(st, s.u, s.n); }
+    const cap = capOf(st, s.u), want = Math.max(1, Math.min(c.n || s.n, s.n)), same = st.s && st.s.u === s.u, n = Math.min(want, cap - (same ? st.s.n : 0));
+    if (n < 1) return no(`This post is full: ${cap} ${UNITS[s.u].pl}. ${st.lvl < 3 ? 'Train it to make room.' : 'Use another post.'}`);
+    if (st.s && !same) { if (want < s.n) return no('Swap the whole stack, or empty the post first.'); const old = st.s; if (n < s.n && !a.includes(null) && !a.some(q => q && q.u === old.u)) return no('The hero has no free army slot.'); s.n -= n; if (!s.n) a[c.slot] = null; addTo(a, old.u, old.n); st.s = mkStack(st, s.u, n); }
     else { if (st.s) st.s.n += n; else st.s = mkStack(st, s.u, n); s.n -= n; if (!s.n) a[c.slot] = null; }
-    st.s.cd = Math.max(.3, (st.until || 0) - G.t) * ATTACK_PACE; G.ev.push({ e: 'place', u: st.s.u, site: c.site }); return yes();
+    st.s.cd = Math.max(.3, (st.until || 0) - G.t) * ATTACK_PACE; G.ev.push({ e: 'place', u: st.s.u, site: c.site }); if (n < want) G.ev.push({ e: 'full', u: st.s.u, n, left: want - n }); return yes();
   },
   take(G, c) { const st = G.sites[c.site]; if (!nearSite(G, c.site)) return no('The hero must ride to this post first.'); if (!st.s) return no('Nobody is posted here.'); if (!addTo(G.hero.army, st.s.u, st.s.n)) return no('The hero has no free army slot.'); st.s = null; return yes(); },
   upgrade(G, c) { // c.site or c.slot
@@ -448,7 +450,7 @@ function land2(G, st, e, dmg, sub) {
 function damage(G, s, e, mul) {
   const u = UNITS[s.u], h = G.hero, close = Math.hypot(h.x - s.x, h.y - s.y) < 160, atk = u.a + h.a * (close ? 1.5 : 1), diff = atk - e.def;
   let d = s.n * (u.lo + rnd(G) * (u.hi - u.lo)) * (diff >= 0 ? 1 + Math.min(.1 * diff, 3) : Math.max(.2, 1 + .05 * diff)) * (u.mul || 1) * (mul || 1);
-  if (u.range) d *= (1 + skillV(G, 'archery')) * (e.armor ? .5 : 1) * (e.fly && u.air ? u.air : 1); if (rnd(G) < skillV(G, 'luck')) { d *= 2; G.ev.push({ e: 'luck', x: s.x, y: s.y }); } return d * (1 + h.d * .02);
+  if (u.range) d *= (1 + skillV(G, 'archery')) * (e.armor && !u.ap ? .5 : 1) * (e.fly && u.air ? u.air : 1); if (rnd(G) < skillV(G, 'luck')) { d *= 2; G.ev.push({ e: 'luck', x: s.x, y: s.y }); } return d * (1 + h.d * .02);
 }
 // Swordsmen stop ground stacks that walk into them. Each stack is stopped once per post, then pushes past.
 function blocked(G, e, dt) {
@@ -560,7 +562,7 @@ function newDay(G) {
   if (!nw) for (const k in BUILDINGS) if (BUILDINGS[k].dwell && G.built[k]) { G.grow[k] = (G.grow[k] || 0) + growth(G, k) / 5; const a = Math.floor(G.grow[k]); G.grow[k] -= a; G.avail[k] = (G.avail[k] || 0) + a; }
   spawnLoot(G); G.ev.push({ e: nw ? 'week' : 'day', inc });
 }
-if (typeof module !== 'undefined') module.exports = { newGame, command, step, buildStatus, UNITS, BUILDINGS, SITES, SKILLS, ROAD_TILES, ROAD_PTS, passable, findPath, waveFor, syncGuards, curUnit, kindsOf, reachOf, hitsAir, SPOTS, growth, upgradeCost, atGate, nearSite, roadAt, ROAD_LEN, LAST_DAY, DIFFS, TRAIN, ELEMENTS, EL, POWERS, SPELLS, spellLvl, mpMax, INFUSE_COST, elFactor, FOES, HORDES, HEROES, trialOdds, launch, newDay };
+if (typeof module !== 'undefined') module.exports = { newGame, command, step, buildStatus, UNITS, BUILDINGS, SITES, SKILLS, ROAD_TILES, ROAD_PTS, passable, findPath, waveFor, syncGuards, curUnit, kindsOf, capOf, reachOf, hitsAir, SPOTS, growth, upgradeCost, atGate, nearSite, roadAt, ROAD_LEN, LAST_DAY, DIFFS, TRAIN, ELEMENTS, EL, POWERS, SPELLS, spellLvl, mpMax, INFUSE_COST, elFactor, FOES, HORDES, HEROES, trialOdds, launch, newDay };
 
 // Which ROAD.ICN pieces make up this map's road: [tile x, tile y, sprite]
 const ROAD_SPR = [[23,3,2],[23,4,1],[22,3,28],[22,4,27],[21,3,2],[21,4,1],[20,3,28],[20,4,27],[19,3,2],[19,4,1],[18,3,28],[18,4,27],[17,3,2],[17,4,1],[16,3,28],[16,4,27],[15,3,2],[15,4,1],[14,3,28],[14,4,27],[13,3,2],[13,4,1],[12,4,18],[12,3,22],[12,5,15],[11,5,18],[11,4,22],[11,6,15],[10,6,20],[10,5,22],[10,7,8],[11,7,17],[11,6,23],[11,8,8],[12,8,17],[12,7,23],[12,9,8],[13,8,28],[13,9,27],[14,8,2],[14,9,1],[15,8,28],[15,9,27],[16,8,2],[16,9,1],[17,8,28],[17,9,27],[18,8,2],[18,9,1],[19,8,28],[19,9,27],[20,9,29],[20,8,25],[20,10,8],[21,10,12],[21,9,25],[21,11,0],[21,12,16],[21,13,15],[20,13,30],[20,12,24],[20,14,15],[19,14,30],[19,13,24],[19,15,15],[18,14,2],[18,15,1],[17,14,28],[17,15,27],[16,14,2],[16,15,1],[15,14,28],[15,15,27],[14,14,2],[14,15,1],[13,14,28],[13,15,27],[12,14,2],[12,15,1],[11,14,28],[11,15,27],[10,14,2],[10,15,1],[9,14,28],[9,15,27],[8,14,2],[8,15,1],[7,14,29],[7,13,25],[7,15,8],[6,13,29],[6,12,25],[6,14,8],[5,12,29],[5,11,25],[5,13,8],[4,11,7],[4,12,8],[4,10,0],[4,9,26],[4,8,0],[4,7,26],[4,6,0]];
@@ -734,7 +736,7 @@ function drawPanel() {
   else { const w = waveFor(G, G.day), q = A.sprite('MONS32', SPR[w.m][2]); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x + 4, 315, 38, 40); if (q.c) g.drawImage(q.c, x + 23 - q.w / 2, 352 - q.h); if (w.el) gem(w.el, x + 36, 321, 4); if (w.el2) gem(w.el2, x + 36, 332, 4);
     text(w.pl, x + 47, 316, { small: 1, y: 1 }); text(w.boss ? w.stacks > 1 ? 'Two bosses' : 'Boss + escort' : `${w.stacks} stacks of ${w.count}`, x + 47, 329, { small: 1 }); if (w.el2) { const cs = [w.el, w.el2].map(q => ELEMENTS.find(e => EL[e].beats === q)), n = text('Weak to', x + 47, 342, { small: 1 }); gem(cs[0], x + 47 + n + 7, 346, 4); gem(cs[1], x + 47 + n + 18, 346, 4); } else if (w.el) { const c = ELEMENTS.find(e => EL[e].beats === w.el), n = text('Weak:', x + 47, 342, { small: 1 }); gem(c, x + 47 + n + 9, 346, 4); text(EL[c].name, x + 47 + n + 17, 342, { small: 1, y: 1 }); } else text(G.day > 3 ? 'No element' : `${w.hp} hp each`, x + 47, 342, { small: 1 }); hit(x + 4, 315, 138, 40, null, `Next wave: ${w.pl}, ${w.hp} hp each. ${w.trait ? w.trait + '. ' : ''}${FOES[w.m].fly ? 'Only Archers, Rangers, spells, elemental guards and the castle can hit flyers. ' : ''}${w.el ? [w.el, w.el2].filter(Boolean).map(q => `${EL[q].name} stacks are weak to ${EL[ELEMENTS.find(e => EL[e].beats === q)].name} and resist ${EL[EL[q].beats].name}.`).join(' ') : 'No element.'}`);
     const urgent = G.timer < 8 && Math.sin(clock * 9) > 0; button(`${Math.floor(Math.max(0, G.timer) / 60)}:${String(Math.floor(Math.max(0, G.timer)) % 60).padStart(2, '0')}   +${Math.ceil(G.timer * 8)}`, x + 24, 364, callWave, `Call the wave now for ${Math.ceil(G.timer * 8)} gold (E)`); if (urgent) { g.strokeStyle = '#ff4020'; g.lineWidth = 2; g.strokeRect(x + 24, 364, 96, 25); g.lineWidth = 1; } }
-  if (paused || !G.final) { const fly = !G.final && FOES[waveFor(G, G.day).m].fly; text(paused ? 'PAUSED (Space)' : fly ? 'Flying: only ranged hits' : 'click to call early', x + 72, 390, { c: 1, small: 1, y: paused || fly }); }
+  if (paused || !G.final) { const F = G.final ? {} : FOES[waveFor(G, G.day).m]; text(paused ? 'PAUSED (Space)' : F.fly ? 'Flying: only ranged hits' : F.armor ? 'Armored: use Archers' : 'click to call early', x + 72, 390, { c: 1, small: 1, y: paused || F.fly || F.armor }); }
   if (h.pending) { const Y = 124 + Math.sin(clock * 6) * 1.5; g.fillStyle = '#7c1414'; g.fillRect(x + 22, 95, 101, 20); text('Level up!', x + 72, 98, { c: 1, y: Math.sin(clock * 6) > 0 }); hit(x + 20, 21, 105, 97, () => { lvHide = 0; }, 'Choose a new skill (L)'); }
   // --- kingdom
   text(`Week ${week(G.day)}, Day ${dow(G.day)}`, x + 72, 420, { c: 1 }); text(`Castle ${Math.ceil(G.hp)}/${G.hpMax}`, x + 72, 440, { c: 1, small: 1, y: 1 });
@@ -787,10 +789,10 @@ function drawRecruit() { // the original recruit window
   hit(x + 208, y + 154, 22, 13, () => r.n++); hit(x + 208, y + 168, 22, 13, () => r.n--); hit(x + 234, y + 155, 62, 26, () => { r.n = max; }); hit(x + 34, y + 249, 96, 25, () => { if (r.n) act({ t: 'recruit', dw: r.dw, n: r.n, u: k }); ui.rec = null; }); hit(x + 187, y + 249, 96, 25, () => { ui.rec = null; });
 }
 function drawSite() {
-  const st = G.sites[ui.i], s = st.s, x = 160, y = 70, w = 480, h = 420, cx = 400; panel(x, y, w, h); text(s ? `${s.n} ${s.n > 1 ? UNITS[s.u].pl : UNITS[s.u].name}` : 'Empty post', cx, y + 26, { c: 1, y: 1 }); if (!nearSite(G, ui.i)) text(HEROES[G.hid].name + (paused ? ' cannot ride while paused' : ' is riding there') + (orders.length ? `: ${orders.length} order${orders.length > 1 ? 's' : ''} waiting` : '. You can already give orders'), cx, y + 43, { c: 1, small: 1 });
+  const st = G.sites[ui.i], s = st.s, x = 160, y = 70, w = 480, h = 420, cx = 400; panel(x, y, w, h); text(s ? `${s.n}/${capOf(st, s.u)} ${UNITS[s.u].pl}` : 'Empty post', cx, y + 26, { c: 1, y: 1 }); if (!nearSite(G, ui.i)) text(HEROES[G.hid].name + (paused ? ' cannot ride while paused' : ' is riding there') + (orders.length ? `: ${orders.length} order${orders.length > 1 ? 's' : ''} waiting` : '. You can already give orders'), cx, y + 43, { c: 1, small: 1 });
   if (s) { drawUnit(s.u, x + 78, y + 146, 1, 'idle', clock); const u = UNITS[s.u]; let yy = y + 58; for (const l of wrap(u.role, 290)) { text(l, x + 150, yy); yy += 17; } text(`Attack ${u.a} + ${G.hero.a} from the hero.  Damage ${u.lo === u.hi ? u.lo : u.lo + '-' + u.hi} each`, x + 150, yy + 3, { small: 1 }); const c = upgradeCost(G, s); if (u.up) button('Upgrade', x + 248, y + 112, () => act({ t: 'upgrade', site: ui.i }), c === null ? '' : `Upgrade to ${UNITS[u.up].pl} for ${c} gold (U)`, c === null || c > G.res[0]); if (u.up) text(c !== null ? `${c} gold` : 'needs building', x + 296, y + 139, { c: 1, small: 1, y: c !== null }); button('Pick up', x + 146, y + 112, () => act({ t: 'take', site: ui.i }), 'Return this stack to the hero (P)'); }
   else { let yy = y + 60; for (const l of wrap('Choose a stack from your army to guard this part of the road.', 380)) { text(l, cx, yy, { c: 1 }); yy += 17; } }
-  { const l = st.lvl, max = l >= 3; button('Train', x + 350, y + 112, () => act({ t: 'train', site: ui.i }), max ? '' : `Train to level ${l + 1} for ${TRAIN[l]} gold: the stack here attacks ${Math.round(TRAIN_SPEED * 100)}% faster and reaches farther (T)`, max || G.res[0] < TRAIN[l]); text(max ? 'fully trained' : `level ${l + 1}: ${TRAIN[l]} gold`, x + 398, y + 139, { c: 1, small: 1, y: 1 }); }
+  { const l = st.lvl, max = l >= 3; button('Train', x + 350, y + 112, () => act({ t: 'train', site: ui.i }), max ? '' : `Train to level ${l + 1} for ${TRAIN[l]} gold: the stack here attacks ${Math.round(TRAIN_SPEED * 100)}% faster, reaches farther${s ? ` and has room for ${capOf({ lvl: l + 1 }, s.u)}` : ' and can be larger'} (T)`, max || G.res[0] < TRAIN[l]); text(max ? 'fully trained' : `level ${l + 1}: ${TRAIN[l]} gold`, x + 398, y + 139, { c: 1, small: 1, y: 1 }); }
   // elements
   const Y = y + 158; g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + 28, Y, w - 56, 84); const P = st.els.length ? POWERS[powerKey(st.els)] : null, lv = powerLvl(G, st.els);
   ELEMENTS.forEach((e, i) => { const X = x + 38 + i * 48, has = st.els.includes(e), can = G.el[e] > 0 && !has && st.els.length < 2; g.fillStyle = has ? ELC[e][0] : '#c8a040'; g.fillRect(X, Y + 8, 42, 42); g.fillStyle = has ? ELC[e][1] : '#243c44'; g.fillRect(X + (has ? 2 : 1), Y + (has ? 10 : 9), has ? 38 : 40, has ? 38 : 40); g.globalAlpha = G.el[e] ? (has || can ? 1 : .5) : .2; spellIcon(ELI[e], X + 21, Y + 29, 34); g.globalAlpha = 1; if (!G.el[e]) text('?', X + 21, Y + 22, { c: 1 }); hit(X, Y + 8, 42, 42, can ? () => act({ t: 'infuse', site: ui.i, k: e }) : null, has ? `${EL[e].name} is active here` : G.el[e] ? (st.els.length > 1 ? 'This post already holds two elements' : `Add ${EL[e].name} for ${INFUSE_COST[st.els.length]} gold. ${st.els.length ? 'Together: ' + POWERS[powerKey([...st.els, e])].name + '. ' + POWERS[powerKey([...st.els, e])].txt : POWERS[e].txt}`) : `Defeat the ${EL[e].name} Elemental to unlock this`); });
@@ -798,7 +800,7 @@ function drawSite() {
   else { let yy = Y + 12; for (const l of wrap(ELEMENTS.some(e => G.el[e]) ? 'Infuse this post with one element, or combine two into a new power.' : G.built.mage ? 'No elements yet. Press M, challenge an elemental and defeat it to unlock its power.' : 'No elements yet. Build the Mage Guild and defeat an elemental to unlock its power.', 205, true)) { text(l, x + 240, yy, { small: 1 }); yy += 12; } }
   text(st.els.length < 2 && ELEMENTS.some(e => G.el[e]) ? `${INFUSE_COST[st.els.length]} gold each` : '', x + 130, Y + 58, { c: 1, small: 1, y: 1 });
   text('Click a stack to post it here. Shift-click posts half. Keys 1-5 work too.', cx, y + 252, { c: 1, small: 1 });
-  for (let j = 0; j < 5; j++) { const X = x + 30 + j * 85, Z = y + 268, a = G.hero.army[j]; g.fillStyle = '#c8a040'; g.fillRect(X, Z, 80, 92); g.fillStyle = '#5a3a1c'; g.fillRect(X + 1, Z + 1, 78, 90); if (a) { g.drawImage(A.sprite('STRIP', 6).c, 0, 0, 78, 78, X + 1, Z + 1, 78, 78); const q = A.sprite(monPic(a.u), 0), sc = Math.min(1, 74 / q.h); g.drawImage(q.c, X + 40 - q.w * sc / 2, Z + 78 - q.h * sc, q.w * sc, q.h * sc); text(a.n, X + 40, Z + 81, { c: 1, small: 1 }); hit(X, Z, 80, 92, ev => act({ t: 'place', site: ui.i, slot: j, n: ev && ev.shiftKey ? Math.ceil(a.n / 2) : a.n }), `${s && s.u !== a.u ? 'Swap in' : 'Post'} ${a.n} ${UNITS[a.u].pl}. ${UNITS[a.u].role}`); } }
+  for (let j = 0; j < 5; j++) { const X = x + 30 + j * 85, Z = y + 268, a = G.hero.army[j]; g.fillStyle = '#c8a040'; g.fillRect(X, Z, 80, 92); g.fillStyle = '#5a3a1c'; g.fillRect(X + 1, Z + 1, 78, 90); if (a) { g.drawImage(A.sprite('STRIP', 6).c, 0, 0, 78, 78, X + 1, Z + 1, 78, 78); const q = A.sprite(monPic(a.u), 0), sc = Math.min(1, 74 / q.h); g.drawImage(q.c, X + 40 - q.w * sc / 2, Z + 78 - q.h * sc, q.w * sc, q.h * sc); text(a.n, X + 40, Z + 81, { c: 1, small: 1 }); hit(X, Z, 80, 92, ev => act({ t: 'place', site: ui.i, slot: j, n: ev && ev.shiftKey ? Math.ceil(a.n / 2) : a.n }), `${s && s.u !== a.u ? 'Swap in' : 'Post'} ${a.n} ${UNITS[a.u].pl} (room for ${capOf(st, a.u)}). ${UNITS[a.u].role}`); } }
   button('Exit', 352, y + h - 50, closeUi, 'Back to the map (Esc)');
 }
 function openMage() { ui = { k: 'mage' }; }
@@ -864,7 +866,7 @@ function goCastle() { goTo('castle'); openCastle(); }
 function openSite(i) { goTo(i); ui = { k: 'site', i }; }
 function openCastle() { ui = { k: 'castle' }; audio.music(8); }
 function callWave() { if (!G.final) act({ t: 'callWave' }); }
-function help() { say('Hold the castle for three weeks against three hordes. A new wave marches whenever the clock runs out.\n \nYour hero does the work. Click the castle to build and recruit, or a stone post to station a stack. Give orders right away: they happen when he arrives. Space pauses.\n \nGet Archers first, then the Mage Guild. Only ranged stacks can hit flyers, and Swordsmen hold enemies on the road. Challenge an elemental: defeat it and it guards your castle, and you can add its power to your posts. Each element beats one other, and two on one post make something new.'); }
+function help() { say('Hold the castle for three weeks against three hordes. A new wave marches whenever the clock runs out.\n \nYour hero does the work. Click the castle to build and recruit, or a stone post to station a stack. Give orders right away: they happen when he arrives. Space pauses.\n \nGet Archers first, then the Mage Guild. Only ranged stacks can hit flyers, Swordsmen hold enemies on the road, and training a post makes room for more creatures. Challenge an elemental: defeat it and it guards your castle, and you can add its power to your posts. Each element beats one other, and two on one post make something new.'); }
 function start() { setup(diff); ui = { k: 'diff' }; }
 function setup(d) { diff = d; try { localStorage.setItem('h2td-diff', d); } catch (e) {} G = newGame((Math.random() * 1e9) | 0, d, heroPick); reset(); }
 function reset() { fx = []; orders = []; ui = null; paused = false; aim = null; banner = null; lvSeen = lvHide = 0; acc = 0; shake = flash = 0; audio.music(18); }
@@ -891,6 +893,7 @@ function drain() {
     case 'morale': audio.play('GOODMRLE', .5); fx.push({ k: 'mor', x: e.x, y: e.y, t: 0, d: .85 }); break; case 'luck': audio.play('GOODLUCK', .4); fx.push({ k: 'luck', x: e.x, y: e.y, t: 0, d: .8 }); break;
     case 'loot': audio.play('PICKUP0' + (1 + (Math.random() * 7 | 0))); fx.push({ k: 'txt', s: `+${e.n} ${RESN[e.k].toLowerCase()}`, x: px(e.x), y: py(e.y), t: 0, d: 1.6, y2: 1 }); break;
     case 'trained': audio.play('GOODMRLE', .7); break; case 'built': case 'upgraded': audio.play('BUILDTWN'); if (e.k === 'mage') once('mage', 'The Mage Guild is ready. Press M to challenge your first elemental.'); break; case 'recruit': audio.play(SND[e.u] + 'MOVE'); break; case 'place': audio.play(SND[e.u] + 'ATTK', .7); break;
+    case 'full': status = { s: `The post is full. ${e.left} ${UNITS[e.u].pl} stay with the hero. Training a post makes room.`, t: clock }; break;
     case 'level': audio.play('NWHEROLV'); break;
     case 'wave': audio.play('PREBATTL'); tune(); shout(`${e.w.pl} attack!`, [FOES[e.w.m].fly ? (G.sites.some(q => q.s && UNITS[q.s.u].range) ? 'Only ranged can hit them' : 'You have no Archers posted to hit them!') : '',e.w.el ? EL[e.w.el].name + (e.w.el2 ? ' and ' + EL[e.w.el2].name : ' element') : '', e.w.trait || ''].filter(Boolean).join('.  ')); break;
     case 'early': fx.push({ k: 'txt', s: `+${e.g} gold`, x: 700, y: 400, t: 0, d: 1.6, y2: 1 }); status = { s: `Wave called early. +${e.g} gold.`, t: clock }; break;

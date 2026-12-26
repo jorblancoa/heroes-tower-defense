@@ -20,12 +20,13 @@ Exact values are in `docs/numbers.md`. All of this lives in `src/sim.js`.
 
 ## Posts and stacks
 - 14 posts. A post holds one stack, up to two elements and a training level (600, 1200, 2400 gold). Training and elements belong to the post, so they stay when the stack changes.
-- Each training level: 25% faster attacks, 8% more reach.
+- Each training level: 25% faster attacks, 8% more reach, room for more creatures.
 - Melee stacks walk once to a fixed spot on the road beside their post (`SPOT_D`) and fight from there. They used to chase enemies, which looked messy and hid what a post covers. Only the elemental guards at the gate still move.
 - Only ranged stacks, hero spells, elemental guards and the castle hit flyers. Element effects of a melee post stay on the ground too. This gives ranged a job nobody else can do.
 - The Knight has two ranged towers from one dwelling: Archers (slow, strong, very long range) and Rangers (quick, shorter range, best against flyers). They share the weekly growth.
 - Swordsmen block: they hold 2 or 3 ground stacks for a moment, once per stack and post. Bosses and flyers pass.
-- Archers are half as strong against armored foes. This is what stops archers-only from winning everything.
+- Archers go through armor, Rangers do half damage to it. Rangers do double damage to flyers. So the next wave decides which one you want. Before this, Rangers were simply better.
+- A post holds a limited number of each creature (`cap`), and each training level adds half of that. Without a limit, one big stack beat many posts, because training and elements are paid per post.
 - Moving a stack does not reset its attack timer (`st.until`), which closed a swap exploit.
 
 ## Elements

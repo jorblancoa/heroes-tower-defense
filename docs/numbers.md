@@ -3,25 +3,25 @@
 Generated from `src/sim.js` by `node test/gen_numbers.js`. Do not edit by hand.
 
 ## Creatures
-`cd` is seconds between attacks before pace and training. `reach` is arrow range from the post, or how far melee hits from its spot on the road.
+`cd` is seconds between attacks before pace and training. `reach` is arrow range from the post, or how far melee hits from its spot on the road. `most per post` is without training; each level adds half. `ap` arrows ignore armor.
 
-| id | attack | defense | damage | gold | weekly growth | dwelling | reach | speed | cd | special |
-|---|---|---|---|---|---|---|---|---|---|---|
-| peasant | 1 | 1 | 1-1 | 20 | 12 | hut | 62 | 80 | 1.1 | mul 1.5, tax 2 |
-| archer | 5 | 3 | 2-3 | 150 | 8 | archery | 175 (arrows) |  | 2.4 | mul 1.6 |
-| ranger | 5 | 3 | 2-3 | 200 | 8 | archery | 135 (arrows) |  | 1.4 | air 1.6, shots 2 |
-| pikeman | 5 | 9 | 3-4 | 200 | 5 | smith | 80 | 95 | 1.2 | mul 1.6, pierce 3, slow 0.5 |
-| vpikeman | 5 | 9 | 3-4 | 250 | 5 | smith | 86 | 115 | 1 | mul 1.6, pierce 4, slow 0.6 |
-| swordsman | 7 | 9 | 4-6 | 250 | 4 | armory | 62 | 95 | 1.1 | mul 2, block 2, hold 2.5 |
-| mswordsman | 7 | 9 | 4-6 | 300 | 4 | armory | 66 | 115 | 0.9 | mul 2.1, block 3, hold 3 |
-| cavalry | 10 | 9 | 5-10 | 300 | 3 | joust | 92 | 190 | 1.4 | mul 1.6, charge 0.8 |
-| champion | 10 | 9 | 5-10 | 375 | 3 | joust | 104 | 230 | 1.15 | mul 1.7, charge 1 |
-| paladin | 11 | 12 | 10-20 | 600 | 2 | cathedral | 72 | 110 | 1.3 | mul 1.5, shots 2, aura 0.15 |
-| felem | 8 | 6 | 4-6 | 0 | 0 |  | 140 | 85 | 1.1 |  |
-| welem | 6 | 8 | 3-7 | 0 | 0 |  | 140 | 85 | 1.1 |  |
-| eelem | 8 | 8 | 4-5 | 0 | 0 |  | 140 | 75 | 1.1 |  |
-| aelem | 7 | 7 | 2-8 | 0 | 0 |  | 140 | 110 | 1 |  |
-| crusader | 11 | 12 | 10-20 | 1000 | 2 | cathedral | 78 | 130 | 1.05 | mul 1.5, shots 2, aura 0.25 |
+| id | attack | defense | damage | gold | weekly growth | dwelling | reach | most per post | speed | cd | special |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| peasant | 1 | 1 | 1-1 | 20 | 12 | hut | 62 | 30 | 80 | 1.1 | mul 1.8, tax 2 |
+| archer | 5 | 3 | 2-3 | 150 | 8 | archery | 175 (arrows) | 12 |  | 2.4 | mul 1.8, ap true |
+| ranger | 5 | 3 | 2-3 | 200 | 8 | archery | 135 (arrows) | 12 |  | 1.4 | mul 0.65, air 2, shots 2 |
+| pikeman | 5 | 9 | 3-4 | 200 | 5 | smith | 80 | 10 | 95 | 1.2 | mul 1.92, pierce 3, slow 0.5 |
+| vpikeman | 5 | 9 | 3-4 | 250 | 5 | smith | 86 | 10 | 115 | 1 | mul 1.92, pierce 4, slow 0.6 |
+| swordsman | 7 | 9 | 4-6 | 250 | 4 | armory | 62 | 8 | 95 | 1.1 | mul 2.4, block 2, hold 2.5 |
+| mswordsman | 7 | 9 | 4-6 | 300 | 4 | armory | 66 | 8 | 115 | 0.9 | mul 2.52, block 3, hold 3 |
+| cavalry | 10 | 9 | 5-10 | 300 | 3 | joust | 92 | 7 | 190 | 1.4 | mul 1.92, charge 0.8 |
+| champion | 10 | 9 | 5-10 | 375 | 3 | joust | 104 | 7 | 230 | 1.15 | mul 2.04, charge 1 |
+| paladin | 11 | 12 | 10-20 | 600 | 2 | cathedral | 72 | 5 | 110 | 1.3 | mul 1.8, shots 2, aura 0.15 |
+| felem | 8 | 6 | 4-6 | 0 | 0 |  | 140 |  | 85 | 1.1 |  |
+| welem | 6 | 8 | 3-7 | 0 | 0 |  | 140 |  | 85 | 1.1 |  |
+| eelem | 8 | 8 | 4-5 | 0 | 0 |  | 140 |  | 75 | 1.1 |  |
+| aelem | 7 | 7 | 2-8 | 0 | 0 |  | 140 |  | 110 | 1 |  |
+| crusader | 11 | 12 | 10-20 | 1000 | 2 | cathedral | 78 | 5 | 130 | 1.05 | mul 1.8, shots 2, aura 0.25 |
 
 ## Buildings
 Cost is gold/wood/ore/crystal.
@@ -106,11 +106,11 @@ Values at Basic, Advanced, Expert.
 | orc | 1 | 1 | 1.05 | 0.95 |  |  |
 | wolf | 1.1 | 0.6 | 0.7 | 1.65 |  | Very fast |
 | goblins | 1.9 | 0.8 | 0.55 | 1.12 |  | A swarm of small stacks |
-| ogre | 0.7 | 0.5 | 1.9 | 0.85 |  | Slow and very tough. Arrows do half damage |
-| troll | 0.9 | 0.5 | 1.05 | 1 |  | Regenerates. Arrows do half damage |
+| ogre | 0.7 | 0.5 | 1.9 | 0.85 |  | Slow and very tough. Rangers do half damage |
+| troll | 0.9 | 0.5 | 1.05 | 1 |  | Regenerates. Rangers do half damage |
 | cyclops |  | 0.15 | 7.5 | 0.72 | 1 | Boss |
-| skeleton | 1.8 | 1 | 0.6 | 1.1 |  | A swarm of small stacks. Arrows do half damage |
-| zombie | 0.75 | 0.8 | 1.95 | 0.75 |  | Slow and very tough. Arrows do half damage |
+| skeleton | 1.8 | 1 | 0.6 | 1.1 |  | A swarm of small stacks. Rangers do half damage |
+| zombie | 0.75 | 0.8 | 1.95 | 0.75 |  | Slow and very tough. Rangers do half damage |
 | ghost | 1.1 | 0.5 | 0.75 | 1.45 |  | Flies fast and cannot be slowed |
 | mummy | 1 | 0.6 | 1.15 | 0.95 |  | Curses stacks that strike it: they attack slower |
 | vampire | 0.95 | 0.4 | 0.95 | 1.12 |  | Flies and drains life back |
@@ -119,21 +119,21 @@ Values at Basic, Advanced, Expert.
 | centaur | 1.7 | 1 | 0.65 | 1.25 |  | A fast swarm |
 | gargoyle | 1.1 | 0.7 | 0.85 | 1.5 |  | Flies fast |
 | griffin | 1 | 0.5 | 1.15 | 1.1 |  | Flies |
-| minotaur | 0.8 | 0.5 | 1.85 | 0.95 |  | Very tough. Arrows do half damage |
-| hydra | 0.7 | 0.25 | 1.8 | 0.8 |  | Tough, and regenerates quickly. Arrows do half damage |
+| minotaur | 0.8 | 0.5 | 1.85 | 0.95 |  | Very tough. Rangers do half damage |
+| hydra | 0.7 | 0.25 | 1.8 | 0.8 |  | Tough, and regenerates quickly. Rangers do half damage |
 | reddragon | 0.5 | 0.12 | 2.6 | 1.05 |  | Flies. Few, but huge |
 | blackdragon |  | 0.1 | 1.8 | 0.85 | 2 | Two bosses. They fly, and your hero's spells do nothing |
 | sprite | 1.1 | 1.2 | 0.85 | 1.1 |  | Flies |
-| dwarf | 0.95 | 0.9 | 1.2 | 0.85 |  | Stubborn: cannot be slowed. Arrows do half damage |
+| dwarf | 0.95 | 0.9 | 1.2 | 0.85 |  | Stubborn: cannot be slowed. Rangers do half damage |
 | elf | 1.1 | 0.7 | 0.7 | 1.6 |  | Very fast |
 | sprites | 1.8 | 0.9 | 0.55 | 1.2 |  | A flying swarm |
 | druid | 0.95 | 0.5 | 1.05 | 1 |  | Heals enemies around it |
-| unicorn | 0.75 | 0.4 | 1.8 | 1 |  | Very tough. Arrows do half damage |
+| unicorn | 0.75 | 0.4 | 1.8 | 1 |  | Very tough. Rangers do half damage |
 | phoenix |  | 0.1 | 4.3 | 0.92 | 1 | Boss. Flies fast and heals itself |
 | halfling | 1.1 | 1.2 | 0.85 | 1.05 |  |  |
 | boar | 1.1 | 0.7 | 0.72 | 1.65 |  | Very fast |
 | halflings | 1.9 | 0.9 | 0.56 | 1.15 |  | A swarm of small stacks |
-| golem | 0.75 | 0.6 | 1.95 | 0.75 |  | Slow, very tough, cannot be slowed further. Arrows do half damage |
+| golem | 0.75 | 0.6 | 1.95 | 0.75 |  | Slow, very tough, cannot be slowed further. Rangers do half damage |
 | roc | 1 | 0.5 | 1.1 | 1.2 |  | Flies |
 | mage | 0.85 | 0.4 | 1 | 0.95 |  | Shields enemies around it: they take 30% less damage |
 | titan |  | 0.08 | 8.5 | 0.72 | 1 | Boss. Enormous |
