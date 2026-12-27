@@ -8,8 +8,8 @@ Generated from `src/sim.js` by `node test/gen_numbers.js`. Do not edit by hand.
 | id | attack | defense | damage | gold | weekly growth | dwelling | reach | most per post | speed | cd | special |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | peasant | 1 | 1 | 1-1 | 20 | 12 | hut | 62 | 30 | 80 | 1.1 | mul 1.4, tax 2 |
-| archer | 5 | 3 | 2-3 | 150 | 8 | archery | 175 (arrows) | 12 |  | 2.4 | mul 3.1, ap true, air 1.5 |
-| ranger | 5 | 3 | 2-3 | 200 | 8 | archery | 135 (arrows) | 12 |  | 1.4 | mul 1.05, air 2, shots 2 |
+| archer | 5 | 3 | 2-3 | 150 | 8 | archery | 175 (arrows) | 12 |  | 2.4 | mul 2.3, air 2 |
+| ranger | 5 | 3 | 2-3 | 200 | 8 | archery | 180 (arrows) | 12 |  | 2.2 | mul 1.25, air 2, shots 2 |
 | pikeman | 5 | 9 | 3-4 | 200 | 5 | smith | 80 | 10 | 95 | 1.2 | mul 1.73, pierce 3, slow 0.5 |
 | vpikeman | 5 | 9 | 3-4 | 250 | 5 | smith | 86 | 10 | 115 | 1 | mul 1.73, pierce 4, slow 0.6 |
 | swordsman | 7 | 9 | 4-6 | 250 | 4 | armory | 62 | 8 | 95 | 1.1 | mul 4.25, block 2, hold 2.5 |
@@ -106,11 +106,11 @@ Values at Basic, Advanced, Expert.
 | orc | 1 | 1 | 1.13 | 0.95 |  |  |
 | wolf | 1.1 | 0.6 | 0.74 | 1.65 |  | Very fast |
 | goblins | 1.9 | 0.8 | 0.54 | 1.12 |  | A swarm of small stacks |
-| ogre | 0.7 | 0.5 | 1.73 | 0.85 |  | Slow and very tough. Rangers do half damage |
-| troll | 0.9 | 0.5 | 0.92 | 1 |  | Regenerates. Rangers do half damage |
+| ogre | 0.7 | 0.5 | 1.73 | 0.85 |  | Slow and very tough |
+| troll | 0.9 | 0.5 | 0.92 | 1 |  | Regenerates |
 | cyclops |  | 0.15 | 7.5 | 0.72 | 1 | Boss |
-| skeleton | 1.8 | 1 | 0.58 | 1.1 |  | A swarm of small stacks. Rangers do half damage |
-| zombie | 0.75 | 0.8 | 1.74 | 0.75 |  | Slow and very tough. Rangers do half damage |
+| skeleton | 1.8 | 1 | 0.58 | 1.1 |  | A swarm of small stacks |
+| zombie | 0.75 | 0.8 | 1.74 | 0.75 |  | Slow and very tough |
 | ghost | 1.1 | 0.5 | 0.44 | 1.45 |  | Flies fast and cannot be slowed |
 | mummy | 1 | 0.6 | 1.13 | 0.95 |  | Curses stacks that strike it: they attack slower |
 | vampire | 0.95 | 0.4 | 0.47 | 1.12 |  | Flies and drains life back |
@@ -119,21 +119,21 @@ Values at Basic, Advanced, Expert.
 | centaur | 1.7 | 1 | 0.57 | 1.25 |  | A fast swarm |
 | gargoyle | 1.1 | 0.7 | 0.43 | 1.5 |  | Flies fast |
 | griffin | 1 | 0.5 | 0.57 | 1.1 |  | Flies |
-| minotaur | 0.8 | 0.5 | 1.42 | 0.95 |  | Very tough. Rangers do half damage |
-| hydra | 0.7 | 0.25 | 1.23 | 0.8 |  | Tough, and regenerates quickly. Rangers do half damage |
+| minotaur | 0.8 | 0.5 | 1.42 | 0.95 |  | Very tough |
+| hydra | 0.7 | 0.25 | 1.23 | 0.8 |  | Tough, and regenerates quickly |
 | reddragon | 0.5 | 0.12 | 0.75 | 1.05 |  | Flies. Few, but huge |
 | blackdragon |  | 0.1 | 1.95 | 0.85 | 2 | Two bosses. They fly, and your hero's spells do nothing |
 | sprite | 1.1 | 1.2 | 0.52 | 1.1 |  | Flies |
-| dwarf | 0.95 | 0.9 | 1.28 | 0.85 |  | Stubborn: cannot be slowed. Rangers do half damage |
+| dwarf | 0.95 | 0.9 | 1.28 | 0.85 |  | Stubborn: cannot be slowed |
 | elf | 1.1 | 0.7 | 0.75 | 1.6 |  | Very fast |
 | sprites | 1.8 | 0.9 | 0.55 | 1.2 |  | A flying swarm |
 | druid | 0.95 | 0.5 | 0.81 | 1 |  | Heals enemies around it |
-| unicorn | 0.75 | 0.4 | 1.47 | 1 |  | Very tough. Rangers do half damage |
+| unicorn | 0.75 | 0.4 | 1.47 | 1 |  | Very tough |
 | phoenix |  | 0.1 | 4.3 | 0.92 | 1 | Boss. Flies fast and heals itself |
 | halfling | 1.1 | 1.2 | 0.97 | 1.05 |  |  |
 | boar | 1.1 | 0.7 | 0.74 | 1.65 |  | Very fast |
 | halflings | 1.9 | 0.9 | 0.53 | 1.15 |  | A swarm of small stacks |
-| golem | 0.75 | 0.6 | 1.74 | 0.75 |  | Slow, very tough, cannot be slowed further. Rangers do half damage |
+| golem | 0.75 | 0.6 | 1.74 | 0.75 |  | Slow, very tough, cannot be slowed further |
 | roc | 1 | 0.5 | 0.54 | 1.2 |  | Flies |
 | mage | 0.85 | 0.4 | 1.07 | 0.95 |  | Shields enemies around it: they take 30% less damage |
 | titan |  | 0.08 | 9 | 0.72 | 1 | Boss. Enormous |

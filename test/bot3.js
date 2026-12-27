@@ -33,7 +33,7 @@ function play(name,seed,diff,opt={}){const P=PLANS[name],G=S.newGame(seed,diff),
   const want=goal&&S.buildStatus(G,goal)==='ok'?goal:P.b.find(b=>S.buildStatus(G,b)==='ok'&&(!goal||gold()>=S.BUILDINGS[b].cost[0])),dws=['cathedral','joust','armory','smith','archery','hut'].filter(d=>G.built[d]&&(!P.u||P.u.includes(d)));if(P.save)dws.sort((a,b)=>(b==='archery')-(a==='archery')); // flyers: never without Archers
 
   const canBuy=dws.some(d=>G.avail[d]&&gold()>=S.UNITS[S.curUnit(G,d)].cost*Math.min(3,G.avail[d]))&&h.army.some(a=>!a);
-  if(want||canBuy){if(!S.atGate(G)){C({t:'ride',gate:true});continue;}if(want)C({t:'build',k:want});for(const d of dws){const u=S.curUnit(G,d),n=Math.min(G.avail[d]||0,Math.floor(gold()/S.UNITS[u].cost));if(n>0){const ks=S.kindsOf(G,d);if(ks.length>1){const c=k=>[...G.sites.map(q=>q.s),...h.army].reduce((a,q)=>a+(q&&q.u===k?q.n:0),0);C({t:'recruit',dw:d,n:Math.min(n,Math.floor(gold()/S.UNITS[ks[1]].cost)),u:c(ks[0])<=c(ks[1])?ks[0]:ks[1]});}else C({t:'recruit',dw:d,n});}}}
+  if(want||canBuy){if(!S.atGate(G)){C({t:'ride',gate:true});continue;}if(want)C({t:'build',k:want});for(const d of dws){const u=S.curUnit(G,d),n=Math.min(G.avail[d]||0,Math.floor(gold()/S.UNITS[u].cost));if(n>0){C({t:'recruit',dw:d,n});}}}
   // buy the missing wood, ore or crystal when there is enough gold
   if(G.built.market&&!G.builtToday){const b=P.b.find(b=>S.buildStatus(G,b)==='money'),c=b&&S.BUILDINGS[b].cost,miss=c?[0,1,2,3].map(i=>i&&Math.max(0,c[i]-G.res[i])):[],sum=miss.reduce((a,v)=>a+v,0);if(sum&&gold()>=c[0]+sum*S.TRADE_BUY){if(!S.atGate(G)){C({t:'ride',gate:true});continue;}miss.forEach((n,k)=>{if(n)C({t:'trade',k,n})});stat.trade=(stat.trade||0)+sum;continue;}}
   const sl=h.army.findIndex(Boolean);
