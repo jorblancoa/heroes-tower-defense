@@ -1,6 +1,15 @@
 # Changelog
 Versions are MAJOR.MINOR.PATCH: a new kind of game, new features, fixes only.
 
+## 5.0.0
+- A second castle: the Necromancer, with its own town, creatures, buildings and four heroes (Sandro, Zam, Darlana and Celia). Choose the castle on the start screen
+- Killed enemies may rise as Skeletons and fight for you on the road for 6 seconds. The new skill Necromancy raises more of them
+- Vampires fly, so they also hit flyers, and each kill makes them attack faster for a moment. Vampire Lords also repair the castle, and every 5th kill adds one more of them until the post is full
+- Liches shoot flyers too, and their death cloud hits the enemies around the target. The Mausoleum needs no crystal, so you can have them in the first week
+- The Necromancer's castle does triple damage to flyers, and the Storm strikes with lightning. There is no Tavern and no morale
+- If you added music before, choose your `MUSIC` folder once more to hear the Necromancer's town. Until then the Knight's tune plays there
+- The Knight plays as before, and games saved in 4.1.0 can be continued
+
 ## 4.1.0
 - You start with 1500 gold instead of 2500, kills pay much more, and more each day (40 gold a stack on day 1, 239 on day 20), and gold on the map pays less, so your income depends on fighting and not on luck
 - The Marketplace pays 10% of your unspent gold when a new day starts, up to 1000. The side panel always shows how much you will get

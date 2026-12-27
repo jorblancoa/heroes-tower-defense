@@ -20,6 +20,17 @@ const UNITS = {
   cavalry:   { name: 'Cavalry', pl: 'Cavalry', cap: 7, a: 10, d: 9, lo: 5, hi: 10, hp: 30, cost: 300, grow: 3, dw: 'joust', reach: 92, spd: 190, cd: 1.4, mul: 4.48, charge: .8, up: 'champion', role: 'Long reach. First hit on each stack: 80% more damage.' },
   champion:  { name: 'Champion', pl: 'Champions', cap: 7, a: 10, d: 9, lo: 5, hi: 10, hp: 40, cost: 375, grow: 3, dw: 'joust', reach: 104, spd: 230, cd: 1.15, mul: 4.48, charge: 1, role: 'Longest reach. First hit on each stack is doubled.' },
   paladin:   { name: 'Paladin', pl: 'Paladins', cap: 5, a: 11, d: 12, lo: 10, hi: 20, hp: 50, cost: 600, grow: 2, dw: 'cathedral', reach: 72, spd: 110, cd: 1.3, mul: 3.48, aura: .15, up: 'crusader', role: 'Strikes twice. Nearby stacks attack faster. Cannot be cursed.', shots: 2 },
+  // Necromancer. The three that fly have their own ids, because the enemy Vampire and Bone Dragon are drawn in the air
+  skeleton:  { name: 'Skeleton', pl: 'Skeletons', cap: 30, a: 4, d: 3, lo: 2, hi: 3, hp: 4, cost: 75, grow: 8, dw: 'excavation', reach: 62, spd: 95, cd: 1.1, mul: .7, role: 'Cheap and many.' },
+  zombie:    { name: 'Zombie', pl: 'Zombies', cap: 12, a: 5, d: 2, lo: 2, hi: 3, hp: 15, cost: 150, grow: 6, dw: 'graveyard', reach: 62, spd: 60, cd: 1.3, mul: 3.8, block: 2, hold: 2.5, up: 'mzombie', role: 'Holds 2 stacks on the road for a moment.' },
+  mzombie:   { name: 'Mutant Zombie', pl: 'Mutant Zombies', cap: 12, a: 5, d: 2, lo: 2, hi: 3, hp: 20, cost: 200, grow: 6, dw: 'graveyard', reach: 66, spd: 80, cd: 1.1, mul: 3.8, block: 3, hold: 3, role: 'Holds 3 stacks on the road for a moment.' },
+  mummy:     { name: 'Mummy', pl: 'Mummies', cap: 10, a: 6, d: 6, lo: 3, hi: 4, hp: 25, cost: 250, grow: 4, dw: 'pyramid', reach: 80, spd: 95, cd: 1.2, mul: 3, pierce: 3, curse: .15, up: 'rmummy', role: 'Hits up to 3 stacks and curses them: they take 15% more damage.' },
+  rmummy:    { name: 'Royal Mummy', pl: 'Royal Mummies', cap: 10, a: 6, d: 6, lo: 3, hi: 4, hp: 30, cost: 300, grow: 4, dw: 'pyramid', reach: 86, spd: 115, cd: 1, mul: 3, pierce: 4, curse: .2, role: 'Hits up to 4 stacks and curses them: they take 20% more damage.' },
+  vamp:      { name: 'Vampire', pl: 'Vampires', cap: 7, a: 8, d: 6, lo: 5, hi: 7, hp: 30, cost: 500, grow: 3, dw: 'mansion', reach: 96, spd: 190, cd: 1.2, mul: 7, fly: true, feed: .5, up: 'vlord', role: 'Hits flyers too. Each kill feeds them: 50% faster for 4 seconds.' },
+  vlord:     { name: 'Vampire Lord', pl: 'Vampire Lords', cap: 7, a: 8, d: 6, lo: 5, hi: 7, hp: 40, cost: 650, grow: 3, dw: 'mansion', reach: 104, spd: 230, cd: 1, mul: 7.6, fly: true, feed: .6, drain: 1, brood: 5, role: 'Hits flyers too. Kills feed them and repair the castle. Every 5th adds one more.' },
+  lich:      { name: 'Lich', pl: 'Liches', cap: 5, a: 7, d: 12, lo: 8, hi: 10, hp: 25, cost: 750, grow: 2, dw: 'mausoleum', range: 165, cd: 2.2, mul: 7, cloud: .5, up: 'plich', role: 'Shoots, also at flyers. The death cloud hurts everything close by.' },
+  plich:     { name: 'Power Lich', pl: 'Power Liches', cap: 5, a: 7, d: 13, lo: 8, hi: 10, hp: 35, cost: 900, grow: 2, dw: 'mausoleum', range: 180, cd: 1.9, mul: 7, cloud: .6, role: 'Shoots farther, also at flyers. A stronger death cloud.' },
+  bone:      { name: 'Bone Dragon', pl: 'Bone Dragons', cap: 2, a: 11, d: 9, lo: 25, hi: 45, hp: 150, cost: 1500, grow: 1, dw: 'laboratory', reach: 110, spd: 130, cd: 1.2, mul: 6, fly: true, pierce: 3, role: 'Hits up to 3 stacks at once, flyers too.' },
   // elementals you have beaten: they guard the gate and hold no post
   felem: { name: 'Fire Elemental', pl: 'Fire Elementals', a: 8, d: 6, lo: 4, hi: 6, hp: 40, cost: 0, grow: 0, leash: 140, spd: 85, cd: 1.1, mul: 1.5, role: 'Guards your castle.' },
   welem: { name: 'Water Elemental', pl: 'Water Elementals', a: 6, d: 8, lo: 3, hi: 7, hp: 45, cost: 0, grow: 0, leash: 140, spd: 85, cd: 1.1, mul: 1.5, role: 'Guards your castle.' },
@@ -50,14 +61,40 @@ const BUILDINGS = {
   rturret:   { name: 'Right Turret', cost: [1500,0,5,0], req: [], txt: 'The Right Turret shoots at enemies near the castle.' },
   moat:      { name: 'Moat', cost: [750,0,0,0], req: [], txt: 'The Moat slows enemies on the last stretch before the gate.' },
   fort:      { name: 'Fortifications', cost: [1500,5,15,0], req: [], txt: 'Fortifications add 60 hit points to the castle and improve daily repairs.' },
+  // Necromancer
+  excavation:{ name: 'Excavation', cost: [400,0,0,0], req: [], dwell: 'skeleton', txt: 'The Excavation provides Skeletons.' },
+  graveyard: { name: 'Graveyard', cost: [1000,0,0,0], req: ['excavation'], dwell: 'zombie', txt: 'The Graveyard provides Zombies.' },
+  graveyard2:{ name: 'Upg. Graveyard', cost: [1000,0,0,0], req: ['graveyard'], upg: 'graveyard', txt: 'The Upg. Graveyard provides Mutant Zombies.' },
+  pyramid:   { name: 'Pyramid', cost: [1200,0,8,0], req: ['excavation'], dwell: 'mummy', txt: 'The Pyramid provides Mummies.' },
+  pyramid2:  { name: 'Upg. Pyramid', cost: [1500,0,5,0], req: ['pyramid'], upg: 'pyramid', txt: 'The Upg. Pyramid provides Royal Mummies.' },
+  mansion:   { name: 'Mansion', cost: [2000,10,0,0], req: ['pyramid'], dwell: 'vamp', txt: 'The Mansion provides Vampires.' },
+  mansion2:  { name: 'Upg. Mansion', cost: [1800,5,0,0], req: ['mansion'], upg: 'mansion', txt: 'The Upg. Mansion provides Vampire Lords.' },
+  mausoleum: { name: 'Mausoleum', cost: [2000,5,0,0], req: ['graveyard','mage'], dwell: 'lich', txt: 'The Mausoleum provides Liches.' },
+  mausoleum2:{ name: 'Upg. Mausoleum', cost: [1800,0,5,3], req: ['mausoleum'], upg: 'mausoleum', txt: 'The Upg. Mausoleum provides Power Liches.' },
+  laboratory:{ name: 'Laboratory', cost: [3500,8,8,5], req: ['mausoleum'], dwell: 'bone', txt: 'The Laboratory provides Bone Dragons.' },
+  skullpile: { name: 'Skull Pile', cost: [1000,0,0,0], req: ['excavation'], txt: 'The Skull Pile adds 8 Skeletons to the weekly growth.' },
+  storm:     { name: 'Storm', cost: [1000,0,8,0], req: [], txt: 'The Storm strikes the first flyer on the road with lightning, again and again.' },
 };
+// What belongs to a castle. The hero decides the castle, so the state needs no extra field. dws: best creatures first.
+// air: how much harder the castle itself hits flyers. raise: chance that a killed stack rises as Skeletons on your side.
+const COMMON = ['mage','market','well','statue','lturret','rturret','moat'];
+const CASTLES = {
+  knight: { name: 'Knight', b: [...COMMON, 'hut','archery','archery2','smith','smith2','armory','armory2','joust','joust2','cathedral','cathedral2','farm','tavern','fort'], dws: ['cathedral','joust','armory','smith','archery','hut'],
+    army: [['peasant', 12], ['archer', 3]], skip: ['necromancy'], air: 1, raise: 0, flyTxt: 'Only Archers, Rangers, spells, elemental guards and the castle can hit flyers.', noAir: 'You have no Archers posted to hit them!', flyNote: 'Flying: only ranged hits', flyWarn: 'Only ranged can hit them',
+    help: 'Get Archers first, then the Mage Guild. Only ranged stacks can hit flyers, and Swordsmen hold enemies on the road.' },
+  necromancer: { name: 'Necromancer', b: [...COMMON, 'excavation','graveyard','graveyard2','pyramid','pyramid2','mansion','mansion2','mausoleum','mausoleum2','laboratory','skullpile','storm'], dws: ['laboratory','mausoleum','mansion','pyramid','graveyard','excavation'],
+    army: [['skeleton', 12], ['zombie', 4]], skip: ['leadership'], air: 3, raise: .2, flyTxt: 'Only Vampires, Liches, Bone Dragons, spells, elemental guards, the Storm and the castle can hit flyers.', noAir: 'Only the castle, spells and guards can hit them!', flyNote: 'Flying: few can hit it', flyWarn: 'Only Vampires, Liches and Bone Dragons can hit them',
+    help: 'Enemies you kill may rise and fight for you, more often with the skill Necromancy. Zombies hold enemies on the road. Your castle handles the first flyers. After that you need Vampires, from the Pyramid and the Mansion, or Liches, from the Graveyard, the Mage Guild and the Mausoleum.' },
+};
+const castleOf = G => CASTLES[HEROES[G.hid].castle || 'knight'];
 const SKILLS = {
-  archery:    { name: 'Archery', icon: 2, v: [.1,.25,.5], txt: v => `Archers and Rangers do ${v*100}% more damage.` },
+  archery:    { name: 'Archery', icon: 2, v: [.1,.25,.5], txt: v => `Creatures that shoot do ${v*100}% more damage.` },
   logistics:  { name: 'Logistics', icon: 3, v: [.2,.4,.6], txt: v => `The hero rides ${v*100}% faster.` },
   leadership: { name: 'Leadership', icon: 7, v: [.08,.16,.24], txt: v => `Stacks have a ${v*100}% chance of good morale and attack again.` },
   luck:       { name: 'Luck', icon: 10, v: [.08,.16,.24], txt: v => `Stacks have a ${v*100}% chance to do double damage.` },
   ballistics: { name: 'Ballistics', icon: 11, v: [.5,1,2], txt: v => `The castle keep and turrets do ${v*100}% more damage.` },
   estates:    { name: 'Estates', icon: 14, v: [100,250,500], txt: v => `The hero brings in ${v} gold each day.` },
+  necromancy: { name: 'Necromancy', icon: 13, v: [.1,.2,.3], txt: v => `${Math.round(v*100)}% more of the enemies you kill rise and fight for you.` },
 };
 const LEVEL_NAME = ['Basic', 'Advanced', 'Expert'], LAST_DAY = 21;
 const XP_FOR = l => Math.round(55 * Math.pow(l - 1, 1.55));
@@ -74,7 +111,7 @@ const SPOTS = SITES.map((p, i) => { const q = roadAt(SPOT_D[i]), dx = px(p[0]) -
 const reachOf = (st, u) => (UNITS[u].range || UNITS[u].reach || UNITS[u].leash) * (1 + st.lvl * TRAIN_RANGE); // pixels, with the post's training
 const TRAIN_ROOM = .5, capOf = (st, u) => Math.round(UNITS[u].cap * (1 + st.lvl * TRAIN_ROOM)); // the most creatures a post can hold; training makes room
 const baseOf = (st, u) => st.guard || UNITS[u].range ? [st.x, st.y] : SPOTS[st.i]; // the middle of that circle
-const hitsAir = st => !!st && !!st.s && (!!st.guard || !!UNITS[st.s.u].range); // only arrows, elemental guards, spells and the castle reach flyers
+const hitsAir = st => !!st && !!st.s && (!!st.guard || !!UNITS[st.s.u].range || !!UNITS[st.s.u].fly); // shooters, creatures that fly, elemental guards, spells and the castle reach flyers
 const ROAD_TILES = new Set(); for (let i = 1; i < ROAD_PTS.length; i++) { let [x,y] = ROAD_PTS[i-1]; const [X,Y] = ROAD_PTS[i]; ROAD_TILES.add(x+','+y); while (x !== X || y !== Y) { x += Math.sign(X-x); y += Math.sign(Y-y); ROAD_TILES.add(x+','+y); } }
 const BLOCKED = new Set();
 for (let x = 2; x <= 6; x++) for (let y = 1; y <= 5; y++) if (!(x === 4 && y === 5)) BLOCKED.add(x+','+y);
@@ -99,17 +136,21 @@ function findPath(from, goal) { // Dijkstra over 8 directions; goal(x,y) says wh
 
 const HEROES = {
   gallant:  { name: 'Sir Gallant', port: 1, skill: 'leadership', txt: 'Leadership. His stacks sometimes attack again at once.' },
-  kilburn:  { name: 'Lord Kilburn', port: 0, skill: 'estates', txt: 'Estates. 100 more gold a day, and 1000 gold to start.' },
+  kilburn:  { name: 'Lord Kilburn', port: 0, skill: 'estates', gold: 1000, txt: 'Estates. 100 more gold a day, and 1000 gold to start.' },
   ector:    { name: 'Ector', port: 2, skill: 'archery', txt: 'Archery. Starts with 8 Archers instead of 3.' },
-  gwenneth: { name: 'Gwenneth', port: 3, skill: 'luck', txt: 'Luck. Starts with a second challenge.' },
+  gwenneth: { name: 'Gwenneth', port: 3, skill: 'luck', summons: 1, txt: 'Luck. Starts with a second challenge.' },
+  sandro:   { castle: 'necromancer', name: 'Sandro', port: 52, skill: 'necromancy', txt: 'Necromancy. More of the enemies you kill rise.' },
+  zam:      { castle: 'necromancer', name: 'Zam', port: 47, skill: 'estates', gold: 1000, txt: 'Estates. 100 more gold a day, and 1000 gold to start.' },
+  darlana:  { castle: 'necromancer', name: 'Darlana', port: 46, skill: 'luck', summons: 1, txt: 'Luck. Starts with a second challenge.' },
+  celia:    { castle: 'necromancer', name: 'Celia', port: 53, skill: 'logistics', txt: 'Logistics. Rides faster.' },
 };
 function newGame(seed, diff, hid) {
   const G = { v: 9, diff: diff || 'normal', seed: seed >>> 0 || 1, day: 1, t: 0, timer: 70, spawns: [], delayed: [], res: [1500, 10, 10, 0], built: {}, builtToday: false, avail: {}, grow: {}, waves: [], hid: 'gallant', dmgEl: {},
     hp: 100, hpMax: 100, sites: SITES.map((p, i) => ({ i, x: px(p[0]), y: py(p[1]), s: null, lvl: 0, els: [] })), enemies: [], shots: [], loot: [], ev: [], nextId: 1, kills: 0, leaks: 0,
     el: { fire: 0, water: 0, earth: 0, air: 0 }, summons: 1, guards: [], cds: {}, mp: 32, wel: [], final: false, endless: false,
-    hero: { x: px(5), y: py(6), tx: 5, ty: 6, path: [], dir: 4, moving: false, army: [{ u: 'peasant', n: 12 }, { u: 'archer', n: 3 }, null, null, null], a: 2, d: 2, lvl: 1, xp: 0, skills: {}, pending: null }, keepCd: 0, over: null };
+    hero: { x: px(5), y: py(6), tx: 5, ty: 6, path: [], dir: 4, moving: false, army: [null, null, null, null, null], a: 2, d: 2, lvl: 1, xp: 0, skills: {}, pending: null }, keepCd: 0, over: null };
   let bag = []; for (let d = 0; d < 100; d++) { if (!bag.length) bag = [...ELEMENTS]; G.wel.push(bag.splice(Math.floor(rnd(G) * bag.length), 1)[0]); }
-  G.hid = HEROES[hid] ? hid : 'gallant'; G.hero.skills[HEROES[G.hid].skill] = 1; if (hid === 'kilburn') G.res[0] += 1000; if (hid === 'ector') G.hero.army[1].n = 8; if (hid === 'gwenneth') G.summons++;
+  G.hid = HEROES[hid] ? hid : 'gallant'; G.hero.skills[HEROES[G.hid].skill] = 1; castleOf(G).army.forEach(([u, n], i) => { G.hero.army[i] = { u, n }; }); G.res[0] += HEROES[G.hid].gold || 0; G.summons += HEROES[G.hid].summons || 0; if (hid === 'ector') G.hero.army[1].n = 8;
   G.waves = pickWaves(G);
   spawnLoot(G); return G;
 }
@@ -118,7 +159,7 @@ const pick = (G, a) => a[Math.floor(rnd(G) * a.length)];
 const week = d => Math.floor((d - 1) / 7) + 1, dow = d => (d - 1) % 7 + 1;
 const skillV = (G, k) => { const l = G.hero.skills[k]; return l ? SKILLS[k].v[l-1] : 0; };
 const curUnit = (G, dw) => { const b = Object.keys(BUILDINGS).find(k => BUILDINGS[k].upg === dw); const base = BUILDINGS[dw].dwell; return b && G.built[b] && UNITS[base].up ? UNITS[base].up : base; };
-const growth = (G, dw) => UNITS[BUILDINGS[dw].dwell].grow + (G.built.well ? 2 : 0) + (dw === 'hut' && G.built.farm ? 8 : 0);
+const growth = (G, dw) => UNITS[BUILDINGS[dw].dwell].grow + (G.built.well ? 2 : 0) + ((dw === 'hut' && G.built.farm) || (dw === 'excavation' && G.built.skullpile) ? 8 : 0);
 const canPay = (G, c) => c.every((v, i) => G.res[i] >= v);
 const pay = (G, c) => c.forEach((v, i) => G.res[i] -= v);
 const atGate = G => Math.abs(G.hero.tx - GATE[0]) <= 1 && G.hero.ty >= GATE[1] && G.hero.ty <= GATE[1] + 1 && !G.hero.moving;
@@ -265,7 +306,7 @@ const COMMANDS = {
     h.path = h.path.length ? [from, ...p] : p; h.then = c.then || null; if (!h.path.length) { h.moving = false; if (h.then) { G.ev.push({ e: 'arrive', then: h.then }); h.then = null; } } else h.moving = true; return yes();
   },
   build(G, c) {
-    if (!atGate(G)) return no('The hero must be at the castle.'); const s = buildStatus(G, c.k);
+    if (!atGate(G)) return no('The hero must be at the castle.'); if (!castleOf(G).b.includes(c.k)) return no('This castle cannot build that.'); const s = buildStatus(G, c.k);
     if (s === 'built') return no('Already built.'); if (s === 'req') return no('Requires: ' + BUILDINGS[c.k].req.filter(r => !G.built[r]).map(r => BUILDINGS[r].name).join(', ')); if (s === 'today') return no('Only one building can be built each day.'); if (s === 'money') return no('You cannot afford this.');
     const b = BUILDINGS[c.k]; pay(G, b.cost); G.built[c.k] = true; G.builtToday = true;
     if (b.dwell) G.avail[c.k] = growth(G, c.k); if (c.k === 'fort') { G.hpMax += 60; G.hp += 60; } G.ev.push({ e: 'built', k: c.k }); return yes();
@@ -298,7 +339,7 @@ const COMMANDS = {
   },
   recruitAll(G) { // best creatures first, as far as the gold goes
     if (!atGate(G)) return no('The hero must be at the castle.'); let any = 0, why = 'No creatures are available.';
-    const mine = new Set([...G.sites.map(q => q.s), ...G.hero.army].filter(Boolean).map(q => UNITS[q.u].dw)), list = ['cathedral', 'joust', 'armory', 'smith', 'archery', 'hut'].sort((a, b) => mine.has(b) - mine.has(a)); // types you already use come first
+    const mine = new Set([...G.sites.map(q => q.s), ...G.hero.army].filter(Boolean).map(q => UNITS[q.u].dw)), list = [...castleOf(G).dws].sort((a, b) => mine.has(b) - mine.has(a)); // types you already use come first
     for (const dw of list) { if (!G.built[dw]) continue; const n = Math.min(G.avail[dw] || 0, Math.floor(G.res[0] / UNITS[curUnit(G, dw)].cost)); if (n < 1) { if (G.avail[dw]) why = 'Not enough gold.'; continue; } const q = COMMANDS.recruit(G, { dw, n }); if (q.ok) any += n; else why = q.msg; }
     return any ? yes() : no(why);
   },
@@ -336,19 +377,30 @@ function command(G, c) { if (G.over && c.t !== 'endless') return no('The game is
 function checkLevel(G) {
   const h = G.hero; if (h.pending || h.xp < XP_FOR(h.lvl + 1)) return;
   h.lvl++; const stat = rnd(G) < .5 ? 'a' : 'd'; h[stat]++;
-  const can = Object.keys(SKILLS).filter(k => (h.skills[k] || 0) < 3), opts = []; while (opts.length < 2 && can.length) opts.push(can.splice(Math.floor(rnd(G) * can.length), 1)[0]);
+  const can = Object.keys(SKILLS).filter(k => (h.skills[k] || 0) < 3 && !castleOf(G).skip.includes(k)), opts = []; while (opts.length < 2 && can.length) opts.push(can.splice(Math.floor(rnd(G) * can.length), 1)[0]);
   if (opts.length) h.pending = { stat, opts, lvl: h.lvl }; G.ev.push({ e: 'level' });
 }
 function addFoe(G, w, d, pool) {
   const p = roadAt(d || 0), F = FOES[w.m] || {}; G.enemies.push({ id: G.nextId++, m: w.m, el: w.el || null, boss: !!w.boss, trial: w.trial || null, immune: !!F.immune || !!w.immune, d: d || 0, x: p[0], y: p[1], face: -1, n: w.count, n0: w.count, hp: w.hp, pool: pool || w.count * w.hp, max: w.count * w.hp, def: w.def, spd: w.spd * (.95 + rnd(G) * .1), slow: 0, slowT: 0, stunT: 0, stunR: 0, vuln: 0, vulnT: 0, dot: 0, dotT: 0, cd: .6, hitT: 0, act: 'walk', at: rnd(G) * 3, fly: !!F.fly, regen: F.regen || 0, noslow: !!F.noslow, curse: !!F.curse, raise: !!F.raise, heal: F.heal || 0, shield: F.shield || 0 });
 }
 const killGold = (G, boss) => Math.round(40 * Math.pow(1.12, Math.min(G.day, 10) - 1) * Math.pow(1.08, Math.max(0, G.day - 10)) * (boss ? 8 : 1)); // for a whole stack
+// Necromancer: some killed stacks get up on the spot and fight on your side for a few seconds. They need no orders and no post.
+const FEED_T = 4, RISE_T = 6, RISE_D = .08, RISE_R = 80; // Vampires: seconds of blood rush. Risen: seconds, damage of a hit as a share of what one enemy stack can take, reach
+function rise(G, e) { const p = castleOf(G).raise; if (!p || rnd(G) >= p + skillV(G, 'necromancy')) return; (G.risen = G.risen || []).push({ x: e.x + (e.id % 3 - 1) * 9, y: e.y + (e.id % 2 ? 7 : -7), t: RISE_T, cd: 1, at: 0, hitAt: 9, face: -e.face || 1 }); G.ev.push({ e: 'rise', x: e.x, y: e.y }); }
+function stepRisen(G, live, dt) {
+  for (const q of G.risen) { q.t -= dt; q.at += dt; q.hitAt += dt; if ((q.cd -= dt) > 0) continue; const t = live.filter(e => !e.dead && !e.fly && Math.hypot(e.x - q.x, e.y - q.y) < RISE_R).sort((a, b) => b.d - a.d)[0]; if (!t) { q.cd = .2; continue; }
+    q.cd = 1; q.hitAt = 0; q.face = t.x < q.x ? -1 : 1; chill(t, .5, 1); const had = t.pool; hurt(G, t, basePool(G, Math.min(G.day, LAST_DAY)) * RISE_D); G.riseDone = (G.riseDone || 0) + (had - t.pool) / basePool(G, G.day); G.ev.push({ e: 'strike', u: 'skeleton', x: q.x, y: q.y }); }
+  G.risen = G.risen.filter(q => q.t > 0);
+}
+const STORM_D = 18, STORM_CD = 1.5; // the Storm: damage on day 1 (it grows like the castle) and seconds between strikes
 function hurt(G, e, dmg, quiet) { // returns true if it died
   if (e.dead) return true; if (e.vulnT > 0) dmg *= 1 + e.vuln; if (G.shields && G.enemies.some(q => q.shield && q !== e && !q.dead && Math.hypot(q.x - e.x, q.y - e.y) < 95)) dmg *= .7; dmg = Math.min(dmg, e.pool); e.pool -= dmg; if (G.src) { G.src.done = (G.src.done || 0) + dmg / basePool(G, G.day); } G.hero.xp += dmg / basePool(G, G.day) * (e.trial ? 5 : 9); const n = Math.ceil(e.pool / e.hp - 1e-6), lost = e.n - n; e.n = n; e.sinceHit = 0;
   if (!quiet) { e.hitT = .25; G.ev.push({ e: 'hit', m: e.m, x: e.x, y: e.y, lost, id: e.id }); }
   if (e.pool <= 1e-6) {
     e.dead = true; e.deadT = 0; const g = killGold(G, e.boss); if (!e.risen) G.res[0] += g; G.kills += e.n0; G.ev.push({ e: 'die', m: e.m, x: e.x, y: e.y, g: e.risen ? 0 : g, boss: e.boss });
     if (e.raise) { addFoe(G, { m: 'skeleton', count: Math.max(1, Math.round(baseCount(G.day) * .8)), hp: Math.max(1, Math.round(e.max * .4 / (baseCount(G.day) * .8))), def: e.def, spd: e.spd * 1.1, el: e.el }, Math.min(e.d, ROAD_LEN - 1)); G.enemies[G.enemies.length - 1].risen = true; G.ev.push({ e: 'raise', x: e.x, y: e.y }); }
+    if (G.src && G.src.s && UNITS[G.src.s.u].feed) { const v = G.src.s, u = UNITS[v.u]; v.fedT = FEED_T; const up = u.drain && G.hp < G.hpMax ? u.drain : 0; G.hp = Math.min(G.hpMax, G.hp + up); let born = 0; if (u.brood && v.n < capOf(G.src, v.u) && (v.prey = (v.prey || 0) + 1) >= u.brood) { v.prey = 0; v.n++; born = 1; } G.ev.push({ e: 'feed', x: v.x, y: v.y, up, born }); }
+    if (!e.trial && !e.boss && !e.risen) rise(G, e);
     if (e.trial) { G.el[e.trial] = Math.min(3, G.el[e.trial] + 1); syncGuards(G); G.ev.push({ e: 'mastered', k: e.trial, lvl: G.el[e.trial] }); }
   }
   checkLevel(G); return e.dead;
@@ -426,13 +478,15 @@ function step(G) {
   // castle keep and turrets
   if (live.length && (G.keepCd -= dt) <= 0) {
     const kx = px(4), ky = py(3), t = live.filter(e => Math.hypot(e.x - kx, e.y - ky) < 260).sort((a, b) => b.d - a.d)[0];
-    if (t) { const guns = 1 + (G.built.lturret ? 1 : 0) + (G.built.rturret ? 1 : 0); for (let i = 0; i < guns; i++) G.shots.push({ k: 'keep', x: kx + [0, -58, 58][i], y: ky - 40, t: t.id, dmg: (i ? 26 : 7) * Math.pow(CASTLE_G, G.day - 1) * (1 + skillV(G, 'ballistics')), tx: t.x, ty: t.y }); G.keepCd = 1.1; G.ev.push({ e: 'keepshot' }); } else G.keepCd = .2;
+    if (t) { const guns = 1 + (G.built.lturret ? 1 : 0) + (G.built.rturret ? 1 : 0); for (let i = 0; i < guns; i++) G.shots.push({ k: 'keep', x: kx + [0, -58, 58][i], y: ky - 40, t: t.id, dmg: (i ? 26 : 7) * Math.pow(CASTLE_G, G.day - 1) * (1 + skillV(G, 'ballistics')) * (t.fly ? castleOf(G).air : 1), tx: t.x, ty: t.y }); G.keepCd = 1.1; G.ev.push({ e: 'keepshot' }); } else G.keepCd = .2;
   }
+  if (G.built.storm && (G.stormCd = (G.stormCd || 0) - dt) <= 0) { const t = live.filter(e => e.fly && !e.dead).sort((a, b) => b.d - a.d)[0]; G.stormCd = t ? STORM_CD : .2; if (t) { G.ev.push({ e: 'storm', x: t.x, y: t.y }); hurt(G, t, STORM_D * Math.pow(CASTLE_G, G.day - 1)); } }
+  if (G.risen && G.risen.length) stepRisen(G, live, dt);
   const crowd = new Map(), posted = [...G.sites, ...(G.guards || [])]; for (const st of posted) if (st.s && !UNITS[st.s.u].range && st.s.target) crowd.set(st.s.target, (crowd.get(st.s.target) || 0) + 1);
   // stacks
   for (const st of posted) {
     const s = st.s; if (!s) continue; const u = UNITS[s.u]; s.at += dt; if (s.born > 0) s.born -= dt; if (s.actT > 0) s.actT -= dt;
-    let haste = 1; for (const o of G.sites) if (o.s && o !== st && UNITS[o.s.u].aura && Math.hypot(o.x - st.x, o.y - st.y) < 150) haste = Math.max(haste, 1 + UNITS[o.s.u].aura);
+    let haste = 1; for (const o of G.sites) if (o.s && o !== st && UNITS[o.s.u].aura && Math.hypot(o.x - st.x, o.y - st.y) < 150) haste = Math.max(haste, 1 + UNITS[o.s.u].aura); if (s.fedT > 0) { s.fedT -= dt; haste *= 1 + (u.feed || 0); }
     if (s.curseT > 0) s.curseT -= dt; s.cd -= dt * haste * (s.curseT > 0 ? .6 : 1) * ATTACK_PACE * (1 + st.lvl * TRAIN_SPEED);
     if (s.queue) { s.queue.t -= dt; if (s.queue.t <= 0) { const q = s.queue; s.queue = null; strike(G, s, u, q, st); } continue; }
     const R = reachOf(st, s.u), [bx, by] = baseOf(st, s.u), air = hitsAir(st);
@@ -458,18 +512,21 @@ function step(G) {
   // projectiles
   for (const b of G.shots) {
     const e = G.enemies.find(q => q.id === b.t && !q.dead); if (e) { b.tx = e.x; b.ty = e.y - 28; } const dx = b.tx - b.x, dy = b.ty - b.y, l = Math.hypot(dx, dy), v = 620 * dt; b.ang = Math.atan2(dy, dx);
-    if (l <= v) { b.done = true; if (e) { if (b.site !== undefined) land(G, G.sites[b.site], e, b.dmg); else hurt(G, e, b.dmg); } } else { b.x += dx / l * v; b.y += dy / l * v; }
+    if (l <= v) { b.done = true; if (e) { if (b.cloud) cloud(G, b, e); if (b.site !== undefined) land(G, G.sites[b.site], e, b.dmg); else hurt(G, e, b.dmg); } } else { b.x += dx / l * v; b.y += dy / l * v; }
   }
   G.shots = G.shots.filter(b => !b.done);
   if (G.final && !G.spawns.length && !G.enemies.some(e => !e.dead) && !G.over) { G.over = 'win'; G.ev.push({ e: 'win' }); }
+}
+function cloud(G, b, e) { // the death cloud of a Lich: everything close to the target gets a part of the damage
+  G.src = G.sites[b.site]; for (const q of G.enemies) if (q !== e && !q.dead && q.d > 0 && Math.hypot(q.x - e.x, q.y - e.y) < 62) hurt(G, q, b.dmg * b.cloud * elFactor(G.src.els, q.el), true); G.src = null; G.ev.push({ e: 'cloud', x: e.x, y: e.y });
 }
 function attack(G, s, u, t, sp, st) { const q = s.q = Math.min(1, u.cd / (ATTACK_PACE * sp) / (.67 + .24 * ((u.shots || 1) - 1))); s.act = 'attack'; s.at = 0; s.actT = .45 * q; s.cd = u.cd; st.until = G.t + u.cd / (ATTACK_PACE * sp); const vert = t.y - s.y; s.aim = u.range ? (vert < -60 ? 0 : vert > 60 ? 2 : 1) : 1; s.queue = { t: .22 * q, id: t.id, left: (u.shots || 1) - 1, charge: u.charge && s.hitId !== t.id ? 1 + u.charge : 1 }; s.hitId = t.id; s.run = 0; }
 function strike(G, s, u, q, st) {
   const t = G.enemies.find(e => e.id === q.id && !e.dead);
   if (t) {
     G.ev.push({ e: u.range ? 'shoot' : 'strike', u: s.u, x: s.x, y: s.y });
-    if (u.range) G.shots.push({ k: 'arrow', x: s.x + s.face * [18, 26, 18][s.aim], y: s.y - [58, 46, 24][s.aim], t: t.id, site: st.i, v: Math.min(5, 1 + Math.floor(s.n / 5)), dmg: damage(G, s, t), tx: t.x, ty: t.y - 28 });
-    else { let left = u.pierce || 1; for (const e of [t, ...G.enemies.filter(e => e !== t && !e.dead && (hitsAir(st) || !e.fly) && Math.hypot(e.x - t.x, e.y - t.y) < 60)]) { if (!left--) break; if (u.slow) chill(e, u.slow, 1.6); if (e.curse && !u.aura) s.curseT = 2; land(G, st, e, damage(G, s, e, q.charge), e !== t); } }
+    if (u.range) G.shots.push({ k: u.cloud ? 'lich' : 'arrow', cloud: u.cloud, x: s.x + s.face * [18, 26, 18][s.aim], y: s.y - [58, 46, 24][s.aim], t: t.id, site: st.i, v: Math.min(5, 1 + Math.floor(s.n / 5)), dmg: damage(G, s, t), tx: t.x, ty: t.y - 28 });
+    else { let left = u.pierce || 1; for (const e of [t, ...G.enemies.filter(e => e !== t && !e.dead && (hitsAir(st) || !e.fly) && Math.hypot(e.x - t.x, e.y - t.y) < 60)]) { if (!left--) break; if (u.slow) chill(e, u.slow, 1.6); if (u.curse) expose(e, u.curse, 2.5); if (e.curse && !u.aura) s.curseT = 2; land(G, st, e, damage(G, s, e, q.charge), e !== t); } }
   }
   if (q.left > 0) { s.queue = { ...q, left: q.left - 1, t: .24 * (s.q || 1), charge: 1 }; s.actT = .45 * (s.q || 1); s.at = 0; }
   else if (t && !q.bonus && rnd(G) < skillV(G, 'leadership') + (G.built.tavern ? .08 : 0)) { s.queue = { ...q, t: .26, charge: 1, bonus: true }; s.actT = .5; s.at = 0; G.ev.push({ e: 'morale', x: s.x, y: s.y }); }
@@ -486,4 +543,4 @@ function newDay(G) {
   if (!nw) for (const k in BUILDINGS) if (BUILDINGS[k].dwell && G.built[k]) { G.grow[k] = (G.grow[k] || 0) + growth(G, k) / 5; const a = Math.floor(G.grow[k]); G.grow[k] -= a; G.avail[k] = (G.avail[k] || 0) + a; }
   spawnLoot(G); G.ev.push({ e: nw ? 'week' : 'day', inc });
 }
-if (typeof module !== 'undefined') module.exports = { newGame, command, step, buildStatus, UNITS, BUILDINGS, SITES, SKILLS, ROAD_TILES, ROAD_PTS, passable, findPath, waveFor, syncGuards, curUnit, capOf, reachOf, hitsAir, SPOTS, growth, upgradeCost, atGate, nearSite, roadAt, ROAD_LEN, LAST_DAY, DIFFS, TRAIN, ELEMENTS, EL, POWERS, SPELLS, spellLvl, mpMax, INFUSE_COST, elFactor, FOES, SCHEDULE, toughOf, HEROES, trialOdds, launch, newDay, interest, TRADE_BUY, TRADE_SELL };
+if (typeof module !== 'undefined') module.exports = { newGame, command, step, buildStatus, UNITS, BUILDINGS, SITES, SKILLS, ROAD_TILES, ROAD_PTS, passable, findPath, waveFor, syncGuards, curUnit, capOf, reachOf, hitsAir, SPOTS, growth, upgradeCost, atGate, nearSite, roadAt, ROAD_LEN, LAST_DAY, DIFFS, TRAIN, ELEMENTS, EL, POWERS, SPELLS, spellLvl, mpMax, INFUSE_COST, elFactor, FOES, SCHEDULE, toughOf, HEROES, trialOdds, launch, newDay, interest, TRADE_BUY, TRADE_SELL, CASTLES, castleOf };

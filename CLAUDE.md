@@ -1,10 +1,11 @@
 # Heroes Tower Defense: project notes
 
-A tower defense set in Heroes of Might and Magic II (HoMM2), in one HTML file. Single player, Knight castle. README.md explains how to play, CHANGELOG.md lists the versions.
+A tower defense set in Heroes of Might and Magic II (HoMM2), in one HTML file. Single player, Knight or Necromancer castle. README.md explains how to play, CHANGELOG.md lists the versions.
 
 Read the matching file before changing something:
 - `docs/design.md`: every rule and the reason behind it, and ideas for later
 - `docs/numbers.md`: all creatures, buildings, enemies, elements and spells (generated)
+- `docs/necromancer.md`: the Necromancer castle, and how a castle is added
 - `docs/history.md`: the owner's feedback, past bugs, technical choices
 - `docs/formats.md`: how the HoMM2 files are read
 
@@ -45,7 +46,7 @@ v1.0.0, v2.0.0, v3.0.0, v3.1.0, v3.1.1 and later versions are tagged and release
 
 ## Testing
 - Balance, no browser or game data needed: `node test/tune4.js normal,hard full,archer,noelem 12`. Plans are in `test/bot3.js`.
-- Targets, and what 4.1.0 measured with the bot: Normal `full` 26 of 40, `archer` 17 of 40, Hard `full` 7 of 20, Easy `full` 20 of 20. Results are noisy: with 20 seeds a gap of 5 wins can be luck, so compare with 40.
+- Targets, and what 4.1.0 measured with the bot: Normal `full` 26 of 40, `archer` 17 of 40, Hard `full` 7 of 20, Easy `full` 20 of 20. The Necromancer in 5.0.0, Normal: `vamps` 25 of 40, `lichrush` 23 of 40, `necr` 14 of 40. Results are noisy: with 20 seeds a gap of 5 wins can be luck, so compare with 40.
 - Balance knobs: `HP0`, `HPG`, `DIFFS`, `ATTACK_PACE`, `GUARD_N`, `GUARD_G`, `mul` and `cap` in `UNITS`, `WAVE` and `toughOf` (toughness of a creature from its traits), and `p` in `FOES` for bosses.
 - Browser: `pip install playwright && playwright install chromium`, copy `HEROES2.AGG` into `test/`, then `python test/t10.py` (orders, saves, random input), `t12.py` (challenge, level-up) and `t13.py` (guards). An empty list `[]` at the end means no page errors. They save screenshots in `shots/`: look at them, since most visual bugs were found that way.
 - `python test/sheet.py out.png PEASANT FONT:30-60` draws any sprite from the game data.

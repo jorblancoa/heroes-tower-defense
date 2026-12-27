@@ -54,4 +54,4 @@ jobs:
       # Fails only if a game crashes. Win rates are printed for people to judge.
       - name: Bot plays full games
         if: ${{ !cancelled() }}
-        run: node test/tune4.js easy,normal,hard full,archer,noelem 3
+        run: node test/tune4.js easy,normal,hard full,archer,noelem,necr,vamps,lichrush 3

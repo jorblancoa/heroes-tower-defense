@@ -1,6 +1,6 @@
 # Heroes Tower Defense
 
-A tower defense set in Heroes of Might and Magic II. Ride your hero around, build up the Knight castle, post stacks of creatures along the road, challenge the elementals and hold out for three weeks.
+A tower defense set in Heroes of Might and Magic II. Ride your hero around, build up a Knight or Necromancer castle, post stacks of creatures along the road, challenge the elementals and hold out for three weeks.
 
 The graphics and sounds come from Heroes of Might and Magic II itself: from its free demo when you play online, or from your own copy (the GOG version works). This repository contains no files from the game, and the files you choose stay on your computer.
 
@@ -25,8 +25,8 @@ For music, click **Add music** and choose the `MUSIC` folder of your own GOG cop
 | L | Level up |
 
 Tips:
-- Get Archers first, then the Mage Guild.
-- Always keep some Archers or Rangers: other creatures cannot hit flyers.
+- Knight: get Archers first, then the Mage Guild. Always keep some Archers or Rangers, because the other creatures cannot hit flyers.
+- Necromancer: go for Vampires or Liches early. They are the first creatures that can hit flyers.
 - A post holds a limited number of creatures. Train it to make room for more.
 
 ## Code

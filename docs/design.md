@@ -47,6 +47,6 @@ Exact values are in `docs/numbers.md`. All of this lives in `src/sim.js`.
 - At the gate an enemy hits every 1.4 s, for less as it loses creatures.
 
 ## Ideas not built
-- More castles, each with its own creatures and buildings.
+- More castles, each with its own creatures and buildings. The Necromancer is the second one, see `docs/necromancer.md`.
 - Co-op for two. The rules are already plain data plus commands, with fixed steps and a seed, so sending commands between two players is the natural way.
 - A balance pass from real players, including sound volumes.

@@ -2,7 +2,15 @@
 const S=require(process.env.SIM||'../src/sim.js');
 const ORDER=[2,8,5,3,9,6,11,10,1,4,7,13,0,12];
 const FULL=['hut','archery','mage','well','market','tavern','smith','archery2','statue','armory','lturret','joust','fort','rturret','cathedral','smith2','rturret','armory2','joust2','cathedral2','moat','farm'];
+// Necromancer. necr: a bit of everything. lichrush, vamps: Liches or Vampires as soon as the money allows. bones: only Skeletons
+const NECR=['excavation','graveyard','pyramid','mage','well','mansion','market','storm','mausoleum','statue','mansion2','pyramid2','mausoleum2','laboratory','lturret','graveyard2','rturret','moat','skullpile'];
 const PLANS={
+ necr:{hero:'sandro',b:NECR,el:true,spell:true,train:true},
+ lichrush:{hero:'sandro',b:['excavation','graveyard','mage','mausoleum',...NECR],el:true,spell:true,train:true,save:['mausoleum']},
+ vamps:{hero:'sandro',b:['excavation','pyramid','mage','mansion','well','market','mansion2',...NECR],el:true,spell:true,train:true,save:['mansion']},
+ nostorm:{hero:'sandro',b:NECR.filter(x=>x!=='storm'),el:true,spell:true,train:true},
+ necrnoel:{hero:'sandro',b:NECR.filter(x=>!['mage','mausoleum','mausoleum2','laboratory'].includes(x)),train:true},
+ bones:{hero:'sandro',b:['excavation','mage','well','market','skullpile','storm','statue','lturret','rturret','moat'],u:['excavation'],el:true,spell:true,train:true},
  full:{b:FULL,el:true,spell:true,train:true},
  stack:{b:FULL,el:true,spell:true,train:true,stack:true},
  rich:{b:['hut','archery','well','market','mage','archery2','statue','tavern','smith','armory','lturret','joust','rturret','fort','cathedral','smith2','armory2','joust2','cathedral2','moat','farm'],el:true,spell:true,train:true},
@@ -16,7 +24,7 @@ const PLANS={
  peasant:{b:['hut','well','farm','market','statue','tavern'],u:['hut'],train:true},
  rush:{b:FULL,el:true,spell:true,train:true,rush:true},
  nothing:{b:[],u:[],idle:true}};
-function play(name,seed,diff,opt={}){const P=PLANS[name],G=S.newGame(seed,diff),log=[],stat={cast:0,early:0,reach:[]};let far=0,day=1,think=0;const C=c=>S.command(G,c);
+function play(name,seed,diff,opt={}){const P=PLANS[name],G=S.newGame(seed,diff,P.hero),CHEAP=S.UNITS[G.hero.army[0].u].dw,log=[],stat={cast:0,early:0,reach:[]};let far=0,day=1,think=0;const C=c=>S.command(G,c);
  const elPref=['fire','water','air','earth'];
  while(!G.over&&G.t<6000){
   S.step(G);for(const e of G.enemies)if(!e.dead)far=Math.max(far,e.d/S.ROAD_LEN);
@@ -30,14 +38,14 @@ function play(name,seed,diff,opt={}){const P=PLANS[name],G=S.newGame(seed,diff),
   if(G.hero.moving)continue;const h=G.hero,near=i=>S.nearSite(G,i);
   // castle work. A plan can save gold for an expensive building
   const goal=P.save&&P.save.find(b=>!G.built[b]&&S.BUILDINGS[b].req.every(q=>G.built[q])),hold=P.hold&&G.built.market&&G.day<=P.hold[1]?P.hold[0]:0,keep=(goal?S.BUILDINGS[goal].cost[0]:0)+hold,gold=()=>G.res[0]-keep;
-  const want=goal&&S.buildStatus(G,goal)==='ok'?goal:P.b.find(b=>S.buildStatus(G,b)==='ok'&&(!goal||gold()>=S.BUILDINGS[b].cost[0])),dws=['cathedral','joust','armory','smith','archery','hut'].filter(d=>G.built[d]&&(!P.u||P.u.includes(d)));if(P.save)dws.sort((a,b)=>(b==='archery')-(a==='archery')); // flyers: never without Archers
+  const want=goal&&S.buildStatus(G,goal)==='ok'?goal:P.b.find(b=>S.buildStatus(G,b)==='ok'&&(!goal||gold()>=S.BUILDINGS[b].cost[0])),dws=S.castleOf(G).dws.filter(d=>G.built[d]&&(!P.u||P.u.includes(d)));if(P.save)dws.sort((a,b)=>(b==='archery')-(a==='archery')); // flyers: never without Archers
 
   const canBuy=dws.some(d=>G.avail[d]&&gold()>=S.UNITS[S.curUnit(G,d)].cost*Math.min(3,G.avail[d]))&&h.army.some(a=>!a);
   if(want||canBuy){if(!S.atGate(G)){C({t:'ride',gate:true});continue;}if(want)C({t:'build',k:want});for(const d of dws){const u=S.curUnit(G,d),n=Math.min(G.avail[d]||0,Math.floor(gold()/S.UNITS[u].cost));if(n>0){C({t:'recruit',dw:d,n});}}}
   // buy the missing wood, ore or crystal when there is enough gold
   if(G.built.market&&!G.builtToday){const b=P.b.find(b=>S.buildStatus(G,b)==='money'),c=b&&S.BUILDINGS[b].cost,miss=c?[0,1,2,3].map(i=>i&&Math.max(0,c[i]-G.res[i])):[],sum=miss.reduce((a,v)=>a+v,0);if(sum&&gold()>=c[0]+sum*S.TRADE_BUY){if(!S.atGate(G)){C({t:'ride',gate:true});continue;}miss.forEach((n,k)=>{if(n)C({t:'trade',k,n})});stat.trade=(stat.trade||0)+sum;continue;}}
   const sl=h.army.findIndex(Boolean);
-  if(sl>=0){const u=h.army[sl].u;const fits=i=>G.sites[i].s&&G.sites[i].s.u===u&&G.sites[i].s.n<S.capOf(G.sites[i],u);let site=ORDER.find(i=>fits(i)&&(P.stack||G.sites.filter(s=>s.s).length>10));if(site===undefined&&P.stack){const t=ORDER.find(i=>G.sites[i].s&&G.sites[i].s.u===u&&G.sites[i].lvl<3);if(t!==undefined&&G.res[0]>=S.TRAIN[G.sites[t].lvl]){if(near(t))C({t:'train',site:t});else C({t:'ride',site:t});continue;}}if(site===undefined)site=ORDER.find(i=>!G.sites[i].s);if(site===undefined)site=ORDER.find(fits);if(site===undefined){const t=ORDER.find(i=>G.sites[i].s.u===u&&G.sites[i].lvl<3);if(t!==undefined&&G.res[0]>=S.TRAIN[G.sites[t].lvl]){if(near(t))C({t:'train',site:t});else C({t:'ride',site:t});continue;}}if(site===undefined)site=u==='peasant'?undefined:ORDER.find(i=>G.sites[i].s.u==='peasant');if(site===undefined){h.army[sl]=null;continue;}
+  if(sl>=0){const u=h.army[sl].u;const fits=i=>G.sites[i].s&&G.sites[i].s.u===u&&G.sites[i].s.n<S.capOf(G.sites[i],u);let site=ORDER.find(i=>fits(i)&&(P.stack||G.sites.filter(s=>s.s).length>10));if(site===undefined&&P.stack){const t=ORDER.find(i=>G.sites[i].s&&G.sites[i].s.u===u&&G.sites[i].lvl<3);if(t!==undefined&&G.res[0]>=S.TRAIN[G.sites[t].lvl]){if(near(t))C({t:'train',site:t});else C({t:'ride',site:t});continue;}}if(site===undefined)site=ORDER.find(i=>!G.sites[i].s);if(site===undefined)site=ORDER.find(fits);if(site===undefined){const t=ORDER.find(i=>G.sites[i].s.u===u&&G.sites[i].lvl<3);if(t!==undefined&&G.res[0]>=S.TRAIN[G.sites[t].lvl]){if(near(t))C({t:'train',site:t});else C({t:'ride',site:t});continue;}}if(site===undefined)site=S.UNITS[u].dw===CHEAP?undefined:ORDER.find(i=>S.UNITS[G.sites[i].s.u].dw===CHEAP);if(site===undefined){h.army[sl]=null;continue;}
    if(!near(site)){C({t:'ride',site});continue;}const had=G.sites[site].s;const r=C({t:'place',site,slot:sl});if(!r.ok){h.army[sl]=null;}else if(had&&had.u!==u&&h.army[sl]&&h.army[sl].u===had.u)h.army[sl]=null;continue;}
   // improve posts
   const reserve=(G.day<6?400:900)+keep;let job=null;
