@@ -174,7 +174,9 @@ function drawPanel() {
   // --- kingdom
   text(`Week ${week(G.day)}, Day ${dow(G.day)}`, x + 72, 420, { c: 1 }); text(`Castle ${Math.ceil(G.hp)}/${G.hpMax}`, x + 72, 440, { c: 1, small: 1, y: 1 });
   for (let r = 0; r < 4; r++) { const X = x + 36 + (r % 2) * 72, Y = 462 + (r >> 1) * 52, s = A.sprite('RESOURCE', RES[r]); g.drawImage(s.c, X - s.w / 2, Y + 30 - s.h); text(G.res[r], X, Y + 34, { c: 1, small: 1 }); hit(X - 34, Y, 68, 44, null, RESN[r]); }
-  const inc = income(G); text(`+${inc.castle + inc.tax + inc.estates + inc.interest} a day, +${killsToday()} kills`, x + 72, 566, { c: 1, small: 1 }); hit(x + 2, 562, 140, 14, null, `Gold: ${inc.castle + inc.tax + inc.estates + inc.interest} each new day, and ${killsToday()} from kills today`); if (G.builtToday === false) text('You can build today', x + 72, 579, { c: 1, small: 1, y: 1 });
+  const inc = income(G); text(`+${inc.castle + inc.tax + inc.estates} a day, +${killsToday()} kills`, x + 72, 566, { c: 1, small: 1 }); hit(x + 2, 562, 140, 14, null, `Gold: ${inc.castle + inc.tax + inc.estates} each new day, and ${killsToday()} from kills today`);
+  if (G.built.market) { const stop = interestStops(G), paid = clock - intPaid.t < 1.6 && clock >= intPaid.t; text(stop ? 'Interest stopped' : paid ? `Interest: +${intPaid.n}!` : `Interest: +${interest(G)} in ${Math.max(1, Math.ceil(INTEREST_T - G.intT))}`, x + 72, 451, { c: 1, small: 1, y: stop || paid }); hit(x + 2, 449, 140, 12, null, stop ? 'The Marketplace pays nothing while enemies attack the castle' : `The Marketplace pays 3% of your unspent gold every ${INTEREST_T} seconds, at most ${INTEREST_MAX}. Now: ${interest(G)}`); }
+  if (G.builtToday === false) text('You can build today', x + 72, 579, { c: 1, small: 1, y: 1 });
 }
 // ---- castle screen ----
 const ORDER = [['farm','TWNKWEL2'],['castle','TWNKCSTL'],['fort','TWNKSPEC'],['lturret','TWNKLTUR'],['rturret','TWNKRTUR'],['moat','TWNKMOAT'],['archery','TWNKDW_1'],['archery2','TWNKUP_1'],['market','TWNKMARK'],['tavern','TWNKTVRN'],['mage','TWNKMAGE'],['joust','TWNKDW_4'],['joust2','TWNKUP_4'],['cathedral','TWNKDW_5'],['cathedral2','TWNKUP_5'],['hut','TWNKDW_0'],['smith','TWNKDW_2'],['smith2','TWNKUP_2'],['armory','TWNKDW_3'],['armory2','TWNKUP_3'],['well','TWNKWELL'],['statue','TWNKSTAT']];
@@ -302,10 +304,10 @@ function callWave() { if (!G.final) act({ t: 'callWave' }); }
 function help() { say('Hold the castle for three weeks. The creatures get stronger every day, and each week ends with a boss. A new wave marches whenever the clock runs out.\n \nYour hero does the work. Click the castle to build and recruit, or a stone post to station a stack. Give orders right away: they happen when he arrives. Space pauses.\n \nGet Archers first, then the Mage Guild. Only ranged stacks can hit flyers, Swordsmen hold enemies on the road, and training a post makes room for more creatures. Challenge an elemental: defeat it and it guards your castle, and you can add its power to your posts. Each element beats one other, and two on one post make something new.'); }
 function start() { setup(diff); ui = { k: 'diff' }; }
 function setup(d) { diff = d; try { localStorage.setItem('h2td-diff', d); } catch (e) {} G = newGame((Math.random() * 1e9) | 0, d, heroPick); reset(); }
-function reset() { fx = []; dayGold = { d: 0, n: 0 }; orders = []; ui = null; paused = false; aim = null; banner = null; lvSeen = lvHide = 0; acc = 0; shake = flash = 0; audio.music(18); }
+function reset() { fx = []; dayGold = { d: 0, n: 0 }; intPaid = { t: -9, n: 0 }; orders = []; ui = null; paused = false; aim = null; banner = null; lvSeen = lvHide = 0; acc = 0; shake = flash = 0; audio.music(18); }
 function saveGame() { try { if (G && !G.over && (G.t > 1)) { const ev = G.ev; G.ev = []; G.orders = orders; G.speed = speed; localStorage.setItem('h2td-save', JSON.stringify(G)); G.ev = ev; } } catch (e) {} }
 function dropSave() { try { localStorage.removeItem('h2td-save'); } catch (e) {} }
-function savedGame() { try { const s = JSON.parse(localStorage.getItem('h2td-save') || 'null'); return s && s.v === 8 && HEROES[s.hid] && DIFFS[s.diff] && s.hero && s.sites ? s : null; } catch (e) { return null; } }
+function savedGame() { try { const s = JSON.parse(localStorage.getItem('h2td-save') || 'null'); return s && s.v === 9 && HEROES[s.hid] && DIFFS[s.diff] && s.hero && s.sites ? s : null; } catch (e) { return null; } }
 let heroPick = 'gallant'; try { heroPick = localStorage.getItem('h2td-hero') || 'gallant'; } catch (e) {}
 function drawDiff() {
   hits = []; const sv = ui.sv === undefined ? (ui.sv = savedGame()) : ui.sv, x = 120, y = 44, w = 560, h = sv ? 490 : 446; panel(x, y, w, h); text('Choose your hero', 400, y + 30, { c: 1, y: 1 });
@@ -316,6 +318,7 @@ function drawDiff() {
 }
 function dmgText(e) { // merge hits on the same enemy into one rising number
   const o = fx.find(f => f.k === 'txt' && f.id === e.id && f.t < .45); if (o) { o.n += e.lost; o.s = '-' + o.n; o.t = Math.min(o.t, .12); o.x = e.x; return; } fx.push({ k: 'txt', id: e.id, n: e.lost, s: '-' + e.lost, x: e.x + (e.id % 3 - 1) * 9, y: e.y - 26, t: 0, d: .9 }); }
+let intPaid = { t: -9, n: 0 }; // the last interest, shown for a moment
 let dayGold = { d: 0, n: 0 }; const killsToday = () => dayGold.d === G.day ? dayGold.n : 0;
 function goldText(e) { // gold for a kill, with a coin. Kills close together share one number
   dayGold = { d: G.day, n: killsToday() + e.g }; const o = fx.find(f => f.gold && f.t < .4 && Math.abs(f.x - e.x) < 44 && Math.abs(f.y - e.y) < 30);
@@ -344,6 +347,7 @@ function drain() {
     case 'chain': fx.push({ k: 'bolt', pts: e.pts.map(p => [p[0], p[1]]), t: 0, d: e.spell ? .45 : .22, seed: Math.random() * 99, big: e.spell }); audio.play(e.spell ? 'CHAINLTE' : 'LIGHTBLT', e.spell ? .9 : .18); if (e.spell) flash = .12; break;
     case 'spell': spellFx(e); break;
     case 'win': status = null; record(); dropSave(); audio.music(audio.files[43] ? 43 : 29, true, 18); ui = null; aim = null; break; case 'lose': status = null; record(); dropSave(); audio.play('KILLFADE'); shake = .8; audio.music(19, true, 0); ui = null; aim = null; break;
+    case 'interest': intPaid = { t: clock, n: e.n }; break;
     case 'arrive': setTimeout(() => { runOrders(); drain(); }, 0); break;
   } G.ev.length = 0;
 }

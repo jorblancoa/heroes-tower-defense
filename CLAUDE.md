@@ -45,7 +45,7 @@ v1.0.0, v2.0.0, v3.0.0, v3.1.0, v3.1.1 and later versions are tagged and release
 
 ## Testing
 - Balance, no browser or game data needed: `node test/tune4.js normal,hard full,archer,noelem 12`. Plans are in `test/bot3.js`.
-- Targets, and what 4.1.0 measured with the bot: Normal `full` 26 of 40, `knights` (saves for the Cathedral) 10 of 20, `archer` 12 of 40, Hard `full` 13 of 40, Easy `full` 20 of 20. Results are noisy: with 20 seeds a gap of 5 wins can be luck, so compare with 40.
+- Targets, and what 4.1.0 measured with the bot: Normal `full` 23 of 40, `saver` (lives off the Marketplace) 37 of 40, Hard `full` 6 of 20, `saver` 13 of 20, Easy `full` 20 of 20. Results are noisy: with 20 seeds a gap of 5 wins can be luck, so compare with 40.
 - Balance knobs: `HP0`, `HPG`, `DIFFS`, `ATTACK_PACE`, `GUARD_N`, `GUARD_G`, `mul` and `cap` in `UNITS`, `WAVE` and `toughOf` (toughness of a creature from its traits), and `p` in `FOES` for bosses.
 - Browser: `pip install playwright && playwright install chromium`, copy `HEROES2.AGG` into `test/`, then `python test/t10.py` (orders, saves, random input), `t12.py` (challenge, level-up) and `t13.py` (guards). An empty list `[]` at the end means no page errors. They save screenshots in `shots/`: look at them, since most visual bugs were found that way.
 - `python test/sheet.py out.png PEASANT FONT:30-60` draws any sprite from the game data.
