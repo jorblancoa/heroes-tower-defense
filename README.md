@@ -26,7 +26,7 @@ For music, click **Add music** and choose the `MUSIC` folder of your own GOG cop
 
 Tips:
 - Get Archers first, then the Mage Guild.
-- Always keep some Archers or Rangers: other creatures cannot hit flyers. Archers are best against armor, Rangers against flyers.
+- Always keep some Archers or Rangers: other creatures cannot hit flyers.
 - A post holds a limited number of creatures. Train it to make room for more.
 
 ## Code

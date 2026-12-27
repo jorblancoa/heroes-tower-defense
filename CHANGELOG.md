@@ -1,6 +1,19 @@
 # Changelog
 Versions are MAJOR.MINOR.PATCH: a new kind of game, new features, fixes only.
 
+## 4.1.0
+- You start with 1500 gold instead of 2500, kills pay much more, and more each day (40 gold a stack on day 1, 239 on day 20), and gold on the map pays less, so your income depends on fighting and not on luck
+- The Marketplace pays 10% of your unspent gold when a new day starts, up to 1000. The side panel always shows how much you will get
+- Most enemies are tougher from day 8 on, to match the extra gold. The hardest days are around day 12, so saving gold for interest is a risk
+- Games saved in an older version cannot be continued
+- The Marketplace trades: buy wood, ore or crystal for 250 gold each, or sell them for 50
+- More wood and less crystal on the map
+- Rangers are now the upgrade of Archers, as in Heroes II, instead of a second ranged creature. Both do double damage to flyers, and armor no longer matters
+- Red Dragons can be beaten without elements, with enough trained Archers or Rangers
+- Each post shows a badge with its training level and the icons of its elements, also when it is empty. Point at a post to read its bonuses
+- Gold from kills is shown larger, with a coin. The side panel shows how much you got from kills today, and the next wave says what each stack pays
+- Halflings no longer jump to the side when they die or attack the castle
+
 ## 4.0.0
 - The waves follow the creature levels of Heroes II: Goblins and Halflings first, Trolls and Unicorns in week 3, then Red Dragons and the final boss. No creature comes twice in a game
 - Flying creatures can only be hit by Archers, Rangers, hero spells, elemental guards and the castle

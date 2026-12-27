@@ -19,6 +19,7 @@
 - Tall sprites such as dragons were cut off at the top of the map.
 - A paused game looked frozen: it pauses by itself when the browser tab is hidden, orders were still accepted, and only small text said so. Now there is a large message.
 - The wrong music played until 3.3.0: GOG numbers its files one lower than the CD tracks. The lengths gave it away, as the map looped a 22 second tune.
+- Dying Halflings jumped 121 pixels to the side: their standing frame has one stray pixel far away, so they were measured as a large creature.
 - Guards first made Normal a sure win. They were weakened and `HPG` went up.
 
 ## Choices and why
