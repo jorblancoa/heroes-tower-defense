@@ -43,7 +43,7 @@ const BUILDINGS = {
   cathedral: { name: 'Cathedral', cost: [2200,10,0,6], req: ['smith','armory'], dwell: 'paladin', txt: 'The Cathedral provides Paladins.' },
   cathedral2:{ name: 'Upg. Cathedral', cost: [2000,5,0,6], req: ['cathedral'], upg: 'cathedral', txt: 'The Upg. Cathedral provides Crusaders.' },
   mage:      { name: 'Mage Guild', cost: [1000,5,5,0], req: [], txt: 'The Mage Guild lets you challenge the elementals. Defeat one and it joins you.' },
-  market:    { name: 'Marketplace', cost: [750,5,0,0], req: [], txt: 'The Marketplace pays 3% interest on your unspent gold every 15 seconds, up to 300 each time. It stops while enemies attack the castle.' },
+  market:    { name: 'Marketplace', cost: [750,5,0,0], req: [], txt: 'The Marketplace pays 10% interest on your unspent gold when a new day starts, up to 1000.' },
   farm:      { name: 'Farm', cost: [1000,0,0,0], req: ['hut'], txt: 'The Farm adds 8 Peasants to the weekly growth.' },
   statue:    { name: 'Statue', cost: [1250,0,5,0], req: [], txt: 'The Statue earns your castle 250 more gold each day.' },
   lturret:   { name: 'Left Turret', cost: [1500,0,5,0], req: [], txt: 'The Left Turret shoots at enemies near the castle.' },
@@ -104,7 +104,7 @@ const HEROES = {
   gwenneth: { name: 'Gwenneth', port: 3, skill: 'luck', txt: 'Luck. Starts with a second challenge.' },
 };
 function newGame(seed, diff, hid) {
-  const G = { v: 9, diff: diff || 'normal', seed: seed >>> 0 || 1, day: 1, t: 0, timer: 70, spawns: [], delayed: [], res: [1500, 10, 10, 0], built: {}, builtToday: false, avail: {}, grow: {}, waves: [], intT: 0, hid: 'gallant', dmgEl: {},
+  const G = { v: 9, diff: diff || 'normal', seed: seed >>> 0 || 1, day: 1, t: 0, timer: 70, spawns: [], delayed: [], res: [1500, 10, 10, 0], built: {}, builtToday: false, avail: {}, grow: {}, waves: [], hid: 'gallant', dmgEl: {},
     hp: 100, hpMax: 100, sites: SITES.map((p, i) => ({ i, x: px(p[0]), y: py(p[1]), s: null, lvl: 0, els: [] })), enemies: [], shots: [], loot: [], ev: [], nextId: 1, kills: 0, leaks: 0,
     el: { fire: 0, water: 0, earth: 0, air: 0 }, summons: 1, guards: [], cds: {}, mp: 32, wel: [], final: false, endless: false,
     hero: { x: px(5), y: py(6), tx: 5, ty: 6, path: [], dir: 4, moving: false, army: [{ u: 'peasant', n: 12 }, { u: 'archer', n: 3 }, null, null, null], a: 2, d: 2, lvl: 1, xp: 0, skills: {}, pending: null }, keepCd: 0, over: null };
@@ -124,11 +124,10 @@ const canPay = (G, c) => c.every((v, i) => G.res[i] >= v);
 const pay = (G, c) => c.forEach((v, i) => G.res[i] -= v);
 const atGate = G => Math.abs(G.hero.tx - GATE[0]) <= 1 && G.hero.ty >= GATE[1] && G.hero.ty <= GATE[1] + 1 && !G.hero.moving;
 const nearSite = (G, i) => !G.hero.moving && Math.max(Math.abs(G.hero.tx - SITES[i][0]), Math.abs(G.hero.ty - SITES[i][1])) <= 1;
-// Interest from the Marketplace: often and visible, so saving or spending is a choice. It waits while the castle is under attack.
-const INTEREST = .03, INTEREST_MAX = 300, INTEREST_T = 15;
-const interest = G => G.built.market ? Math.min(INTEREST_MAX, Math.floor(G.res[0] * INTEREST)) : 0, interestStops = G => G.enemies.some(e => !e.dead && e.act === 'siege');
-function payInterest(G, dt) { if (!G.built.market || interestStops(G)) return; G.intT += dt; if (G.intT < INTEREST_T) return; G.intT = 0; const n = interest(G); if (n) { G.res[0] += n; G.ev.push({ e: 'interest', n }); } }
-function income(G) { let tax = 0; for (const s of [...G.sites.map(q => q.s), ...G.hero.army]) if (s && UNITS[s.u].tax) tax += UNITS[s.u].tax * s.n; return { castle: 1000 + (G.built.statue ? 250 : 0), tax, estates: skillV(G, 'estates') }; }
+// Interest from the Marketplace, once, when a new day starts (by the clock or by calling the wave). Like TFT: one clear moment to save for.
+const INTEREST = .1, INTEREST_MAX = 1000;
+const interest = G => G.built.market ? Math.min(INTEREST_MAX, Math.floor(G.res[0] * INTEREST)) : 0;
+function income(G) { let tax = 0; for (const s of [...G.sites.map(q => q.s), ...G.hero.army]) if (s && UNITS[s.u].tax) tax += UNITS[s.u].tax * s.n; return { castle: 1000 + (G.built.statue ? 250 : 0), tax, estates: skillV(G, 'estates'), interest: interest(G) }; }
 
 // Overall pace. Raise ATTACK_PACE to make your stacks strike faster, MOVE_PACE to make them run faster.
 const ATTACK_PACE = 1.7, MOVE_PACE = 1.45;
@@ -223,7 +222,8 @@ const waveId = (G, d) => G.waves[(d - 1) % G.waves.length];
 const WAVE = 1.1;
 const toughOf = F => F.p || +(WAVE / F.n * Math.pow(F.spd, -.6) * (F.fly ? .55 : 1) * (F.regen ? 1 - F.regen * 7 : 1) * (F.heal ? .7 : 1) * (F.shield ? .8 : 1) * (F.raise ? .65 : 1)).toFixed(2);
 const HP0 = 11.5, HPG = 1.2545;
-const baseCount = d => 6 + d * 1.6, basePool = (G, d) => baseCount(d) * HP0 * Math.pow(HPG, d - 1) * DIFFS[G.diff].hp;
+const midHp = d => 1 + .3 * Math.max(0, 1 - Math.abs(d - 12) / 5); // days 8 to 16 are tougher, 30% at day 12, so gold kept for interest is a risk
+const baseCount = d => 6 + d * 1.6, basePool = (G, d) => baseCount(d) * HP0 * Math.pow(HPG, d - 1) * midHp(d) * DIFFS[G.diff].hp;
 function waveFor(G, d) {
   const id = waveId(G, d), F = FOES[id], D = DIFFS[G.diff], pool = basePool(G, d) * toughOf(F), count = Math.max(1, Math.round(baseCount(d) * F.c));
   return { id, m: F.m || id, name: F.name, pl: F.pl, trait: F.trait, boss: !!F.boss, escort: F.escort || null, el: d < 4 || F.immune ? null : G.wel[d % G.wel.length], el2: d < 9 || F.immune || F.boss ? null : ELEMENTS[(ELEMENTS.indexOf(G.wel[d % G.wel.length]) + 1 + d % 3) % 4], stacks: F.boss || Math.round((6 + d * .75) * F.n), count, hp: Math.max(1, Math.round(pool / count)), def: 1 + Math.floor(d / 3), spd: (52 + d * 1.5) * F.spd * D.spd, gap: F.boss ? 3 : Math.max(.7, 1.7 - d * .04) * F.gap };
@@ -381,7 +381,7 @@ function blocked(G, e, dt) {
 const CASTLE_G = 1.14; // the keep and turrets grow with the days, nearly as fast as the enemies
 const STEP = 1 / 30;
 function step(G) {
-  if (G.over) return; const dt = STEP; G.t += dt; const h = G.hero; payInterest(G, dt);
+  if (G.over) return; const dt = STEP; G.t += dt; const h = G.hero;
   // hero
   if (h.path.length) {
     const [tx, ty] = h.path[0], X = px(tx), Y = py(ty), dx = X - h.x, dy = Y - h.y, l = Math.hypot(dx, dy), v = 190 * (1 + skillV(G, 'logistics')) * dt;
@@ -476,7 +476,7 @@ function launch(G) { // the timer ran out or the player called the wave: it marc
   const len = Math.max(...G.spawns.map(s => s.left * s.gap)); newDay(G); G.timer = len + DIFFS[G.diff].gap * (G.day <= 8 && G.diff !== 'hard' ? .65 : 1);
 }
 function newDay(G) {
-  G.day++; syncGuards(G); G.builtToday = false; const inc = income(G); G.res[0] += inc.castle + inc.tax + inc.estates; G.hp = Math.min(G.hpMax, G.hp + (G.built.fort ? 8 : 4)); G.mp = Math.min(mpMax(G), G.mp + 8); if (G.day % 3 === 0) G.summons++;
+  G.day++; syncGuards(G); G.builtToday = false; const inc = income(G); G.res[0] += inc.castle + inc.tax + inc.estates + inc.interest; G.hp = Math.min(G.hpMax, G.hp + (G.built.fort ? 8 : 4)); G.mp = Math.min(mpMax(G), G.mp + 8); if (G.day % 3 === 0) G.summons++;
   const nw = dow(G.day) === 1; if (nw) for (const k in BUILDINGS) if (BUILDINGS[k].dwell && G.built[k]) G.avail[k] = (G.avail[k] || 0) + growth(G, k);
   if (!nw) for (const k in BUILDINGS) if (BUILDINGS[k].dwell && G.built[k]) { G.grow[k] = (G.grow[k] || 0) + growth(G, k) / 5; const a = Math.floor(G.grow[k]); G.grow[k] -= a; G.avail[k] = (G.avail[k] || 0) + a; }
   spawnLoot(G); G.ev.push({ e: nw ? 'week' : 'day', inc });

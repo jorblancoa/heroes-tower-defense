@@ -175,7 +175,7 @@ function drawPanel() {
   text(`Week ${week(G.day)}, Day ${dow(G.day)}`, x + 72, 420, { c: 1 }); text(`Castle ${Math.ceil(G.hp)}/${G.hpMax}`, x + 72, 440, { c: 1, small: 1, y: 1 });
   for (let r = 0; r < 4; r++) { const X = x + 36 + (r % 2) * 72, Y = 462 + (r >> 1) * 52, s = A.sprite('RESOURCE', RES[r]); g.drawImage(s.c, X - s.w / 2, Y + 30 - s.h); text(G.res[r], X, Y + 34, { c: 1, small: 1 }); hit(X - 34, Y, 68, 44, null, RESN[r]); }
   const inc = income(G); text(`+${inc.castle + inc.tax + inc.estates} a day, +${killsToday()} kills`, x + 72, 566, { c: 1, small: 1 }); hit(x + 2, 562, 140, 14, null, `Gold: ${inc.castle + inc.tax + inc.estates} each new day, and ${killsToday()} from kills today`);
-  if (G.built.market) { const stop = interestStops(G), paid = clock - intPaid.t < 1.6 && clock >= intPaid.t; text(stop ? 'Interest stopped' : paid ? `Interest: +${intPaid.n}!` : `Interest: +${interest(G)} in ${Math.max(1, Math.ceil(INTEREST_T - G.intT))}`, x + 72, 451, { c: 1, small: 1, y: stop || paid }); hit(x + 2, 449, 140, 12, null, stop ? 'The Marketplace pays nothing while enemies attack the castle' : `The Marketplace pays 3% of your unspent gold every ${INTEREST_T} seconds, at most ${INTEREST_MAX}. Now: ${interest(G)}`); }
+  if (G.built.market && !G.final) { const paid = clock - intPaid.t < 3 && clock >= intPaid.t; text(paid ? `Interest: +${intPaid.n}!` : `Interest: +${interest(G)} next day`, x + 72, 451, { c: 1, small: 1, y: paid }); hit(x + 2, 449, 140, 12, null, `The Marketplace pays 10% of your unspent gold when the next day starts, at most ${INTEREST_MAX}. Call the wave early to get it now`); }
   if (G.builtToday === false) text('You can build today', x + 72, 579, { c: 1, small: 1, y: 1 });
 }
 // ---- castle screen ----
@@ -325,7 +325,7 @@ function goldText(e) { // gold for a kill, with a coin. Kills close together sha
   if (o) { o.gold += e.g; o.s = '+' + o.gold; o.t = Math.min(o.t, .15); } else fx.push({ k: 'txt', gold: e.g, s: '+' + e.g, x: e.x, y: e.y - 6, t: 0, d: 1.8, y2: 1 }); }
 const once = (k, s) => { if (tips[k]) return; tips[k] = 1; status = { s, t: clock + 3 }; };
 function drain() {
-  for (const e of G.ev) switch (e.e) {
+  for (const e of G.ev) { if (e.inc && e.inc.interest) intPaid = { t: clock, n: e.inc.interest }; } for (const e of G.ev) switch (e.e) {
     case 'shoot': audio.play('ARCHSHOT', .7); break; case 'strike': audio.play(SND[e.u] + 'ATTK', .7); break; case 'keepshot': audio.play('KEEPSHOT', .4); break;
     case 'hit': if (e.lost > 0) dmgText(e); audio.play(SND[e.m] + 'WNCE', .3); break;
     case 'die': audio.play(SND[e.m] + 'KILL', e.boss ? 1 : .7); if (e.g) goldText(e); if (e.boss) { shake = .5; shout('The boss has fallen!', `+${e.g} gold`); } break;
@@ -347,7 +347,6 @@ function drain() {
     case 'chain': fx.push({ k: 'bolt', pts: e.pts.map(p => [p[0], p[1]]), t: 0, d: e.spell ? .45 : .22, seed: Math.random() * 99, big: e.spell }); audio.play(e.spell ? 'CHAINLTE' : 'LIGHTBLT', e.spell ? .9 : .18); if (e.spell) flash = .12; break;
     case 'spell': spellFx(e); break;
     case 'win': status = null; record(); dropSave(); audio.music(audio.files[43] ? 43 : 29, true, 18); ui = null; aim = null; break; case 'lose': status = null; record(); dropSave(); audio.play('KILLFADE'); shake = .8; audio.music(19, true, 0); ui = null; aim = null; break;
-    case 'interest': intPaid = { t: clock, n: e.n }; break;
     case 'arrive': setTimeout(() => { runOrders(); drain(); }, 0); break;
   } G.ev.length = 0;
 }

@@ -29,7 +29,7 @@ function play(name,seed,diff,opt={}){const P=PLANS[name],G=S.newGame(seed,diff),
   if(P.rush&&!G.enemies.some(e=>!e.dead)&&!G.spawns.length&&!G.final){C({t:'callWave'});stat.early++;}
   if(G.hero.moving)continue;const h=G.hero,near=i=>S.nearSite(G,i);
   // castle work. A plan can save gold for an expensive building
-  const goal=P.save&&P.save.find(b=>!G.built[b]&&S.BUILDINGS[b].req.every(q=>G.built[q])),hold=P.hold&&G.built.market&&G.day<=P.hold[1]&&!G.enemies.some(e=>!e.dead&&e.act==='siege')?P.hold[0]:0,keep=(goal?S.BUILDINGS[goal].cost[0]:0)+hold,gold=()=>G.res[0]-keep;
+  const goal=P.save&&P.save.find(b=>!G.built[b]&&S.BUILDINGS[b].req.every(q=>G.built[q])),hold=P.hold&&G.built.market&&G.day<=P.hold[1]?P.hold[0]:0,keep=(goal?S.BUILDINGS[goal].cost[0]:0)+hold,gold=()=>G.res[0]-keep;
   const want=goal&&S.buildStatus(G,goal)==='ok'?goal:P.b.find(b=>S.buildStatus(G,b)==='ok'&&(!goal||gold()>=S.BUILDINGS[b].cost[0])),dws=['cathedral','joust','armory','smith','archery','hut'].filter(d=>G.built[d]&&(!P.u||P.u.includes(d)));if(P.save)dws.sort((a,b)=>(b==='archery')-(a==='archery')); // flyers: never without Archers
 
   const canBuy=dws.some(d=>G.avail[d]&&gold()>=S.UNITS[S.curUnit(G,d)].cost*Math.min(3,G.avail[d]))&&h.army.some(a=>!a);
