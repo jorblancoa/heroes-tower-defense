@@ -135,7 +135,7 @@ const BUILDINGS = {
   cathedral: { name: 'Cathedral', cost: [2200,10,0,6], req: ['smith','armory'], dwell: 'paladin', txt: 'The Cathedral provides Paladins.' },
   cathedral2:{ name: 'Upg. Cathedral', cost: [2000,5,0,6], req: ['cathedral'], upg: 'cathedral', txt: 'The Upg. Cathedral provides Crusaders.' },
   mage:      { name: 'Mage Guild', cost: [1000,5,5,0], req: [], txt: 'The Mage Guild lets you challenge the elementals. Defeat one and it joins you.' },
-  market:    { name: 'Marketplace', cost: [750,5,0,0], req: [], txt: 'The Marketplace pays 10% interest on your unspent gold when a new day starts, up to 1000.' },
+  market:    { name: 'Marketplace', cost: [750,5,0,0], req: [], txt: 'The Marketplace pays 10% interest on your unspent gold when a new day starts, up to 1000. You can also trade wood, ore and crystal here.' },
   farm:      { name: 'Farm', cost: [1000,0,0,0], req: ['hut'], txt: 'The Farm adds 8 Peasants to the weekly growth.' },
   statue:    { name: 'Statue', cost: [1250,0,5,0], req: [], txt: 'The Statue earns your castle 250 more gold each day.' },
   lturret:   { name: 'Left Turret', cost: [1500,0,5,0], req: [], txt: 'The Left Turret shoots at enemies near the castle.' },
@@ -217,6 +217,7 @@ const pay = (G, c) => c.forEach((v, i) => G.res[i] -= v);
 const atGate = G => Math.abs(G.hero.tx - GATE[0]) <= 1 && G.hero.ty >= GATE[1] && G.hero.ty <= GATE[1] + 1 && !G.hero.moving;
 const nearSite = (G, i) => !G.hero.moving && Math.max(Math.abs(G.hero.tx - SITES[i][0]), Math.abs(G.hero.ty - SITES[i][1])) <= 1;
 // Interest from the Marketplace, once, when a new day starts (by the clock or by calling the wave). Like TFT: one clear moment to save for.
+const TRADE_BUY = 250, TRADE_SELL = 50; // gold for one wood, ore or crystal at the Marketplace
 const INTEREST = .1, INTEREST_MAX = 1000;
 const interest = G => G.built.market ? Math.min(INTEREST_MAX, Math.floor(G.res[0] * INTEREST)) : 0;
 function income(G) { let tax = 0; for (const s of [...G.sites.map(q => q.s), ...G.hero.army]) if (s && UNITS[s.u].tax) tax += UNITS[s.u].tax * s.n; return { castle: 1000 + (G.built.statue ? 250 : 0), tax, estates: skillV(G, 'estates'), interest: interest(G) }; }
@@ -314,7 +315,7 @@ const waveId = (G, d) => G.waves[(d - 1) % G.waves.length];
 const WAVE = 1.1;
 const toughOf = F => F.p || +(WAVE / F.n * Math.pow(F.spd, -.6) * (F.fly ? .55 : 1) * (F.regen ? 1 - F.regen * 7 : 1) * (F.heal ? .7 : 1) * (F.shield ? .8 : 1) * (F.raise ? .65 : 1)).toFixed(2);
 const HP0 = 11.5, HPG = 1.2545;
-const midHp = d => 1 + .3 * Math.max(0, 1 - Math.abs(d - 12) / 5); // days 8 to 16 are tougher, 30% at day 12, so gold kept for interest is a risk
+const midHp = d => Math.pow(.97, Math.max(0, d - 12)) * (1 + .3 * Math.max(0, 1 - Math.abs(d - 12) / 5)); // days 8 to 16 are tougher, 30% at day 12, so gold kept for interest is a risk. After that health grows a little slower, like the gold from kills
 const baseCount = d => 6 + d * 1.6, basePool = (G, d) => baseCount(d) * HP0 * Math.pow(HPG, d - 1) * midHp(d) * DIFFS[G.diff].hp;
 function waveFor(G, d) {
   const id = waveId(G, d), F = FOES[id], D = DIFFS[G.diff], pool = basePool(G, d) * toughOf(F), count = Math.max(1, Math.round(baseCount(d) * F.c));
@@ -323,7 +324,7 @@ function waveFor(G, d) {
 function spawnLoot(G) {
   const n = 2 + (G.day === 1 ? 1 : 0); for (let i = 0; i < n && G.loot.length < 6; i++) {
     let x, y, tries = 0; do { x = Math.floor(rnd(G) * MW); y = Math.floor(rnd(G) * (MH - 4)) + 1; tries++; } while (tries < 200 && (!passable(x, y) || ROAD_TILES.has(x+','+y) || SITES.some(s => Math.abs(s[0]-x) <= 1 && (s[1] === y || s[1] === y + 1 || s[1] === y - 1)) || !passable(x, y + 1) || G.loot.some(l => l.x === x && l.y === y) || (x === G.hero.tx && y === G.hero.ty) || !findPath([4,6], (a, b) => a === x && b === y)));
-    const z = rnd(G), k = G.day === 1 ? i : z < .36 ? 0 : z < .56 ? 1 : z < .76 ? 2 : 3;
+    const z = rnd(G), k = G.day === 1 ? i : z < .36 ? 0 : z < .67 ? 1 : z < .88 ? 2 : 3; // more wood than crystal: buildings need 75 wood and only 12 crystal
     G.loot.push({ x, y, k, n: k === 0 ? 200 + Math.floor(rnd(G) * 5) * 50 + G.day * 10 : k === 3 ? 4 + Math.floor(rnd(G) * 4) : 6 + Math.floor(rnd(G) * 4) });
   }
 }
@@ -361,6 +362,11 @@ const COMMANDS = {
     if (s === 'built') return no('Already built.'); if (s === 'req') return no('Requires: ' + BUILDINGS[c.k].req.filter(r => !G.built[r]).map(r => BUILDINGS[r].name).join(', ')); if (s === 'today') return no('Only one building can be built each day.'); if (s === 'money') return no('You cannot afford this.');
     const b = BUILDINGS[c.k]; pay(G, b.cost); G.built[c.k] = true; G.builtToday = true;
     if (b.dwell) G.avail[c.k] = growth(G, c.k); if (c.k === 'fort') { G.hpMax += 60; G.hp += 60; } G.ev.push({ e: 'built', k: c.k }); return yes();
+  },
+  trade(G, c) { // c.k: 1 wood, 2 ore, 3 crystal. c.n above 0 buys, below 0 sells
+    if (!atGate(G)) return no('The hero must be at the castle.'); if (!G.built.market) return no('Build the Marketplace first.'); if (![1, 2, 3].includes(c.k) || !Number.isInteger(c.n) || !c.n) return no('Nothing to trade.');
+    if (c.n > 0 ? G.res[0] < c.n * TRADE_BUY : G.res[c.k] < -c.n) return no(c.n > 0 ? 'Not enough gold.' : 'You do not have that many.');
+    G.res[c.k] += c.n; G.res[0] -= c.n > 0 ? c.n * TRADE_BUY : c.n * TRADE_SELL; G.ev.push({ e: 'trade' }); return yes();
   },
   recruit(G, c) {
     if (!atGate(G)) return no('The hero must be at the castle.'); if (!G.built[c.dw]) return no('Not built yet.');
@@ -429,7 +435,7 @@ function checkLevel(G) {
 function addFoe(G, w, d, pool) {
   const p = roadAt(d || 0), F = FOES[w.m] || {}; G.enemies.push({ id: G.nextId++, m: w.m, el: w.el || null, boss: !!w.boss, trial: w.trial || null, immune: !!F.immune || !!w.immune, d: d || 0, x: p[0], y: p[1], face: -1, n: w.count, n0: w.count, hp: w.hp, pool: pool || w.count * w.hp, max: w.count * w.hp, def: w.def, spd: w.spd * (.95 + rnd(G) * .1), slow: 0, slowT: 0, stunT: 0, stunR: 0, vuln: 0, vulnT: 0, dot: 0, dotT: 0, cd: .6, hitT: 0, act: 'walk', at: rnd(G) * 3, fly: !!F.fly, regen: F.regen || 0, noslow: !!F.noslow, curse: !!F.curse, raise: !!F.raise, heal: F.heal || 0, shield: F.shield || 0, armor: !!F.armor });
 }
-const killGold = (G, boss) => Math.round(40 * Math.pow(1.12, G.day - 1) * (boss ? 8 : 1)); // for a whole stack
+const killGold = (G, boss) => Math.round(40 * Math.pow(1.12, Math.min(G.day, 10) - 1) * Math.pow(1.08, Math.max(0, G.day - 10)) * (boss ? 8 : 1)); // for a whole stack
 function hurt(G, e, dmg, quiet) { // returns true if it died
   if (e.dead) return true; if (e.vulnT > 0) dmg *= 1 + e.vuln; if (G.shields && G.enemies.some(q => q.shield && q !== e && !q.dead && Math.hypot(q.x - e.x, q.y - e.y) < 95)) dmg *= .7; dmg = Math.min(dmg, e.pool); e.pool -= dmg; if (G.src) { G.src.done = (G.src.done || 0) + dmg / basePool(G, G.day); } G.hero.xp += dmg / basePool(G, G.day) * (e.trial ? 5 : 9); const n = Math.ceil(e.pool / e.hp - 1e-6), lost = e.n - n; e.n = n; e.sinceHit = 0;
   if (!quiet) { e.hitT = .25; G.ev.push({ e: 'hit', m: e.m, x: e.x, y: e.y, lost, id: e.id }); }
@@ -573,7 +579,7 @@ function newDay(G) {
   if (!nw) for (const k in BUILDINGS) if (BUILDINGS[k].dwell && G.built[k]) { G.grow[k] = (G.grow[k] || 0) + growth(G, k) / 5; const a = Math.floor(G.grow[k]); G.grow[k] -= a; G.avail[k] = (G.avail[k] || 0) + a; }
   spawnLoot(G); G.ev.push({ e: nw ? 'week' : 'day', inc });
 }
-if (typeof module !== 'undefined') module.exports = { newGame, command, step, buildStatus, UNITS, BUILDINGS, SITES, SKILLS, ROAD_TILES, ROAD_PTS, passable, findPath, waveFor, syncGuards, curUnit, kindsOf, capOf, reachOf, hitsAir, SPOTS, growth, upgradeCost, atGate, nearSite, roadAt, ROAD_LEN, LAST_DAY, DIFFS, TRAIN, ELEMENTS, EL, POWERS, SPELLS, spellLvl, mpMax, INFUSE_COST, elFactor, FOES, SCHEDULE, toughOf, HEROES, trialOdds, launch, newDay, interest };
+if (typeof module !== 'undefined') module.exports = { newGame, command, step, buildStatus, UNITS, BUILDINGS, SITES, SKILLS, ROAD_TILES, ROAD_PTS, passable, findPath, waveFor, syncGuards, curUnit, kindsOf, capOf, reachOf, hitsAir, SPOTS, growth, upgradeCost, atGate, nearSite, roadAt, ROAD_LEN, LAST_DAY, DIFFS, TRAIN, ELEMENTS, EL, POWERS, SPELLS, spellLvl, mpMax, INFUSE_COST, elFactor, FOES, SCHEDULE, toughOf, HEROES, trialOdds, launch, newDay, interest, TRADE_BUY, TRADE_SELL };
 
 // Which ROAD.ICN pieces make up this map's road: [tile x, tile y, sprite]
 const ROAD_SPR = [[23,3,2],[23,4,1],[22,3,28],[22,4,27],[21,3,2],[21,4,1],[20,3,28],[20,4,27],[19,3,2],[19,4,1],[18,3,28],[18,4,27],[17,3,2],[17,4,1],[16,3,28],[16,4,27],[15,3,2],[15,4,1],[14,3,28],[14,4,27],[13,3,2],[13,4,1],[12,4,18],[12,3,22],[12,5,15],[11,5,18],[11,4,22],[11,6,15],[10,6,20],[10,5,22],[10,7,8],[11,7,17],[11,6,23],[11,8,8],[12,8,17],[12,7,23],[12,9,8],[13,8,28],[13,9,27],[14,8,2],[14,9,1],[15,8,28],[15,9,27],[16,8,2],[16,9,1],[17,8,28],[17,9,27],[18,8,2],[18,9,1],[19,8,28],[19,9,27],[20,9,29],[20,8,25],[20,10,8],[21,10,12],[21,9,25],[21,11,0],[21,12,16],[21,13,15],[20,13,30],[20,12,24],[20,14,15],[19,14,30],[19,13,24],[19,15,15],[18,14,2],[18,15,1],[17,14,28],[17,15,27],[16,14,2],[16,15,1],[15,14,28],[15,15,27],[14,14,2],[14,15,1],[13,14,28],[13,15,27],[12,14,2],[12,15,1],[11,14,28],[11,15,27],[10,14,2],[10,15,1],[9,14,28],[9,15,27],[8,14,2],[8,15,1],[7,14,29],[7,13,25],[7,15,8],[6,13,29],[6,12,25],[6,14,8],[5,12,29],[5,11,25],[5,13,8],[4,11,7],[4,12,8],[4,10,0],[4,9,26],[4,8,0],[4,7,26],[4,6,0]];
@@ -775,7 +781,7 @@ const X0 = 80, Y0 = 56, DW = ['hut','archery','smith','armory','joust','cathedra
 function drawTown() {
   raw('TOWNBKG0', 0, X0, Y0); const fadeK = ui.fade && clock - ui.fade.t < 1.6 ? ui.fade.k : null;
   for (const [k, n] of ORDER) { if (k !== 'castle' && !G.built[k]) continue; const u = upgOf(k); if (u && G.built[u] && u !== fadeK) continue; g.globalAlpha = k === fadeK ? Math.min(1, (clock - ui.fade.t) / 1.5) : 1; spr(n, k === 'mage' ? Math.min(4, Math.floor(ELEMENTS.reduce((a, e) => a + G.el[e], 0) / 2)) : 0, X0, Y0); const m = A.icn(n).length; if (m > 1 && k !== 'mage') spr(n, 1 + Math.floor(clock * 7) % (m - 1), X0, Y0); g.globalAlpha = 1;
-    const dw = BUILDINGS[k] && (BUILDINGS[k].upg || k); if (DW.includes(dw)) { const s = A.icn(n)[0]; hit(X0 + s.x, Y0 + s.y, s.w, s.h, () => openRecruit(dw), `${BUILDINGS[k].name}: recruit ${kindsOf(G, dw).map(q => UNITS[q].pl).join(' or ')}`, { icn: n }); } }
+    const dw = BUILDINGS[k] && (BUILDINGS[k].upg || k); if (DW.includes(dw)) { const s = A.icn(n)[0]; hit(X0 + s.x, Y0 + s.y, s.w, s.h, () => openRecruit(dw), `${BUILDINGS[k].name}: recruit ${kindsOf(G, dw).map(q => UNITS[q].pl).join(' or ')}`, { icn: n }); } if (k === 'market') { const s = A.icn(n)[0]; hit(X0 + s.x, Y0 + s.y, s.w, s.h, () => { ui.trade = true; }, 'Marketplace: buy or sell wood, ore and crystal', { icn: n }); } }
 }
 function drawCastle() {
   g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(MX, MY, MW * TILE, MH * TILE); g.fillStyle = '#000'; g.fillRect(X0 - 2, Y0 - 2, 644, 484);
@@ -785,12 +791,13 @@ function drawCastle() {
   const aY = Y0 + 380; g.fillStyle = '#c8a040'; g.fillRect(X0 + 8, aY, 82, 92); g.drawImage(A.sprite(port(), 0).c, 10, 0, 80, 90, X0 + 9, aY + 1, 80, 90);
   for (let j = 0; j < 5; j++) { const x = X0 + 94 + j * 86, s = G.hero.army[j]; g.fillStyle = '#c8a040'; g.fillRect(x, aY, 82, 92); g.fillStyle = '#5a3a1c'; g.fillRect(x + 1, aY + 1, 80, 90); if (s) { g.drawImage(A.sprite('STRIP', 4).c, 0, 0, 80, 78, x + 1, aY + 1, 80, 78); const q = A.sprite(monPic(s.u), 0), sc = Math.min(1, 74 / q.h); g.drawImage(q.c, x + 41 - q.w * sc / 2, aY + 78 - q.h * sc, q.w * sc, q.h * sc); text(s.n, x + 41, aY + 81, { c: 1, small: 1 }); const c = upgradeCost(G, s); hit(x, aY, 82, 92, c === null ? null : () => ask(`Upgrade ${s.n} ${UNITS[s.u].pl} to ${UNITS[UNITS[s.u].up].pl} for ${c} gold?`, () => act({ t: 'upgrade', slot: j })), `${s.n} ${UNITS[s.u].pl}. ${c === null ? UNITS[s.u].role : 'Click to upgrade for ' + c + ' gold'}`); } }
   const rx = X0 + 530; for (let r = 0; r < 4; r++) { const X = rx + 27 + (r % 2) * 52, Y = Y0 + 284 + (r >> 1) * 48, s = A.sprite('RESOURCE', RES[r]); g.drawImage(s.c, X - s.w / 2, Y + 30 - s.h); text(G.res[r], X, Y + 32, { c: 1, small: 1 }); }
+  if (G.built.market) { text('Trade', rx + 53, Y0 + 274, { c: 1, small: 1, y: 1 }); hit(rx, Y0 + 274, 104, 98, () => { ui.trade = true; }, 'Buy or sell wood, ore and crystal at the Marketplace (T)'); }
   button('Buy all', rx + 3, Y0 + 378, () => act({ t: 'recruitAll' }), `Recruit everything you can afford, best creatures first (R). All of them cost ${DW.reduce((a, k) => a + (G.built[k] ? (G.avail[k] || 0) * UNITS[curUnit(G, k)].cost : 0), 0)} gold`, !DW.some(k => G.built[k] && G.avail[k])); button('Build', rx + 3, Y0 + 410, () => { ui.build = true; }, G.builtToday ? 'You have already built today' : 'Construct a building'); button('Exit', rx + 3, Y0 + 442, closeUi, 'Back to the map (Esc)');
 }
 function drawBuild() {
   g.drawImage(A.sprite('STONEBAK', 0).c, X0, Y0); raw('CASLBAR', 0, X0, Y0); text(G.builtToday ? 'You have already built today' : 'Choose a building', X0 + 320, Y0 + 2, { c: 1 });
   CELLS.forEach((k0, j) => { const u = upgOf(k0), k = G.built[k0] && u ? u : k0, row = Math.floor(j / 4), x = X0 + 22 + (j % 4) * 150 + (row === 3 ? 0 : 0), y = Y0 + 32 + row * 84, s = buildStatus(G, k); g.fillStyle = '#c8a040'; g.fillRect(x, y, 137, 59); raw('CSTLKNGT', ICON[k], x + 1, y + 1); raw('CASLXTRA', s === 'ok' || s === 'built' ? 1 : 2, x, y + 58); if (s === 'built') raw('BUILDING', 0, x, y + 58);
-    const m = { built: 11, req: 12, today: 12, money: 13 }[s]; if (m) { const q = A.sprite('TOWNWIND', m); if (q.c) g.drawImage(q.c, x + 132 - q.w, y + 55 - q.h); } text(BUILDINGS[k].name, x + 68, y + 61, { c: 1, small: 1 }); hit(x, y, 137, 72, () => { if (s === 'built') return; ui.ask = { build: k }; }, `${BUILDINGS[k].name}: ` + { built: 'already built', ok: costStr(BUILDINGS[k].cost), today: 'you have already built today', money: 'not enough resources, ' + costStr(BUILDINGS[k].cost), req: 'requires ' + BUILDINGS[k].req.filter(r => !G.built[r]).map(r => BUILDINGS[r].name).join(', ') }[s]); });
+    const m = { built: 11, req: 12, today: 12, money: 13 }[s]; if (m) { const q = A.sprite('TOWNWIND', m); if (q.c) g.drawImage(q.c, x + 132 - q.w, y + 55 - q.h); } text(BUILDINGS[k].name, x + 68, y + 61, { c: 1, small: 1 }); hit(x, y, 137, 72, () => { if (s === 'built') { if (k === 'market') ui.trade = true; return; } ui.ask = { build: k }; }, `${BUILDINGS[k].name}: ` + { built: k === 'market' ? 'click to trade' : 'already built', ok: costStr(BUILDINGS[k].cost), today: 'you have already built today', money: 'not enough resources, ' + costStr(BUILDINGS[k].cost), req: 'requires ' + BUILDINGS[k].req.filter(r => !G.built[r]).map(r => BUILDINGS[r].name).join(', ') }[s]); });
   for (let r = 0; r < 4; r++) { const X = X0 + 60 + r * 90, s = A.sprite('RESOURCE', RES[r]); g.drawImage(s.c, X - s.w / 2, Y0 + 446 - s.h); text(G.res[r], X, Y0 + 452, { c: 1, small: 1 }); } button('Back', X0 + 524, Y0 + 436, () => { ui.build = false; }, 'Back to the castle');
 }
 const costStr = c => c.map((v, i) => v ? v + ' ' + RESN[i].toLowerCase() : 0).filter(Boolean).join(', ');
@@ -799,9 +806,15 @@ function drawAsk() {
   if (q.build) { const b = BUILDINGS[q.build], s = buildStatus(G, q.build), y = 130, need = b.req.filter(r => !G.built[r]).map(r => BUILDINGS[r].name); panel(x, y, w, 330); g.fillStyle = '#c8a040'; g.fillRect(400 - 69, y + 32, 137, 59); raw('CSTLKNGT', ICON[q.build], 400 - 68, y + 33); text(b.name, 400, y + 98, { c: 1, y: 1 }); let yy = y + 122; for (const l of wrap(b.txt, 290)) { text(l, 400, yy, { c: 1 }); yy += 17; }
     if (s !== 'ok') { yy += 4; for (const l of wrap(s === 'req' ? 'Requires: ' + need.join(', ') : s === 'today' ? 'Only one building each day' : 'You cannot afford this yet', 290)) { text(l, 400, yy, { c: 1, y: 1 }); yy += 17; } }
     const list = b.cost.map((v, i) => [v, i]).filter(v => v[0]); list.forEach(([v, r], i) => { const X = 400 + (i - (list.length - 1) / 2) * 80, p = A.sprite('RESOURCE', RES[r]); g.drawImage(p.c, X - p.w / 2, y + 262 - p.h); text(v, X, y + 265, { c: 1, small: 1, y: G.res[r] < v }); });
-    button('Okay', x + 44, y + 285, () => { const k = q.build; ui.ask = null; const done = act({ t: 'build', k }); if (!ui) return; if (done) { ui.build = false; ui.fade = { k, t: clock }; } }, '', s !== 'ok'); button('Cancel', x + w - 140, y + 285, () => { ui.ask = null; }); return; }
+    button('Okay', x + 44, y + 285, () => { const k = q.build; ui.ask = null; const done = act({ t: 'build', k }); if (!ui) return; if (done) { ui.build = false; ui.fade = { k, t: clock }; } }, '', s !== 'ok'); if (G.built.market && b.cost.some((v, i) => i && G.res[i] < v)) button('Trade', 352, y + 285, () => { ui.ask = null; ui.trade = true; }, 'Buy what is missing at the Marketplace'); button('Cancel', x + w - 140, y + 285, () => { ui.ask = null; }); return; }
   const lines = wrap(q.s, 290), hgt = 110 + lines.length * 17 + (q.pic ? 40 : 0), y = 300 - hgt / 2; panel(x, y, w, hgt); let yy = y + 34; for (const l of lines) { text(l, 400, yy, { c: 1 }); yy += 17; }
   if (q.fn) { button('Yes', x + 44, y + hgt - 52, () => { ui.ask = null; if (ui.k === 'msg') ui = null; q.fn(); }); button('No', x + w - 140, y + hgt - 52, () => { ui.ask = null; if (ui && ui.k === 'msg') ui = null; }); } else button('Okay', 352, y + hgt - 52, () => { ui.ask = null; if (ui.k === 'msg') { ui = null; if (q.then) q.then(); } });
+}
+function drawTrade() { // the Marketplace: buy what a building needs, sell what is left over
+  hits = []; const w = 440, h = 306, x = 400 - w / 2, y = 140; panel(x, y, w, h); text('Marketplace', 400, y + 28, { c: 1, y: 1 }); text(`You have ${G.res[0]} gold`, 400, y + 48, { c: 1 });
+  [1, 2, 3].forEach((r, i) => { const Y = y + 76 + i * 50, s = A.sprite('RESOURCE', RES[r]), name = RESN[r].toLowerCase(), sell = Math.min(5, G.res[r]); g.drawImage(s.c, x + 62 - s.w / 2, Y + 26 - s.h); text(`${G.res[r]} ${name}`, x + 62, Y + 28, { c: 1, small: 1 });
+    [1, 5].forEach((n, j) => button(`Buy ${n}`, x + 108 + j * 100, Y + 4, () => act({ t: 'trade', k: r, n }), `Buy ${n} ${name} for ${n * TRADE_BUY} gold`, G.res[0] < n * TRADE_BUY)); button(`Sell ${sell || 5}`, x + 308, Y + 4, () => act({ t: 'trade', k: r, n: -sell }), `Sell ${sell} ${name} for ${sell * TRADE_SELL} gold`, !sell); });
+  text(`Buy for ${TRADE_BUY} gold each, sell for ${TRADE_SELL}`, 400, y + 230, { c: 1, small: 1, y: 1 }); button('Okay', 352, y + 254, () => { ui.trade = false; });
 }
 function openRecruit(dw) { ui.rec = { dw, n: 0 }; const u = UNITS[curUnit(G, dw)]; ui.rec.n = Math.min(G.avail[dw] || 0, Math.floor(G.res[0] / u.cost)); }
 function drawRecruit() { // the original recruit window
@@ -862,7 +875,7 @@ function record() { try { const b = JSON.parse(localStorage.getItem('h2td-best')
 const say = (s, fn, then) => { status = null; ui = { k: 'msg', ask: { s, fn, then } }; }, ask = (s, fn) => { ui.ask = { s, fn }; };
 // Windows open at once. If the hero is not there yet, orders wait and run when he arrives.
 let orders = [];
-const orderPlace = c => c.t === 'visit' ? c.p : ['build', 'recruit', 'recruitAll'].includes(c.t) || (c.t === 'upgrade' && c.slot !== undefined) ? 'castle' : ['place', 'take', 'train', 'infuse', 'clear', 'upgrade'].includes(c.t) ? c.site : null;
+const orderPlace = c => c.t === 'visit' ? c.p : ['build', 'recruit', 'recruitAll', 'trade'].includes(c.t) || (c.t === 'upgrade' && c.slot !== undefined) ? 'castle' : ['place', 'take', 'train', 'infuse', 'clear', 'upgrade'].includes(c.t) ? c.site : null;
 const isThere = p => p === 'castle' ? atGate(G) : nearSite(G, p);
 const rideTo = p => { command(G, p === 'castle' ? { t: 'ride', gate: true, then: 'castle' } : { t: 'ride', site: p, then: { site: p } }); };
 function goTo(p) { // with orders still waiting elsewhere, the hero finishes those first
@@ -920,7 +933,7 @@ function drain() {
     case 'siege': audio.play(SND[e.m] + 'ATTK', .9); shake = Math.max(shake, .15); once('leak', 'Enemies are at the gate! Posts near the castle can still stop them.'); break;
     case 'morale': audio.play('GOODMRLE', .5); fx.push({ k: 'mor', x: e.x, y: e.y, t: 0, d: .85 }); break; case 'luck': audio.play('GOODLUCK', .4); fx.push({ k: 'luck', x: e.x, y: e.y, t: 0, d: .8 }); break;
     case 'loot': audio.play('PICKUP0' + (1 + (Math.random() * 7 | 0))); fx.push({ k: 'txt', s: `+${e.n} ${RESN[e.k].toLowerCase()}`, x: px(e.x), y: py(e.y), t: 0, d: 1.6, y2: 1 }); break;
-    case 'trained': audio.play('GOODMRLE', .7); break; case 'built': case 'upgraded': audio.play('BUILDTWN'); if (e.k === 'mage') once('mage', 'The Mage Guild is ready. Press M to challenge your first elemental.'); break; case 'recruit': audio.play(SND[e.u] + 'MOVE'); break; case 'place': audio.play(SND[e.u] + 'ATTK', .7); break;
+    case 'trained': audio.play('GOODMRLE', .7); break; case 'trade': audio.play('PICKUP02', .5); break; case 'built': case 'upgraded': audio.play('BUILDTWN'); if (e.k === 'mage') once('mage', 'The Mage Guild is ready. Press M to challenge your first elemental.'); break; case 'recruit': audio.play(SND[e.u] + 'MOVE'); break; case 'place': audio.play(SND[e.u] + 'ATTK', .7); break;
     case 'full': status = { s: `The post is full. ${e.left} ${UNITS[e.u].pl} stay with the hero. Training a post makes room.`, t: clock }; break;
     case 'level': audio.play('NWHEROLV'); break;
     case 'wave': audio.play('PREBATTL'); tune(); shout(`${e.w.pl} attack!`, [FOES[e.w.m].fly ? (G.sites.some(q => q.s && UNITS[q.s.u].range) ? 'Only ranged can hit them' : 'You have no Archers posted to hit them!') : '',e.w.el ? EL[e.w.el].name + (e.w.el2 ? ' and ' + EL[e.w.el2].name : ' element') : '', e.w.trait || ''].filter(Boolean).join('.  ')); break;
@@ -971,7 +984,7 @@ function tick(dt) {
 function draw() {
   hits = []; g.setTransform(SCALE, 0, 0, SCALE, 0, 0); g.imageSmoothingEnabled = false; drawPanel(); g.save(); if (shake > 0 && !ui) { g.beginPath(); g.rect(MX, MY, MW * TILE, MH * TILE); g.clip(); g.translate(Math.round(Math.sin(clock * 90) * Math.min(4, shake * 8)), Math.round(Math.cos(clock * 71) * Math.min(3, shake * 6))); } drawMap(); g.restore(); if (flash > 0) { g.fillStyle = `rgba(255,250,220,${Math.min(.55, flash)})`; g.fillRect(MX, MY, MW * TILE, MH * TILE); } if (!G.over) { drawOverlay(); if (!ui && !aim) drawLevel(); }
   if (status && clock - status.t < 3.5 && !ui) { const w = textW(status.s, true) + 24; g.fillStyle = '#c8a040'; g.fillRect(399 - w / 2, 487, w + 2, 22); g.fillStyle = '#2a1608'; g.fillRect(400 - w / 2, 488, w, 20); text(status.s, 400, 493, { c: 1, small: 1 }); }
-  if (G.over) drawEnd(); else if (ui) { if (ui.k !== 'msg') hits = []; if (ui.k === 'castle') { drawCastle(); if (ui.rec) drawRecruit(); } else if (ui.k === 'site') drawSite(); else if (ui.k === 'mage') drawMage(); else if (ui.k === 'menu') drawMenu(); else if (ui.k === 'diff') drawDiff(); if (ui && ui.ask) drawAsk(); if (ui && status && clock - status.t < 2.5) { const w = textW(status.s) + 60; g.fillStyle = '#c8a040'; g.fillRect(399 - w / 2, 557, w + 2, 26); g.fillStyle = '#2a1608'; g.fillRect(400 - w / 2, 558, w, 24); text(status.s, 400, 562, { c: 1 }); } }
+  if (G.over) drawEnd(); else if (ui) { if (ui.k !== 'msg') hits = []; if (ui.k === 'castle') { drawCastle(); if (ui.rec) drawRecruit(); else if (ui.trade) drawTrade(); } else if (ui.k === 'site') drawSite(); else if (ui.k === 'mage') drawMage(); else if (ui.k === 'menu') drawMenu(); else if (ui.k === 'diff') drawDiff(); if (ui && ui.ask) drawAsk(); if (ui && status && clock - status.t < 2.5) { const w = textW(status.s) + 60; g.fillStyle = '#c8a040'; g.fillRect(399 - w / 2, 557, w + 2, 26); g.fillStyle = '#2a1608'; g.fillRect(400 - w / 2, 558, w, 24); text(status.s, 400, 562, { c: 1 }); } }
   if (paused && ui && ['castle', 'site', 'mage'].includes(ui.k) && !G.over) { g.fillStyle = '#c8a040'; g.fillRect(249, 529, 302, 24); g.fillStyle = '#2a1608'; g.fillRect(250, 530, 300, 22); text('PAUSED: click here or press Space', 400, 533, { c: 1, y: 1 }); if (!ui.ask) hit(249, 529, 302, 24, resume); }
   // tooltip
   const t = [...hits].reverse().find(q => mouse.x >= q.x && mouse.y >= q.y && mouse.x < q.x + q.w && mouse.y < q.y + q.h && (!q.icn || opaque(q))); let tip = t && t.tip, onMap = !ui && !G.over && !t && !aim && mouse.x >= MX && mouse.x < MX + MW * TILE && mouse.y >= MY && mouse.y < MY + MH * TILE; hover = onMap ? mapAt(mouse.x - MX, mouse.y - MY) : null;
@@ -1005,7 +1018,7 @@ function boot(agg, files) {
     else if (k === ' ') { e.preventDefault(); if (!ui || ['castle', 'site', 'mage'].includes(ui.k)) paused = !paused; }
     else if (!ui) { if (num) pickSpell(Object.keys(SPELLS)[num - 1]); else if (k === 'e') callWave(); else if (k === 'c') goCastle(); else if (k === 'm') openMage(); else if (k === 's') speed = speed % 3 + 1; else if (k === 'l' && G.hero.pending) lvHide = lvHide === G.hero.pending.lvl ? 0 : G.hero.pending.lvl; }
     else if (ui.k === 'site' && !ui.ask) { const i = ui.i; if (num && G.hero.army[num - 1]) { const a = G.hero.army[num - 1], s = G.sites[i].s, go = () => act({ t: 'place', site: i, slot: num - 1 }); if (s && s.u !== a.u) ask(`Swap ${s.n} ${UNITS[s.u].pl} for ${a.n} ${UNITS[a.u].pl}?`, go); else go(); } else if (k === 't') act({ t: 'train', site: i }); else if (k === 'u') act({ t: 'upgrade', site: i }); else if (k === 'p') act({ t: 'take', site: i }); }
-    else if (ui.k === 'castle' && !ui.ask && !ui.rec) { if (k === 'r') act({ t: 'recruitAll' }); else if (k === 'b') ui.build = !ui.build; }
+    else if (ui.k === 'castle' && !ui.ask && !ui.rec) { if (k === 't') { if (G.built.market) ui.trade = !ui.trade; } else if (ui.trade) ; else if (k === 'r') act({ t: 'recruitAll' }); else if (k === 'b') ui.build = !ui.build; }
     else if (ui.k === 'mage' && k === 'm') closeUi();
   });
   addEventListener('beforeunload', saveGame); document.addEventListener('visibilitychange', () => { if (document.hidden) { saveGame(); if (G && !G.over && !ui) paused = true; } });
@@ -1014,7 +1027,7 @@ function boot(agg, files) {
   let best = 0, bd = 1e9; for (let i = 10; i < 214; i++) { const c = A.pal[i], d = Math.hypot((c & 255) - 62, (c >> 8 & 255) - 30, (c >> 16 & 255) - 8); if (d < bd) { bd = d; best = i; } } for (let i = 10; i <= 36; i++) DRK.remap[i] = best;
   bake(); start(); requestAnimationFrame(frame);
 }
-function back() { if (ui.ask && ui.k !== 'msg') ui.ask = null; else if (ui.rec) ui.rec = null; else if (ui.build) ui.build = false; else if (ui.k === 'msg' && ui.ask.fn) ui = null; else closeUi(); }
+function back() { if (ui.ask && ui.k !== 'msg') ui.ask = null; else if (ui.rec) ui.rec = null; else if (ui.trade) ui.trade = false; else if (ui.build) ui.build = false; else if (ui.k === 'msg' && ui.ask.fn) ui = null; else closeUi(); }
 function fit() { const s = Math.min(innerWidth / W, innerHeight / H); cv.style.width = Math.floor(W * s) + 'px'; cv.style.height = Math.floor(H * s) + 'px'; }
 
 // ---- loading ----

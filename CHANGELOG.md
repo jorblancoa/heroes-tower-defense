@@ -6,6 +6,9 @@ Versions are MAJOR.MINOR.PATCH: a new kind of game, new features, fixes only.
 - The Marketplace pays 10% of your unspent gold when a new day starts, up to 1000. The side panel always shows how much you will get
 - Enemies are tougher from day 8 to 16, up to 30% more health on day 12, so saving gold for interest is a risk
 - Games saved in an older version cannot be continued
+- The Marketplace trades: buy wood, ore or crystal for 250 gold each, or sell them for 50
+- More wood and less crystal on the map
+- Gold from kills grows slower after day 10 (8% a day instead of 12%), and late enemies have less health to match
 - Each post shows a badge with its training level and the icons of its elements, also when it is empty. Point at a post to read its bonuses
 - Late enemies are tougher to match the extra gold, and Archers and Rangers hit harder
 - Gold from kills is shown larger, with a coin. The side panel shows how much you got from kills today, and the next wave says what each stack pays
