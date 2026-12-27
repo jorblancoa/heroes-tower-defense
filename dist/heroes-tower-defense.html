@@ -103,7 +103,7 @@ const FOOT = { bigA: [[0,0],[-1,0],[0,1],[1,1],[-1,-1],[0,-1],[1,0]], bigB: [[0,
 // Original HoMM2 values: attack, defense, damage, hp, cost, weekly growth. The rest is tower behaviour.
 const UNITS = {
   peasant:   { name: 'Peasant', pl: 'Peasants', cap: 30, a: 1, d: 1, lo: 1, hi: 1, hp: 1, cost: 20, grow: 12, dw: 'hut', reach: 62, spd: 80, cd: 1.1, mul: 1.4, tax: 2, role: 'Cheap. Each one pays 2 gold a day.' },
-  archer:    { name: 'Archer', pl: 'Archers', cap: 12, a: 5, d: 3, lo: 2, hi: 3, hp: 10, cost: 150, grow: 8, dw: 'archery', range: 175, cd: 2.4, mul: 3.1, ap: true, alt: 'ranger', role: 'Slow, heavy arrows, very long range. They go through armor.' },
+  archer:    { name: 'Archer', pl: 'Archers', cap: 12, a: 5, d: 3, lo: 2, hi: 3, hp: 10, cost: 150, grow: 8, dw: 'archery', range: 175, cd: 2.4, mul: 3.1, ap: true, air: 1.5, alt: 'ranger', role: 'Slow, heavy arrows, very long range. They go through armor. 50% more damage to flyers.' },
   ranger:    { name: 'Ranger', pl: 'Rangers', cap: 12, a: 5, d: 3, lo: 2, hi: 3, hp: 10, cost: 200, grow: 8, dw: 'archery', range: 135, cd: 1.4, shots: 2, mul: 1.05, air: 2, role: 'Quick double shots. Double damage to flyers, half to armor.' },
   pikeman:   { name: 'Pikeman', pl: 'Pikemen', cap: 10, a: 5, d: 9, lo: 3, hi: 4, hp: 15, cost: 200, grow: 5, dw: 'smith', reach: 80, spd: 95, cd: 1.2, mul: 1.73, pierce: 3, slow: .5, up: 'vpikeman', role: 'Hits up to 3 stacks and slows them.' },
   vpikeman:  { name: 'Veteran Pikeman', pl: 'Veteran Pikemen', cap: 10, a: 5, d: 9, lo: 3, hi: 4, hp: 20, cost: 250, grow: 5, dw: 'smith', reach: 86, spd: 115, cd: 1, mul: 1.73, pierce: 4, slow: .6, role: 'Hits up to 4 stacks and slows them.' },
@@ -281,7 +281,7 @@ const FOES = {
   griffin: { name: 'Griffin', pl: 'Griffins', n: 1, c: .5, spd: 1.1, gap: .9, fly: true, trait: 'Flies' },
   minotaur: { name: 'Minotaur King', pl: 'Minotaur Kings', n: .8, c: .5, spd: .95, gap: 1.1, armor: true, trait: 'Very tough. Rangers do half damage' },
   hydra: { name: 'Hydra', pl: 'Hydras', n: .7, c: .25, spd: .8, gap: 1.2, regen: .045, armor: true, trait: 'Tough, and regenerates quickly. Rangers do half damage' },
-  reddragon: { name: 'Red Dragon', pl: 'Red Dragons', n: .5, p: 1, c: .12, spd: 1.05, gap: 1.5, fly: true, trait: 'Flies. Few, but huge' },
+  reddragon: { name: 'Red Dragon', pl: 'Red Dragons', n: .5, p: .75, c: .12, spd: 1.05, gap: 1.5, fly: true, trait: 'Flies. Few, but huge' },
   blackdragon: { name: 'Black Dragon', pl: 'Black Dragons', boss: 2, c: .1, p: 1.95, spd: .85, fly: true, immune: true, escort: 'minotaur', trait: 'Two bosses. They fly, and your hero\'s spells do nothing' },
   sprite: { name: 'Sprite', pl: 'Sprites', n: 1.1, c: 1.2, spd: 1.1, gap: .9, fly: true, trait: 'Flies' },
   dwarf: { name: 'Dwarf', pl: 'Dwarves', n: .95, c: .9, spd: .85, gap: 1, noslow: true, armor: true, trait: 'Stubborn: cannot be slowed. Rangers do half damage' },

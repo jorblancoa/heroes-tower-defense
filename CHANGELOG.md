@@ -9,6 +9,7 @@ Versions are MAJOR.MINOR.PATCH: a new kind of game, new features, fixes only.
 - The Marketplace trades: buy wood, ore or crystal for 250 gold each, or sell them for 50
 - More wood and less crystal on the map
 - Gold from kills grows slower after day 10 (8% a day instead of 12%), and late enemies have less health to match
+- Archers do 50% more damage to flyers, and Red Dragons have 25% less health, so ranged stacks can beat them without elements
 - Each post shows a badge with its training level and the icons of its elements, also when it is empty. Point at a post to read its bonuses
 - Late enemies are tougher to match the extra gold, and Archers and Rangers hit harder
 - Gold from kills is shown larger, with a coin. The side panel shows how much you got from kills today, and the next wave says what each stack pays

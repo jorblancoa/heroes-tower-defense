@@ -8,7 +8,7 @@ Generated from `src/sim.js` by `node test/gen_numbers.js`. Do not edit by hand.
 | id | attack | defense | damage | gold | weekly growth | dwelling | reach | most per post | speed | cd | special |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | peasant | 1 | 1 | 1-1 | 20 | 12 | hut | 62 | 30 | 80 | 1.1 | mul 1.4, tax 2 |
-| archer | 5 | 3 | 2-3 | 150 | 8 | archery | 175 (arrows) | 12 |  | 2.4 | mul 3.1, ap true |
+| archer | 5 | 3 | 2-3 | 150 | 8 | archery | 175 (arrows) | 12 |  | 2.4 | mul 3.1, ap true, air 1.5 |
 | ranger | 5 | 3 | 2-3 | 200 | 8 | archery | 135 (arrows) | 12 |  | 1.4 | mul 1.05, air 2, shots 2 |
 | pikeman | 5 | 9 | 3-4 | 200 | 5 | smith | 80 | 10 | 95 | 1.2 | mul 1.73, pierce 3, slow 0.5 |
 | vpikeman | 5 | 9 | 3-4 | 250 | 5 | smith | 86 | 10 | 115 | 1 | mul 1.73, pierce 4, slow 0.6 |
@@ -121,7 +121,7 @@ Values at Basic, Advanced, Expert.
 | griffin | 1 | 0.5 | 0.57 | 1.1 |  | Flies |
 | minotaur | 0.8 | 0.5 | 1.42 | 0.95 |  | Very tough. Rangers do half damage |
 | hydra | 0.7 | 0.25 | 1.23 | 0.8 |  | Tough, and regenerates quickly. Rangers do half damage |
-| reddragon | 0.5 | 0.12 | 1 | 1.05 |  | Flies. Few, but huge |
+| reddragon | 0.5 | 0.12 | 0.75 | 1.05 |  | Flies. Few, but huge |
 | blackdragon |  | 0.1 | 1.95 | 0.85 | 2 | Two bosses. They fly, and your hero's spells do nothing |
 | sprite | 1.1 | 1.2 | 0.52 | 1.1 |  | Flies |
 | dwarf | 0.95 | 0.9 | 1.28 | 0.85 |  | Stubborn: cannot be slowed. Rangers do half damage |
