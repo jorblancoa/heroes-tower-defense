@@ -19,7 +19,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}code{color:#ff
 <script>
 /*SCRIPT*/
 // ---- loading ----
-const $ = id => document.getElementById(id), TRACKS = [2, 3, 4, 8, 18, 19, 20, 29, 43];
+const $ = id => document.getElementById(id), TRACKS = [2, 3, 4, 7, 8, 18, 19, 20, 29, 43];
 // Browser storage: own (the player's HEROES2.AGG), demo (the one from the demo), music. Versions before 3.3.0 kept it all in data, with the wrong tunes.
 const db = () => new Promise((ok, no) => { const r = indexedDB.open('h2td', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 async function put(k, v) { try { const d = await db(); await new Promise((ok, no) => { const t = d.transaction('f', 'readwrite'), s = t.objectStore('f'); s.put(v, k); if (k === 'own') s.delete('data'); t.oncomplete = ok; t.onerror = t.onabort = no; }); } catch (e) {} }

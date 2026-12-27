@@ -17,6 +17,16 @@ Generated from `src/sim.js` by `node test/gen_numbers.js`. Do not edit by hand.
 | cavalry | 10 | 9 | 5-10 | 300 | 3 | joust | 92 | 7 | 190 | 1.4 | mul 4.48, charge 0.8 |
 | champion | 10 | 9 | 5-10 | 375 | 3 | joust | 104 | 7 | 230 | 1.15 | mul 4.48, charge 1 |
 | paladin | 11 | 12 | 10-20 | 600 | 2 | cathedral | 72 | 5 | 110 | 1.3 | mul 3.48, shots 2, aura 0.15 |
+| skeleton | 4 | 3 | 2-3 | 75 | 8 | excavation | 62 | 30 | 95 | 1.1 | mul 0.7 |
+| zombie | 5 | 2 | 2-3 | 150 | 6 | graveyard | 62 | 12 | 60 | 1.3 | mul 3.8, block 2, hold 2.5 |
+| mzombie | 5 | 2 | 2-3 | 200 | 6 | graveyard | 66 | 12 | 80 | 1.1 | mul 3.8, block 3, hold 3 |
+| mummy | 6 | 6 | 3-4 | 250 | 4 | pyramid | 80 | 10 | 95 | 1.2 | mul 3, pierce 3 |
+| rmummy | 6 | 6 | 3-4 | 300 | 4 | pyramid | 86 | 10 | 115 | 1 | mul 3, pierce 4 |
+| vamp | 8 | 6 | 5-7 | 500 | 3 | mansion | 96 | 7 | 190 | 1.2 | mul 7 |
+| vlord | 8 | 6 | 5-7 | 650 | 3 | mansion | 104 | 7 | 230 | 1 | mul 7.6 |
+| lich | 7 | 12 | 8-10 | 750 | 2 | mausoleum | 165 (arrows) | 5 |  | 2.2 | mul 7 |
+| plich | 7 | 13 | 8-10 | 900 | 2 | mausoleum | 180 (arrows) | 5 |  | 1.9 | mul 7 |
+| bone | 11 | 9 | 25-45 | 1500 | 1 | laboratory | 110 | 2 | 130 | 1.2 | mul 6, pierce 3 |
 | felem | 8 | 6 | 4-6 | 0 | 0 |  | 140 |  | 85 | 1.1 | mul 1.5 |
 | welem | 6 | 8 | 3-7 | 0 | 0 |  | 140 |  | 85 | 1.1 | mul 1.5 |
 | eelem | 8 | 8 | 4-5 | 0 | 0 |  | 140 |  | 75 | 1.1 | mul 1.5 |
@@ -49,6 +59,18 @@ Cost is gold/wood/ore/crystal.
 | rturret | Right Turret | 1500/0/5/0 |  |
 | moat | Moat | 750/0/0/0 |  |
 | fort | Fortifications | 1500/5/15/0 |  |
+| excavation | Excavation | 400/0/0/0 |  |
+| graveyard | Graveyard | 1000/0/0/0 | excavation |
+| graveyard2 | Upg. Graveyard | 1000/0/0/0 | graveyard |
+| pyramid | Pyramid | 1200/0/8/0 | excavation |
+| pyramid2 | Upg. Pyramid | 1500/0/5/0 | pyramid |
+| mansion | Mansion | 2000/10/0/0 | pyramid |
+| mansion2 | Upg. Mansion | 1800/5/0/0 | mansion |
+| mausoleum | Mausoleum | 2000/5/0/0 | graveyard, mage |
+| mausoleum2 | Upg. Mausoleum | 1800/0/5/3 | mausoleum |
+| laboratory | Laboratory | 3500/8/8/5 | mausoleum |
+| skullpile | Skull Pile | 1000/0/0/0 | excavation |
+| storm | Storm | 1000/0/8/0 |  |
 
 ## Element powers
 At element level 1.
@@ -84,6 +106,10 @@ At element level 1.
 | Lord Kilburn | Estates. 100 more gold a day, and 1000 gold to start. |
 | Ector | Archery. Starts with 8 Archers instead of 3. |
 | Gwenneth | Luck. Starts with a second challenge. |
+| Sandro | Necromancy. More of the enemies you kill rise. |
+| Zam | Estates. 100 more gold a day, and 1000 gold to start. |
+| Darlana | Luck. Starts with a second challenge. |
+| Celia | Logistics. Rides faster. |
 
 ## Hero skills
 Values at Basic, Advanced, Expert.
@@ -96,6 +122,7 @@ Values at Basic, Advanced, Expert.
 | luck | 0.08 / 0.16 / 0.24 |
 | ballistics | 0.5 / 1 / 2 |
 | estates | 100 / 250 / 500 |
+| necromancy | 0.1 / 0.2 / 0.3 |
 
 ## Enemies
 `n` stacks, `c` creatures per stack, `p` total toughness, all relative to the day. `p` follows from the traits (`toughOf`), except for bosses.
